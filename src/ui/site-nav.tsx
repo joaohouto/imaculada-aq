@@ -8,6 +8,9 @@ import { CaretDownIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 const PARISH_SUBITEMS = [
   { href: "/a-paroquia/historia", label: "Nossa História" },
   { href: "/a-paroquia/matriz", label: "A Matriz e Visitação" },
+  { href: "/a-paroquia/paroco", label: "Párocos e Clero" },
+  { href: "/comunidades", label: "Comunidades" },
+  { href: "/pastorais", label: "Pastorais e Movimentos" },
   { href: "/sacramentos", label: "Sacramentos e Exéquias" },
   { href: "/abinc", label: "ABINC" },
 ] as const;

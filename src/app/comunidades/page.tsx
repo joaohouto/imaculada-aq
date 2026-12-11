@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRightIcon, MapPinIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { listPublicCommunities } from "@/server/services/community-service";
+import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Comunidades",
+  description:
+    "Conheça a Igreja Matriz e as comunidades que integram a Paróquia Nossa Senhora da Imaculada Conceição em Aquidauana-MS.",
+};
+
+export default async function ComunidadesPage() {
+  const communities = await listPublicCommunities();
+
+  return (
+    <MdxPageLayout
+      title="Comunidades"
+      subtitle="A Paróquia Nossa Senhora da Imaculada Conceição reúne a Igreja Matriz e as comunidades de Aquidauana."
+      breadcrumbs={[
+        { label: "Início", href: "/" },
+        { label: "A Paróquia" },
+        { label: "Comunidades" },
+      ]}
+    >
+      {communities.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-base text-[var(--color-tinta-suave)]">
+            A lista completa das comunidades está sendo cadastrada pela
+            secretaria paroquial.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {communities.map((community) => (
+            <Card key={community.id} className="flex flex-col justify-between">
+              <CardHeader>
+                <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                  {community.name}
+                </CardTitle>
+                <CardDescription className="flex items-start gap-1.5 text-base text-[var(--color-tinta-suave)]">
+                  <MapPinIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="mt-1 size-4 shrink-0"
+                  />
+                  <span>{community.address || "Aquidauana-MS"}</span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Link
+                  href={`/comunidades/${community.slug}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                >
+                  Ver horários e endereço
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-4"
+                  />
+                </Link>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </MdxPageLayout>
+  );
+}

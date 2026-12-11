@@ -1,0 +1,92 @@
+import { can, type PermissionUser } from "@/domain/permissions/can";
+import { resolveUniqueSlug } from "@/domain/slug/slugify";
+import { ForbiddenError, ValidationError } from "@/lib/errors";
+import { withAudit } from "@/server/audit/audit-service";
+import { connectDb, isDbConnected } from "@/server/db/connect";
+import { communityRepository } from "@/server/repositories/community.repository";
+import {
+  createCommunitySchema,
+  type CommunityDto,
+} from "@/server/schemas/community.schema";
+
+export async function listPublicCommunities(): Promise<CommunityDto[]> {
+  if (!isDbConnected() && !process.env.MONGODB_URI) {
+    return [];
+  }
+  try {
+    if (!isDbConnected()) await connectDb();
+    return await communityRepository.list(true);
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublicCommunityBySlug(
+  slug: string,
+): Promise<CommunityDto | null> {
+  if (!isDbConnected() && !process.env.MONGODB_URI) {
+    return null;
+  }
+  try {
+    if (!isDbConnected()) await connectDb();
+    const community = await communityRepository.findBySlug(slug);
+    return community && community.active ? community : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function listPanelCommunities(
+  actor: PermissionUser | null | undefined,
+): Promise<CommunityDto[]> {
+  if (!can(actor, "read", { type: "community" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para gerenciar comunidades.",
+    );
+  }
+  return communityRepository.list(false);
+}
+
+export async function upsertCommunity(
+  actor: PermissionUser | null | undefined,
+  rawInput: unknown,
+): Promise<CommunityDto> {
+  if (!actor || !can(actor, "create", { type: "community" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para cadastrar comunidades.",
+    );
+  }
+
+  const inputObj =
+    typeof rawInput === "object" && rawInput !== null
+      ? (rawInput as Record<string, unknown>)
+      : {};
+
+  const existing = await communityRepository.list(false);
+  const slug =
+    typeof inputObj.slug === "string" && inputObj.slug.trim() !== ""
+      ? inputObj.slug.trim().toLowerCase()
+      : resolveUniqueSlug(
+          String(inputObj.name ?? ""),
+          new Set(existing.map((c) => c.slug)),
+          "comunidade",
+        );
+
+  const parsed = createCommunitySchema.safeParse({ ...inputObj, slug });
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados da comunidade inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "create",
+      entityType: "community",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Comunidade salva: ${saved.name}.`,
+    },
+    () => communityRepository.upsertBySlug(parsed.data),
+  );
+}

@@ -1,0 +1,88 @@
+import { Types } from "mongoose";
+import {
+  ClergyAssignmentModel,
+  ClergyModel,
+  type ClergyAssignmentDocument,
+  type ClergyDocument,
+} from "@/server/db/models/clergy.model";
+import type {
+  ClergyAssignmentDto,
+  ClergyDto,
+  CreateClergyAssignmentInput,
+  CreateClergyInput,
+} from "@/server/schemas/clergy.schema";
+
+function toClergyDto(doc: ClergyDocument): ClergyDto {
+  return {
+    id: doc._id.toString(),
+    name: doc.name,
+    ...(doc.congregation !== undefined
+      ? { congregation: doc.congregation }
+      : {}),
+    ...(doc.photoPublicId !== undefined
+      ? { photoPublicId: doc.photoPublicId }
+      : {}),
+    ...(doc.bio !== undefined ? { bio: doc.bio } : {}),
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+  };
+}
+
+function toAssignmentDto(doc: ClergyAssignmentDocument): ClergyAssignmentDto {
+  return {
+    id: doc._id.toString(),
+    clergyId: doc.clergyId.toString(),
+    role: doc.role,
+    startDate: doc.startDate,
+    ...(doc.endDate !== undefined ? { endDate: doc.endDate } : {}),
+    ...(doc.communityId !== undefined
+      ? { communityId: doc.communityId.toString() }
+      : {}),
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+  };
+}
+
+export const clergyRepository = {
+  async listClergy(): Promise<ClergyDto[]> {
+    const docs = await ClergyModel.find()
+      .sort({ name: 1 })
+      .lean<ClergyDocument[]>()
+      .exec();
+    return docs.map(toClergyDto);
+  },
+
+  async findClergyById(id: string): Promise<ClergyDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const doc = await ClergyModel.findById(id).lean<ClergyDocument>().exec();
+    return doc ? toClergyDto(doc) : null;
+  },
+
+  async createClergy(input: CreateClergyInput): Promise<ClergyDto> {
+    const created = await ClergyModel.create(input);
+    return toClergyDto(created.toObject());
+  },
+
+  async listAssignments(): Promise<ClergyAssignmentDto[]> {
+    const docs = await ClergyAssignmentModel.find()
+      .sort({ startDate: -1 })
+      .lean<ClergyAssignmentDocument[]>()
+      .exec();
+    return docs.map(toAssignmentDto);
+  },
+
+  async createAssignment(
+    input: CreateClergyAssignmentInput,
+  ): Promise<ClergyAssignmentDto> {
+    const created = await ClergyAssignmentModel.create({
+      clergyId: new Types.ObjectId(input.clergyId),
+      role: input.role,
+      startDate: input.startDate,
+      ...(input.endDate !== undefined ? { endDate: input.endDate } : {}),
+      ...(input.communityId !== undefined
+        ? { communityId: new Types.ObjectId(input.communityId) }
+        : {}),
+    });
+    return toAssignmentDto(created.toObject());
+  },
+};

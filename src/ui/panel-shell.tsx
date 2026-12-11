@@ -4,13 +4,16 @@ import {
   BroadcastIcon,
   CalendarBlankIcon,
   CameraIcon,
+  ChurchIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
+  CrossIcon,
   GearIcon,
   HouseIcon,
   NewspaperIcon,
   SignOutIcon,
   UsersIcon,
+  UsersThreeIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +47,9 @@ interface NavItem {
     | "agenda"
     | "posts"
     | "photos"
+    | "communities"
+    | "pastorals"
+    | "clergy"
     | "users"
     | "settings"
     | "audit";
@@ -99,6 +105,26 @@ export function PanelShell({
       visible:
         can(user, "read", { type: "album" }) ||
         (user.role === "coordinator" && user.pastoralIds.length > 0),
+    },
+    {
+      href: "/painel/comunidades",
+      label: "Comunidades",
+      icon: "communities",
+      visible: can(user, "read", { type: "community" }),
+    },
+    {
+      href: "/painel/pastorais",
+      label: "Pastorais",
+      icon: "pastorals",
+      visible:
+        can(user, "read", { type: "pastoral" }) ||
+        (user.role === "coordinator" && user.pastoralIds.length > 0),
+    },
+    {
+      href: "/painel/clero",
+      label: "Clero",
+      icon: "clergy",
+      visible: can(user, "read", { type: "clergy" }),
     },
     {
       href: "/painel/usuarios",
@@ -193,6 +219,27 @@ export function PanelShell({
                 )}
                 {item.icon === "photos" && (
                   <CameraIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "communities" && (
+                  <ChurchIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "pastorals" && (
+                  <UsersThreeIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "clergy" && (
+                  <CrossIcon
                     aria-hidden="true"
                     weight="bold"
                     className="size-5"
