@@ -68,6 +68,10 @@ export function SiteNav() {
           Agenda
         </Link>
 
+        <Link href="/fotos" className={linkClass("/fotos")}>
+          Fotos
+        </Link>
+
         <div ref={dropdownRef} className="relative">
           <button
             type="button"
@@ -102,14 +106,6 @@ export function SiteNav() {
             </div>
           )}
         </div>
-
-        <Link href="/sacramentos" className={linkClass("/sacramentos")}>
-          Sacramentos
-        </Link>
-
-        <Link href="/abinc" className={linkClass("/abinc")}>
-          ABINC
-        </Link>
 
         <Link href="/contato" className={linkClass("/contato")}>
           Contato
@@ -165,6 +161,15 @@ export function SiteNav() {
                 className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
               >
                 Agenda
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/fotos"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+              >
+                Fotos
               </Link>
             </li>
             {PARISH_SUBITEMS.map((item) => (

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   BroadcastIcon,
   CalendarBlankIcon,
+  CameraIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
   GearIcon,
@@ -42,6 +43,7 @@ interface NavItem {
     | "livestream"
     | "agenda"
     | "posts"
+    | "photos"
     | "users"
     | "settings"
     | "audit";
@@ -88,6 +90,14 @@ export function PanelShell({
       icon: "posts",
       visible:
         can(user, "read", { type: "post" }) ||
+        (user.role === "coordinator" && user.pastoralIds.length > 0),
+    },
+    {
+      href: "/painel/fotos",
+      label: "Fotos",
+      icon: "photos",
+      visible:
+        can(user, "read", { type: "album" }) ||
         (user.role === "coordinator" && user.pastoralIds.length > 0),
     },
     {
@@ -176,6 +186,13 @@ export function PanelShell({
                 )}
                 {item.icon === "posts" && (
                   <NewspaperIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "photos" && (
+                  <CameraIcon
                     aria-hidden="true"
                     weight="bold"
                     className="size-5"
