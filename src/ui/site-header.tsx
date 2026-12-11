@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteNav } from "./site-nav";
 
 function TwinTowersMark() {
   return (
@@ -28,7 +29,7 @@ function TwinTowersMark() {
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-[var(--color-borda)] bg-[var(--color-marfim)]">
+    <header className="relative border-b border-[var(--color-borda)] bg-[var(--color-marfim)]">
       <a
         href="#conteudo-principal"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[var(--radius-field)] focus:bg-[var(--color-azul-profundo)] focus:px-4 focus:py-2 focus:text-base focus:font-semibold focus:text-[var(--color-branco)]"
@@ -36,7 +37,7 @@ export function SiteHeader() {
         Pular para o conteúdo
       </a>
 
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] py-1 pr-2 text-left no-underline"
@@ -52,17 +53,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav
-          aria-label="Navegação principal"
-          className="flex items-center gap-2"
-        >
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
-          >
-            Início
-          </Link>
-        </nav>
+        <SiteNav />
       </div>
     </header>
   );

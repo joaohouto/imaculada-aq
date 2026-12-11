@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Cinzel, Kaushan_Script, Nunito } from "next/font/google";
+import { getCanonicalSiteUrl } from "@/lib/seo";
+import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { SiteFooter } from "@/ui/site-footer";
 import { SiteHeader } from "@/ui/site-header";
 import "./globals.css";
@@ -27,22 +29,31 @@ const kaushan = Kaushan_Script({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getCanonicalSiteUrl()),
   title: {
     default: "Paróquia Nossa Senhora da Imaculada Conceição",
     template: "%s · Paróquia Imaculada Conceição",
   },
   description:
     "Site oficial da Paróquia Nossa Senhora da Imaculada Conceição — Aquidauana-MS, Diocese de Jardim.",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Paróquia Nossa Senhora da Imaculada Conceição",
+  },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getPublicSiteSettings();
+
   return (
     <html
       lang="pt-BR"
+      data-scroll-behavior="smooth"
       className={`${cinzel.variable} ${nunito.variable} ${kaushan.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
@@ -50,7 +61,11 @@ export default function RootLayout({
         <main id="conteudo-principal" className="flex-1">
           {children}
         </main>
-        <SiteFooter />
+        <SiteFooter
+          officialName={settings.officialName}
+          instagramUrl={settings.socials.instagram}
+          youtubeUrl={settings.socials.youtube}
+        />
       </body>
     </html>
   );

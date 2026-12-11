@@ -1,0 +1,169 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { CaretDownIcon, ListIcon, XIcon } from "@phosphor-icons/react";
+
+const PARISH_SUBITEMS = [
+  { href: "/a-paroquia/historia", label: "Nossa História" },
+  { href: "/a-paroquia/matriz", label: "A Matriz e Visitação" },
+  { href: "/sacramentos", label: "Sacramentos e Exéquias" },
+  { href: "/abinc", label: "ABINC" },
+] as const;
+
+export function SiteNav() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [parishOpen, setParishOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setParishOpen(false);
+        setMobileOpen(false);
+      }
+    }
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setParishOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const linkClass = (href: string) =>
+    `inline-flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold transition-colors ${
+      pathname === href
+        ? "bg-[var(--color-pedra)] text-[var(--color-azul-profundo)]"
+        : "text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+    }`;
+
+  return (
+    <div className="flex items-center">
+      {/* Navegação desktop */}
+      <nav
+        aria-label="Navegação principal"
+        className="hidden items-center gap-1 md:flex"
+      >
+        <Link href="/" className={linkClass("/")}>
+          Início
+        </Link>
+
+        <div ref={dropdownRef} className="relative">
+          <button
+            type="button"
+            aria-expanded={parishOpen}
+            aria-controls="menu-a-paroquia"
+            onClick={() => setParishOpen((prev) => !prev)}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+          >
+            A Paróquia
+            <CaretDownIcon
+              aria-hidden="true"
+              weight="bold"
+              className={`size-4 transition-transform ${parishOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+
+          {parishOpen && (
+            <div
+              id="menu-a-paroquia"
+              className="absolute right-0 z-40 mt-2 w-60 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-2 shadow-lg"
+            >
+              {PARISH_SUBITEMS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setParishOpen(false)}
+                  className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <Link href="/sacramentos" className={linkClass("/sacramentos")}>
+          Sacramentos
+        </Link>
+
+        <Link href="/abinc" className={linkClass("/abinc")}>
+          ABINC
+        </Link>
+
+        <Link href="/contato" className={linkClass("/contato")}>
+          Contato
+        </Link>
+      </nav>
+
+      {/* Botão menu móvel */}
+      <button
+        type="button"
+        aria-expanded={mobileOpen}
+        aria-controls="menu-movel"
+        aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
+        onClick={() => setMobileOpen((prev) => !prev)}
+        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-field)] border border-[var(--color-borda)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)] md:hidden"
+      >
+        {mobileOpen ? (
+          <XIcon aria-hidden="true" weight="bold" className="size-6" />
+        ) : (
+          <ListIcon aria-hidden="true" weight="bold" className="size-6" />
+        )}
+      </button>
+
+      {/* Menu móvel */}
+      {mobileOpen && (
+        <nav
+          id="menu-movel"
+          aria-label="Menu móvel"
+          className="fixed inset-x-0 top-[77px] z-40 border-b border-[var(--color-borda)] bg-[var(--color-marfim)] px-4 py-4 shadow-md md:hidden"
+        >
+          <ul className="flex flex-col gap-1">
+            <li>
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+              >
+                Início
+              </Link>
+            </li>
+            {PARISH_SUBITEMS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/contato"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+              >
+                Contato
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      )}
+    </div>
+  );
+}

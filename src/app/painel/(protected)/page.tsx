@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ClockCounterClockwiseIcon,
+  GearIcon,
   UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import {
@@ -20,6 +21,7 @@ export default async function PanelDashboardPage() {
   }
 
   const canManageUsers = can(user, "read", { type: "user" });
+  const canManageSettings = can(user, "read", { type: "site_settings" });
   const canViewAudit = can(user, "read", { type: "audit_log" });
 
   return (
@@ -54,6 +56,29 @@ export default async function PanelDashboardPage() {
                 className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
               >
                 Abrir gestão de usuários
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
+        {canManageSettings && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <GearIcon aria-hidden="true" weight="bold" className="size-5" />
+                Configurações do site
+              </CardTitle>
+              <CardDescription>
+                Contatos da secretaria, redes sociais, canal do YouTube e janela
+                de transmissão.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/painel/configuracoes"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              >
+                Abrir configurações
               </Link>
             </CardContent>
           </Card>
