@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   ClockCounterClockwiseIcon,
+  ClockIcon,
   GearIcon,
   HouseIcon,
   SignOutIcon,
@@ -32,7 +33,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 interface NavItem {
   readonly href: string;
   readonly label: string;
-  readonly icon: "home" | "users" | "settings" | "audit";
+  readonly icon: "home" | "schedules" | "users" | "settings" | "audit";
   readonly visible: boolean;
 }
 
@@ -49,6 +50,12 @@ export function PanelShell({
       label: "Início",
       icon: "home",
       visible: true,
+    },
+    {
+      href: "/painel/horarios",
+      label: "Horários",
+      icon: "schedules",
+      visible: can(user, "read", { type: "schedule" }),
     },
     {
       href: "/painel/usuarios",
@@ -108,6 +115,13 @@ export function PanelShell({
               >
                 {item.icon === "home" && (
                   <HouseIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "schedules" && (
+                  <ClockIcon
                     aria-hidden="true"
                     weight="bold"
                     className="size-5"

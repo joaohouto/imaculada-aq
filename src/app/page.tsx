@@ -1,12 +1,47 @@
 import Link from "next/link";
 import { CalendarBlankIcon, ClockIcon } from "@phosphor-icons/react/dist/ssr";
+import { resolveSchedule } from "@/domain/schedule/resolve-schedule";
+import { isValidCivilDate, toParishCivilDate } from "@/domain/time/civil-date";
 import { buildCatholicChurchJsonLd } from "@/lib/seo";
+import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { ArchFrame } from "@/ui/arch-frame";
+import { ScheduleToday } from "@/ui/schedule/schedule-today";
 
-export default async function HomePage() {
-  const settings = await getPublicSiteSettings();
+export const dynamic = "force-dynamic";
+
+function resolveHomeDate(queryDate?: string): string {
+  if (
+    queryDate &&
+    process.env.NODE_ENV !== "production" &&
+    process.env.E2E_FAKE_AUTH === "true" &&
+    isValidCivilDate(queryDate)
+  ) {
+    return queryDate;
+  }
+  return toParishCivilDate(new Date());
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ data?: string }>;
+}) {
+  const [settings, scheduleBundle, params] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicScheduleBundle(),
+    searchParams,
+  ]);
   const jsonLd = buildCatholicChurchJsonLd(settings);
+  const today = resolveHomeDate(params.data);
+  const communityNames = new Map(
+    scheduleBundle.communities.map((c) => [c.id, c.name] as const),
+  );
+  const todayItems = resolveSchedule(
+    today,
+    scheduleBundle.entries,
+    scheduleBundle.exceptions,
+  );
 
   return (
     <>
@@ -14,20 +49,20 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <section className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6">
         <div className="grid items-center gap-10 md:grid-cols-12">
           <div className="space-y-5 md:col-span-7">
             <h1 className="text-3xl font-semibold uppercase tracking-wide sm:text-4xl">
               {settings.officialName}
             </h1>
             <p className="max-w-[68ch] text-lg text-[var(--color-tinta)]">
-              Aquidauana-MS · Diocese de Jardim. Conheça a história da nossa
-              paróquia, as orientações sobre sacramentos, a ABINC e os canais de
-              atendimento da secretaria.
+              Aquidauana-MS · Diocese de Jardim. Confira os horários de missas,
+              confissões e secretaria, conheça a história da paróquia e entre em
+              contato conosco.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                href="/contato"
+                href="/horarios"
                 className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-azul-mariano)] px-5 py-2.5 text-base font-semibold text-[var(--color-branco)] hover:bg-[var(--color-azul-profundo)]"
               >
                 <ClockIcon
@@ -35,7 +70,7 @@ export default async function HomePage() {
                   weight="bold"
                   className="size-5"
                 />
-                Secretaria e contato
+                Ver todos os horários
               </Link>
               <Link
                 href="/sacramentos"
@@ -64,6 +99,12 @@ export default async function HomePage() {
             </ArchFrame>
           </div>
         </div>
+
+        <ScheduleToday
+          date={today}
+          items={todayItems}
+          communityNames={communityNames}
+        />
       </section>
     </>
   );

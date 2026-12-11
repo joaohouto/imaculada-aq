@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPaths = [
     "",
+    "/horarios",
     "/a-paroquia/historia",
     "/a-paroquia/matriz",
     "/abinc",

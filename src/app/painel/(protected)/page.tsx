@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ClockCounterClockwiseIcon,
+  ClockIcon,
   GearIcon,
   UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
@@ -20,6 +21,7 @@ export default async function PanelDashboardPage() {
     return null;
   }
 
+  const canManageSchedules = can(user, "read", { type: "schedule" });
   const canManageUsers = can(user, "read", { type: "user" });
   const canManageSettings = can(user, "read", { type: "site_settings" });
   const canViewAudit = can(user, "read", { type: "audit_log" });
@@ -35,6 +37,33 @@ export default async function PanelDashboardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        {canManageSchedules && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <ClockIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="size-5"
+                />
+                Horários e exceções
+              </CardTitle>
+              <CardDescription>
+                Missas, confissões, secretaria, visitação e horários especiais
+                por período.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/painel/horarios"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              >
+                Gerenciar horários
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
         {canManageUsers && (
           <Card>
             <CardHeader>

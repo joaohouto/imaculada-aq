@@ -12,7 +12,7 @@ Horário errado é o erro mais caro do site. Há horários regulares por dia da 
 - Fuso fixo `America/Campo_Grande`; nunca o fuso do servidor.
 - Datas civis são `YYYY-MM-DD` (texto) e horários recorrentes `HH:mm` (texto). Só instantes reais são `Date` em UTC.
 - "Realizado", "em breve" e "expirado" são **derivados**, nunca gravados.
-- Biblioteca de datas a escolher na implementação (Luxon ou date-fns com suporte a fuso), registrada neste ADR. A suíte de domínio roda com `TZ=UTC` e `TZ=America/Sao_Paulo`.
+- **Biblioteca de datas (validada em E3-1):** aritmética pura de datas civis (`Date.UTC`) combinada com `Intl.DateTimeFormat(..., { timeZone: "America/Campo_Grande" })` nativo do Node 26 LTS em `src/domain/time/civil-date.ts` — sem dependência externa pesada e validada na suíte com `TZ=UTC` e `TZ=America/Sao_Paulo`.
 
 ## Consequências
 Sem rotinas agendadas para "virar" estados. Toda mudança nas regras de precedência exige atualizar `docs/03`, os testes e este ADR.
