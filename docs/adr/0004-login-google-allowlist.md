@@ -1,7 +1,7 @@
 # 0004 · Login só com Google, para e-mails cadastrados
 
-- **Status:** Aceita quanto ao modelo; **biblioteca a validar** antes de E1-4
-- **Data:** 2026-12
+- **Status:** Aceita
+- **Data:** 2026-12-10
 
 ## Contexto
 Os usuários do painel são poucos (coordenadores, secretaria, liturgia, Pascom). A maioria tem conta Google. Convite por e-mail exigiria provedor de envio e domínio verificado, mais uma peça para manter.
@@ -17,15 +17,14 @@ Requisitos (valem para qualquer biblioteca):
 5. Sessão em cookie `httpOnly`, `secure`, `sameSite=lax`.
 6. Provedor simulado para e2e, habilitado só por variável de teste e **recusado em produção**.
 
-## Biblioteca: ponto em aberto
-O Auth.js (NextAuth v5) passou a ser mantido pela equipe do Better Auth desde setembro de 2025, em modo de manutenção (correções de segurança), e a recomendação oficial para projetos novos é o **Better Auth**. A versão 5 do Auth.js ainda é marcada como beta.
+## Biblioteca: decisão validada (E1-4)
+Avaliamos **Better Auth** (`1.7.30`), **Auth.js v5** (ainda em beta e em modo de manutenção), **Arctic** (`3.7.0`, marcado como deprecated no npm) e implementação enxuta de **OAuth 2.0 + PKCE (S256) com Google usando `crypto`/`fetch` nativos do Node + validação Zod + cookie de sessão assinado (HMAC-SHA256)**.
 
-O agente deve, **antes de E1-4**:
-1. Ler a documentação atual de **Better Auth** (preferida) e de **Auth.js v5**.
-2. Verificar: provedor Google, adaptador para MongoDB, ganchos para recusar a criação de usuário não cadastrado, controle de sessão por status, compatibilidade com a versão instalada do Next.js (inclusive a renomeação de `middleware` para `proxy` nas versões recentes).
-3. Registrar aqui a escolha e os motivos, mudando o status para "Aceita".
-
-Observação: com uma biblioteca que gerencia as próprias coleções de usuário e sessão, manter `User` (papel, pastorais, status) como coleção **da aplicação**, ligada pelo `googleSub` ou pelo e-mail normalizado.
+Escolhemos a **implementação enxuta sobre APIs nativas do Node (`src/server/auth/`)** pelos motivos:
+1. **Coleção única de usuários:** Better Auth cria e gerencia coleções próprias (`user`, `session`, `account`) separadas do Mongoose, exigindo sincronização com nossa coleção `User` (papéis, pastorais, `status`, `googleSub`). Com o fluxo direto, existe uma única fonte de verdade (`User`).
+2. **Controle total da allowlist e desativação imediata:** `authenticateGoogleProfile()` aplica exatamente as regras de `email_verified`, casamento por `googleSub`, bootstrap de `ADMIN_EMAILS`, recusa com `AuditLog login_denied` e verificação de `User.status === "active"` em cada requisição protegida (`getSessionUser()`).
+3. **Zero dependência externa obsoleta ou beta** e compatibilidade nativa com `src/proxy.ts` e Server Actions do Next.js 16.
+4. **Provedor simulado para E2E** (`POST /api/auth/e2e-login`) reutiliza exatamente o mesmo `authenticateGoogleProfile()` e é recusado tanto em `src/lib/env.ts` quanto na rota quando `NODE_ENV === "production"`.
 
 ## Consequências
 Sem senha para guardar e sem e-mail transacional. Quem não tem conta Google precisa criar uma. Em produção, a tela de consentimento do Google deve estar em modo de produção (ver `docs/07`).

@@ -1,0 +1,91 @@
+import Link from "next/link";
+import {
+  ClockCounterClockwiseIcon,
+  UsersIcon,
+} from "@phosphor-icons/react/dist/ssr";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { can } from "@/domain/permissions/can";
+import { getSessionUser } from "@/server/auth/session";
+
+export default async function PanelDashboardPage() {
+  const user = await getSessionUser();
+  if (!user) {
+    return null;
+  }
+
+  const canManageUsers = can(user, "read", { type: "user" });
+  const canViewAudit = can(user, "read", { type: "audit_log" });
+
+  return (
+    <section className="space-y-6">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-semibold">Olá, {user.name}</h1>
+        <p className="max-w-[68ch] text-[var(--color-tinta-suave)]">
+          Escolha uma área no menu para gerenciar o conteúdo da paróquia
+          conforme o seu papel.
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {canManageUsers && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <UsersIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="size-5"
+                />
+                Usuários e acessos
+              </CardTitle>
+              <CardDescription>
+                Convidar membros da equipe, definir papéis e desativar contas.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/painel/usuarios"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              >
+                Abrir gestão de usuários
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
+        {canViewAudit && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <ClockCounterClockwiseIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="size-5"
+                />
+                Log de auditoria
+              </CardTitle>
+              <CardDescription>
+                Acompanhe alterações de conteúdo, acessos negados e eventos do
+                painel.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/painel/auditoria"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              >
+                Consultar log de auditoria
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </section>
+  );
+}

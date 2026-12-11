@@ -1,0 +1,133 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import {
+  ClockCounterClockwiseIcon,
+  HouseIcon,
+  SignOutIcon,
+  UsersIcon,
+} from "@phosphor-icons/react/dist/ssr";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { UserRole } from "@/domain/enums";
+import { can } from "@/domain/permissions/can";
+
+export interface PanelShellUser {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+  readonly role: UserRole;
+  readonly status: "invited" | "active" | "disabled";
+  readonly pastoralIds: readonly string[];
+}
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  admin: "Administrador",
+  secretary: "Secretaria",
+  liturgy: "Liturgia",
+  pascom: "Pascom",
+  coordinator: "Coordenador",
+};
+
+interface NavItem {
+  readonly href: string;
+  readonly label: string;
+  readonly icon: "home" | "users" | "audit";
+  readonly visible: boolean;
+}
+
+export function PanelShell({
+  user,
+  children,
+}: {
+  readonly user: PanelShellUser;
+  readonly children: ReactNode;
+}) {
+  const allNavItems: readonly NavItem[] = [
+    {
+      href: "/painel",
+      label: "Início",
+      icon: "home",
+      visible: true,
+    },
+    {
+      href: "/painel/usuarios",
+      label: "Usuários",
+      icon: "users",
+      visible: can(user, "read", { type: "user" }),
+    },
+    {
+      href: "/painel/auditoria",
+      label: "Auditoria",
+      icon: "audit",
+      visible: can(user, "read", { type: "audit_log" }),
+    },
+  ];
+  const navItems = allNavItems.filter((item) => item.visible);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] px-5 py-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              Painel Paroquial
+            </span>
+            <Badge variant="secondary">{ROLE_LABELS[user.role]}</Badge>
+          </div>
+          <p className="text-sm text-[var(--color-tinta-suave)]">
+            {user.name} · {user.email}
+          </p>
+        </div>
+
+        <form action="/api/auth/logout" method="post">
+          <Button type="submit" variant="outline" size="sm">
+            <SignOutIcon aria-hidden="true" weight="bold" />
+            Sair
+          </Button>
+        </form>
+      </div>
+
+      <div className="grid gap-8 md:grid-cols-12">
+        <aside className="md:col-span-3">
+          <nav
+            aria-label="Menu do painel"
+            className="flex flex-row flex-wrap gap-2 md:flex-col"
+          >
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex min-h-11 items-center gap-2.5 rounded-[var(--radius-field)] border border-transparent px-3.5 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:border-[var(--color-borda)] hover:bg-[var(--color-pedra)]"
+              >
+                {item.icon === "home" && (
+                  <HouseIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "users" && (
+                  <UsersIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "audit" && (
+                  <ClockCounterClockwiseIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </aside>
+
+        <div className="md:col-span-9">{children}</div>
+      </div>
+    </div>
+  );
+}

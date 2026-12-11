@@ -33,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI ? `pnpm start -p ${port}` : `pnpm dev -p ${port}`,
+    command: `PORT=${port} node scripts/e2e-webserver.mjs`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
