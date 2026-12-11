@@ -117,6 +117,46 @@ export async function createScheduleEntry(
   );
 }
 
+export async function updateScheduleEntry(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  rawInput: unknown,
+): Promise<ScheduleEntryDto> {
+  if (!actor || !can(actor, "update", { type: "schedule" })) {
+    throw new ForbiddenError("Você não tem permissão para editar horários.");
+  }
+
+  const parsed = createScheduleEntrySchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do horário inválidos.",
+    );
+  }
+
+  const community = await communityRepository.findById(parsed.data.communityId);
+  if (!community) {
+    throw new NotFoundError("Comunidade não encontrada.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "schedule_entry",
+      getEntityId: (updated) => updated.id,
+      getSummary: (updated) =>
+        `Horário regular atualizado (${updated.type}, dia ${updated.weekday}) em ${community.name}.`,
+    },
+    async () => {
+      const updated = await scheduleEntryRepository.update(id, parsed.data);
+      if (!updated) {
+        throw new NotFoundError("Horário não encontrado.");
+      }
+      return updated;
+    },
+  );
+}
+
 export async function setScheduleEntryActive(
   actor: PermissionUser | null | undefined,
   id: string,

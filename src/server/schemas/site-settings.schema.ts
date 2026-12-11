@@ -28,6 +28,7 @@ export const siteSettingsUpdateSchema = z.object({
   socials: z
     .object({
       instagram: optionalUrlSchema,
+      facebook: optionalUrlSchema,
       youtube: optionalUrlSchema,
     })
     .default({}),

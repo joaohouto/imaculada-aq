@@ -22,6 +22,7 @@ export const createUserSchema = z.object({
   pastoralIds: z.array(objectIdStringSchema).default([]),
   status: z.enum(USER_STATUSES).default("invited"),
   googleSub: z.string().trim().min(1).optional(),
+  avatarUrl: z.string().trim().url().optional(),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -48,6 +49,7 @@ export const userDtoSchema = z.object({
   pastoralIds: z.array(z.string()),
   status: z.enum(USER_STATUSES),
   googleSub: z.string().optional(),
+  avatarUrl: z.string().optional(),
   lastLoginAt: z.date().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),

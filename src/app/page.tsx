@@ -150,7 +150,7 @@ export default async function HomePage({
               >
                 <ClockIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Ver todos os horários
@@ -161,7 +161,7 @@ export default async function HomePage({
               >
                 <CalendarBlankIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Transmissão ao vivo
@@ -220,7 +220,7 @@ export default async function HomePage({
               Ver agenda completa
               <ArrowRightIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-4"
               />
             </Link>
@@ -309,7 +309,7 @@ export default async function HomePage({
               Ver todas as notícias
               <ArrowRightIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-4"
               />
             </Link>
@@ -342,7 +342,7 @@ export default async function HomePage({
                       Ler notícia
                       <ArrowRightIcon
                         aria-hidden="true"
-                        weight="bold"
+                        weight="fill"
                         className="size-4"
                       />
                     </Link>
@@ -368,7 +368,7 @@ export default async function HomePage({
             >
               <BookOpenIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
@@ -382,7 +382,7 @@ export default async function HomePage({
             >
               <ChurchIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
@@ -391,16 +391,16 @@ export default async function HomePage({
             </Link>
 
             <Link
-              href="/abinc"
+              href="/abimc"
               className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
             >
               <HandHeartIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
-                ABINC · Doações
+                ABIMC · Doações
               </span>
             </Link>
 
@@ -410,7 +410,7 @@ export default async function HomePage({
             >
               <CameraIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">

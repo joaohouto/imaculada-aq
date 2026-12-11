@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { selectShadcnOption } from "./helpers/shadcn";
 
 const ADMIN_PROFILE = {
   sub: "e2e-sub-admin",
@@ -30,9 +31,13 @@ test.describe("Home, aviso e linktree (UC09, UC17 e E9)", () => {
     const bannerText = `Aviso Especial E2E ${Date.now()}`;
     await page.goto("/painel/avisos");
     await page.getByLabel("Texto do aviso").fill(bannerText);
-    await page.locator("#banner-tone").selectOption("alert");
-    await page.getByLabel("Início").fill("2026-12-15");
-    await page.getByLabel("Fim").fill("2026-12-15");
+    await selectShadcnOption(
+      page,
+      "#banner-tone",
+      "Urgente / Alerta (vermelho)",
+    );
+    await page.getByLabel("Data inicial").fill("2026-12-15");
+    await page.getByLabel("Data final").fill("2026-12-15");
     await page.getByRole("button", { name: "Publicar aviso" }).click();
     await expect(page.getByText("Aviso publicado com sucesso.")).toBeVisible();
 
@@ -53,19 +58,27 @@ test.describe("Home, aviso e linktree (UC09, UC17 e E9)", () => {
     await page.goto("/?data=2026-12-16");
     await expect(page.getByText(bannerText)).toHaveCount(0);
 
-    // 2. Cria botão no /links com período (UC17 + UC09)
+    // 2. Cria botão no /links com período (UC17 + UC09) e valida preservação em erro
     const linkLabel = `Novena Especial ${Date.now()}`;
     await page.goto("/painel/links");
-    await page.getByLabel("Texto do botão").fill(linkLabel);
-    await page.getByLabel("Destino (caminho ou URL)").fill("/agenda");
+    await page.getByLabel("Rótulo do botão").fill(linkLabel);
+    await page.getByLabel("URL (comece com / ou https://)").fill("exemplo.com");
+    await page.getByRole("button", { name: "Adicionar botão" }).click();
+    await expect(
+      page.getByText(/A URL deve começar com \/, https:\/\/ ou http:\/\//i),
+    ).toBeVisible();
+    await expect(page.getByLabel("Rótulo do botão")).toHaveValue(linkLabel);
+
+    await page.getByLabel("URL (comece com / ou https://)").fill("/agenda");
     await page.getByLabel("Início (opcional)").fill("2026-12-01");
     await page.getByLabel("Fim (opcional)").fill("2026-12-10");
     await page.getByRole("button", { name: "Adicionar botão" }).click();
-    await expect(page.getByText("Link adicionado ao linktree.")).toBeVisible();
+    await expect(page.getByText("Botão adicionado ao linktree.")).toBeVisible();
 
-    // Dentro do período aparece; fora do período some
+    // Dentro do período aparece (sem footer/header); fora do período some
     await page.goto("/links?data=2026-12-05");
     await expect(page.getByRole("link", { name: linkLabel })).toBeVisible();
+    await expect(page.locator("footer")).toHaveCount(0);
 
     const axeLinks = await new AxeBuilder({ page }).analyze();
     expect(

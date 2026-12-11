@@ -14,6 +14,7 @@ import { PASTORAL_KINDS, type PastoralKind } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelPastorals } from "@/server/services/pastoral-service";
+import { FormSelect } from "@/ui/forms/form-select";
 import { createPastoralAction, updatePastoralAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export default async function PanelPastoralsPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.ok}</span>
@@ -76,7 +77,7 @@ export default async function PanelPastoralsPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.erro}</span>
@@ -89,7 +90,7 @@ export default async function PanelPastoralsPage({
             <CardTitle className="flex items-center gap-2 text-xl">
               <UsersThreeIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-5"
               />
               Nova pastoral, movimento ou serviço
@@ -112,18 +113,15 @@ export default async function PanelPastoralsPage({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="pastoral-kind">Tipo</Label>
-                <select
+                <FormSelect
                   id="pastoral-kind"
                   name="kind"
                   defaultValue="pastoral"
-                  className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base"
-                >
-                  {PASTORAL_KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {KIND_LABELS[k]}
-                    </option>
-                  ))}
-                </select>
+                  options={PASTORAL_KINDS.map((k) => ({
+                    value: k,
+                    label: KIND_LABELS[k],
+                  }))}
+                />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="pastoral-desc">Descrição</Label>

@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/ui/forms/date-picker";
+import { FormSelect } from "@/ui/forms/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -165,80 +167,66 @@ export function ExceptionFormWithPreview({
 
         <div className="space-y-1.5">
           <Label htmlFor="ex-start">Data inicial</Label>
-          <Input
+          <DatePicker
             id="ex-start"
             name="startDate"
-            type="date"
             required
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="min-h-11 bg-[var(--color-branco)]"
+            onValueChange={setStartDate}
           />
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="ex-end">Data final</Label>
-          <Input
+          <DatePicker
             id="ex-end"
             name="endDate"
-            type="date"
             required
             value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="min-h-11 bg-[var(--color-branco)]"
+            onValueChange={setEndDate}
           />
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="ex-mode">Tipo de alteração</Label>
-          <select
+          <FormSelect
             id="ex-mode"
             name="mode"
             value={mode}
-            onChange={(e) => setMode(e.target.value as ScheduleExceptionMode)}
-            className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-          >
-            {SCHEDULE_EXCEPTION_MODES.map((m) => (
-              <option key={m} value={m}>
-                {MODE_LABELS[m]}
-              </option>
-            ))}
-          </select>
+            onValueChange={(val) => setMode(val as ScheduleExceptionMode)}
+            options={SCHEDULE_EXCEPTION_MODES.map((m) => ({
+              value: m,
+              label: MODE_LABELS[m],
+            }))}
+          />
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="ex-type">Categoria afetada</Label>
-          <select
+          <FormSelect
             id="ex-type"
             name="scopeType"
             value={scopeType}
-            onChange={(e) => setScopeType(e.target.value as ScheduleEntryType)}
-            className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-          >
-            {SCHEDULE_ENTRY_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {TYPE_LABELS[t]}
-              </option>
-            ))}
-          </select>
+            onValueChange={(val) => setScopeType(val as ScheduleEntryType)}
+            options={SCHEDULE_ENTRY_TYPES.map((t) => ({
+              value: t,
+              label: TYPE_LABELS[t],
+            }))}
+          />
         </div>
 
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="ex-community">Comunidade</Label>
-          <select
+          <FormSelect
             id="ex-community"
             name="scopeCommunityId"
             value={scopeCommunityId}
-            onChange={(e) => setScopeCommunityId(e.target.value)}
-            className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-          >
-            <option value="">Todas as comunidades</option>
-            {communities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setScopeCommunityId}
+            options={[
+              { value: "", label: "Todas as comunidades" },
+              ...communities.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+          />
         </div>
 
         {mode !== "cancel" && (

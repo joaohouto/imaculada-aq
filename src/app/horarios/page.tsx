@@ -149,7 +149,7 @@ export default async function HorariosPage({
             <h2 className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl font-semibold text-[var(--color-azul-profundo)]">
               <CalendarStarIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-5 text-[var(--color-azul-mariano)]"
               />
               Horários especiais no período

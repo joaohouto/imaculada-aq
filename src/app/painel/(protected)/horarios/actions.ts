@@ -10,7 +10,9 @@ import {
   createScheduleException,
   setScheduleEntryActive,
   setScheduleExceptionActive,
+  updateScheduleEntry,
 } from "@/server/services/schedule-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function revalidateSchedulePages(): void {
   revalidatePath("/");
@@ -26,46 +28,78 @@ function redirectWithFeedback(params: { ok?: string; erro?: string }): never {
   redirect(`/painel/horarios?${query.toString()}`);
 }
 
-export async function createScheduleEntryAction(
-  formData: FormData,
-): Promise<void> {
-  const actor = await requireAuth();
-  await connectDb();
-
+function parseEntryFormData(formData: FormData) {
   const start = String(formData.get("slotStart") ?? "").trim();
   const end = String(formData.get("slotEnd") ?? "").trim();
   const label = String(formData.get("slotLabel") ?? "").trim();
   const broadcastPlanned = formData.get("broadcastPlanned") === "on";
   const adorationTag = formData.get("adorationAfterCommunion") === "on";
 
+  return {
+    type: String(formData.get("type") ?? ""),
+    weekday: Number(formData.get("weekday") ?? 0),
+    communityId: String(formData.get("communityId") ?? ""),
+    slots: [
+      {
+        start,
+        ...(end ? { end } : {}),
+        ...(label ? { label } : {}),
+        broadcastPlanned,
+      },
+    ],
+    tags: adorationTag ? ["adoration_after_communion"] : [],
+    locationNote: String(formData.get("locationNote") ?? ""),
+    note: String(formData.get("note") ?? ""),
+    active: String(formData.get("active") ?? "true") === "true",
+  };
+}
+
+export async function createScheduleEntryAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
   try {
-    await createScheduleEntry(actor, {
-      type: String(formData.get("type") ?? ""),
-      weekday: Number(formData.get("weekday") ?? 0),
-      communityId: String(formData.get("communityId") ?? ""),
-      slots: [
-        {
-          start,
-          ...(end ? { end } : {}),
-          ...(label ? { label } : {}),
-          broadcastPlanned,
-        },
-      ],
-      tags: adorationTag ? ["adoration_after_communion"] : [],
-      locationNote: String(formData.get("locationNote") ?? ""),
-      note: String(formData.get("note") ?? ""),
-      active: true,
-    });
+    await createScheduleEntry(actor, parseEntryFormData(formData));
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível salvar o horário.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível salvar o horário.",
+    };
   }
 
   revalidateSchedulePages();
-  redirectWithFeedback({ ok: "Horário regular salvo com sucesso." });
+  return { ok: "Horário regular salvo com sucesso.", submittedAt: Date.now() };
+}
+
+export async function updateScheduleEntryAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  const id = String(formData.get("id") ?? "");
+  try {
+    await updateScheduleEntry(actor, id, parseEntryFormData(formData));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar o horário.",
+    };
+  }
+
+  revalidateSchedulePages();
+  return {
+    ok: "Horário regular atualizado com sucesso.",
+    submittedAt: Date.now(),
+  };
 }
 
 export async function toggleScheduleEntryAction(

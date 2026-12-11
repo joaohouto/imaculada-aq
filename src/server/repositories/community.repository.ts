@@ -83,4 +83,19 @@ export const communityRepository = {
     }
     return toCommunityDto(doc);
   },
+
+  async updateById(
+    id: string,
+    input: Partial<CreateCommunityInput>,
+  ): Promise<CommunityDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const updated = await CommunityModel.findByIdAndUpdate(
+      id,
+      { $set: input },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<CommunityDocument>()
+      .exec();
+    return updated ? toCommunityDto(updated) : null;
+  },
 };

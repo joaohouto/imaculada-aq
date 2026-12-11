@@ -21,11 +21,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { UserRole } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
+import { UserAvatar } from "@/ui/user-avatar";
 
 export interface PanelShellUser {
   readonly id: string;
   readonly name: string;
   readonly email: string;
+  readonly avatarUrl?: string;
   readonly role: UserRole;
   readonly status: "invited" | "active" | "disabled";
   readonly pastoralIds: readonly string[];
@@ -166,21 +168,29 @@ export function PanelShell({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] px-5 py-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
-              Painel Paroquial
-            </span>
-            <Badge variant="secondary">{ROLE_LABELS[user.role]}</Badge>
+        <div className="flex items-center gap-3.5">
+          <UserAvatar
+            name={user.name}
+            avatarUrl={user.avatarUrl}
+            size="lg"
+            className="ring-2 ring-[var(--color-dourado)]"
+          />
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+                Painel Paroquial
+              </span>
+              <Badge variant="secondary">{ROLE_LABELS[user.role]}</Badge>
+            </div>
+            <p className="text-sm text-[var(--color-tinta-suave)]">
+              {user.name} · {user.email}
+            </p>
           </div>
-          <p className="text-sm text-[var(--color-tinta-suave)]">
-            {user.name} · {user.email}
-          </p>
         </div>
 
         <form action="/api/auth/logout" method="post">
           <Button type="submit" variant="outline" size="sm">
-            <SignOutIcon aria-hidden="true" weight="bold" />
+            <SignOutIcon aria-hidden="true" weight="fill" />
             Sair
           </Button>
         </form>
@@ -201,98 +211,98 @@ export function PanelShell({
                 {item.icon === "home" && (
                   <HouseIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "schedules" && (
                   <ClockIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "livestream" && (
                   <BroadcastIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "agenda" && (
                   <CalendarBlankIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "posts" && (
                   <NewspaperIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "photos" && (
                   <CameraIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "banners" && (
                   <BellIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "links" && (
                   <LinkSimpleIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "communities" && (
                   <ChurchIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "pastorals" && (
                   <UsersThreeIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "clergy" && (
                   <CrossIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "users" && (
                   <UsersIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "settings" && (
                   <GearIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}
                 {item.icon === "audit" && (
                   <ClockCounterClockwiseIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                 )}

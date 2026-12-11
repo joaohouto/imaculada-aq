@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/a-paroquia/paroco",
     "/comunidades",
     "/pastorais",
-    "/abinc",
+    "/abimc",
     "/sacramentos",
     ...SACRAMENT_SLUGS.map((slug) => `/sacramentos/${slug}`),
     "/contato",

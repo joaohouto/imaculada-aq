@@ -9,6 +9,7 @@ export const googleProfileSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   emailVerified: z.boolean(),
   name: z.string().trim().min(1).max(120),
+  avatarUrl: z.string().trim().url().optional(),
 });
 
 export type GoogleProfileInput = z.infer<typeof googleProfileSchema>;
@@ -91,10 +92,14 @@ export async function authenticateGoogleProfile(
           pastoralIds: [],
           status: "active",
           googleSub: profile.sub,
+          ...(profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
         });
         const updatedAdmin =
-          (await userRepository.recordLogin(createdAdmin.id, now)) ??
-          createdAdmin;
+          (await userRepository.recordLogin(
+            createdAdmin.id,
+            now,
+            profile.avatarUrl,
+          )) ?? createdAdmin;
 
         await recordAudit({
           actorId: updatedAdmin.id,
@@ -152,6 +157,7 @@ export async function authenticateGoogleProfile(
       user.id,
       profile.sub,
       now,
+      profile.avatarUrl,
     );
     if (!activated) {
       return { ok: false, reason: "not_allowed" };
@@ -160,6 +166,7 @@ export async function authenticateGoogleProfile(
   }
 
   // 7. Login recorrente de usuário ativo
-  const updated = (await userRepository.recordLogin(user.id, now)) ?? user;
+  const updated =
+    (await userRepository.recordLogin(user.id, now, profile.avatarUrl)) ?? user;
   return { ok: true, user: updated };
 }

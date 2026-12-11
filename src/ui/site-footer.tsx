@@ -1,19 +1,25 @@
 import Link from "next/link";
 import {
+  FacebookLogoIcon,
   InstagramLogoIcon,
+  WhatsappLogoIcon,
   YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 export interface SiteFooterProps {
   readonly officialName?: string;
   readonly instagramUrl?: string;
+  readonly facebookUrl?: string;
   readonly youtubeUrl?: string;
+  readonly whatsappUrl?: string;
 }
 
 export function SiteFooter({
   officialName = "Paróquia Nossa Senhora da Imaculada Conceição",
-  instagramUrl = "https://www.instagram.com/imaculadaconceicao_aq",
+  instagramUrl = "https://www.instagram.com/imaculadaconceicao_aq/",
+  facebookUrl = "https://www.facebook.com/imaculadaconceicaoms",
   youtubeUrl = "https://www.youtube.com/@imaculadaconceicaoms",
+  whatsappUrl = "https://wa.me/556799996607",
 }: SiteFooterProps) {
   return (
     <footer
@@ -64,10 +70,10 @@ export function SiteFooter({
             </li>
             <li>
               <Link
-                href="/abinc"
+                href="/abimc"
                 className="inline-flex min-h-11 items-center text-[var(--color-branco)] underline-offset-4 hover:underline"
               >
-                ABINC
+                ABIMC
               </Link>
             </li>
             <li>
@@ -91,7 +97,7 @@ export function SiteFooter({
 
         <div className="space-y-3">
           <p className="font-[family-name:var(--font-title)] text-base font-semibold text-[var(--color-ouro-claro)]">
-            Redes e créditos
+            Redes e canais
           </p>
           <div className="flex flex-wrap gap-3">
             {instagramUrl && (
@@ -103,10 +109,25 @@ export function SiteFooter({
               >
                 <InstagramLogoIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Instagram
+              </a>
+            )}
+            {facebookUrl && (
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-ouro-claro)] px-3.5 py-2 text-sm font-semibold text-[var(--color-branco)] hover:bg-[var(--color-azul-mariano)]"
+              >
+                <FacebookLogoIcon
+                  aria-hidden="true"
+                  weight="fill"
+                  className="size-5"
+                />
+                Facebook
               </a>
             )}
             {youtubeUrl && (
@@ -118,13 +139,31 @@ export function SiteFooter({
               >
                 <YoutubeLogoIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 YouTube
               </a>
             )}
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-ouro-claro)] px-3.5 py-2 text-sm font-semibold text-[var(--color-branco)] hover:bg-[var(--color-azul-mariano)]"
+              >
+                <WhatsappLogoIcon
+                  aria-hidden="true"
+                  weight="fill"
+                  className="size-5"
+                />
+                WhatsApp
+              </a>
+            )}
           </div>
+          <p className="text-xs text-[var(--color-ouro-claro)]">
+            Mantido pela Pascom · Paróquia Imaculada Conceição
+          </p>
         </div>
       </div>
     </footer>

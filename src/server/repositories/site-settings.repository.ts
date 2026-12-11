@@ -23,6 +23,9 @@ function toSiteSettingsDto(doc: SiteSettingsDocument): SiteSettingsDto {
       ...(doc.socials?.instagram !== undefined
         ? { instagram: doc.socials.instagram }
         : {}),
+      ...(doc.socials?.facebook !== undefined
+        ? { facebook: doc.socials.facebook }
+        : {}),
       ...(doc.socials?.youtube !== undefined
         ? { youtube: doc.socials.youtube }
         : {}),

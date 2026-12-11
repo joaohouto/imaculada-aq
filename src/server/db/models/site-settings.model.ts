@@ -15,6 +15,7 @@ export interface SiteSettingsDocument {
   email?: string;
   socials: {
     instagram?: string;
+    facebook?: string;
     youtube?: string;
   };
   youtubeChannelId: string;
@@ -69,6 +70,7 @@ const siteSettingsSchema = new Schema<SiteSettingsDocument>(
     },
     socials: {
       instagram: { type: String, trim: true },
+      facebook: { type: String, trim: true },
       youtube: { type: String, trim: true },
     },
     youtubeChannelId: {

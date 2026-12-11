@@ -44,13 +44,13 @@ export function ContentNotice({
         {isAlert ? (
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="mt-1 size-5 shrink-0"
           />
         ) : (
           <InfoIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="mt-1 size-5 shrink-0 text-[var(--color-azul-mariano)]"
           />
         )}

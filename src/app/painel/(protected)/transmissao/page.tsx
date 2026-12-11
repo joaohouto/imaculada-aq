@@ -92,7 +92,7 @@ export default async function PanelLivestreamPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.ok}</span>
@@ -106,7 +106,7 @@ export default async function PanelLivestreamPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.erro}</span>
@@ -118,7 +118,7 @@ export default async function PanelLivestreamPage({
           <CardTitle className="flex items-center gap-2 text-xl">
             <BroadcastIcon
               aria-hidden="true"
-              weight="bold"
+              weight="fill"
               className="size-5"
             />
             Próximas transmissões previstas (7 dias)

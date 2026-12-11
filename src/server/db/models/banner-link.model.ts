@@ -36,6 +36,7 @@ export interface LinkItemDocument {
   label: string;
   url: string;
   icon?: string;
+  imageUrl?: string;
   order: number;
   startDate?: string;
   endDate?: string;
@@ -49,6 +50,7 @@ const linkItemSchema = new Schema<LinkItemDocument>(
     label: { type: String, required: true, trim: true },
     url: { type: String, required: true, trim: true },
     icon: { type: String, trim: true },
+    imageUrl: { type: String, trim: true },
     order: { type: Number, required: true, default: 0 },
     startDate: { type: String, trim: true },
     endDate: { type: String, trim: true },

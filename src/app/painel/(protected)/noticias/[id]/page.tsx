@@ -14,6 +14,8 @@ import { ForbiddenError, NotFoundError } from "@/lib/errors";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelPostById } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
+import { FormSelect } from "@/ui/forms/form-select";
+import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import { updatePostAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +23,7 @@ export const dynamic = "force-dynamic";
 const CATEGORY_LABELS: Record<PostCategory, string> = {
   news: "Notícia",
   notice: "Aviso",
-  abinc: "ABINC",
+  abimc: "ABIMC",
   liturgy: "Liturgia",
   other: "Outros",
 };
@@ -59,7 +61,7 @@ export default async function EditPanelPostPage({
         href="/painel/noticias"
         className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
       >
-        <ArrowLeftIcon aria-hidden="true" weight="bold" className="size-4" />
+        <ArrowLeftIcon aria-hidden="true" weight="fill" className="size-4" />
         Voltar para notícias
       </Link>
 
@@ -72,7 +74,7 @@ export default async function EditPanelPostPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{query.ok}</span>
@@ -86,7 +88,7 @@ export default async function EditPanelPostPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{query.erro}</span>
@@ -126,18 +128,15 @@ export default async function EditPanelPostPage({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="edit-category">Categoria</Label>
-                <select
+                <FormSelect
                   id="edit-category"
                   name="category"
                   defaultValue={post.category}
-                  className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-                >
-                  {POST_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {CATEGORY_LABELS[cat]}
-                    </option>
-                  ))}
-                </select>
+                  options={POST_CATEGORIES.map((cat) => ({
+                    value: cat,
+                    label: CATEGORY_LABELS[cat],
+                  }))}
+                />
               </div>
 
               <div className="flex items-center gap-2 pt-6">
@@ -151,6 +150,14 @@ export default async function EditPanelPostPage({
                 <Label htmlFor="edit-pinned">Fixar em destaque</Label>
               </div>
             </div>
+
+            <ImageUploadField
+              id="edit-cover"
+              name="coverPublicId"
+              label="Foto de capa (opcional)"
+              folder="posts"
+              defaultValue={post.coverPublicId ?? ""}
+            />
 
             <div className="space-y-1.5">
               <Label id="edit-body-label">Conteúdo</Label>

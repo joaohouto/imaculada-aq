@@ -1,0 +1,230 @@
+"use client";
+
+import * as React from "react";
+import {
+  ImageIcon,
+  SpinnerGapIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+} from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export interface ImageUploadFieldProps {
+  readonly id: string;
+  readonly name: string;
+  readonly label: string;
+  readonly folder: "posts" | "albums" | "institutional" | "links";
+  readonly defaultValue?: string;
+  readonly value?: string;
+  readonly onValueChange?: (url: string) => void;
+  readonly helperText?: string;
+}
+
+const ACCEPTED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+
+interface SignResponse {
+  uploadUrl: string;
+  apiKey: string;
+  timestamp: number;
+  folder: string;
+  signature: string;
+  error?: string;
+}
+
+export function ImageUploadField({
+  id,
+  name,
+  label,
+  folder,
+  defaultValue = "",
+  value: controlledValue,
+  onValueChange,
+  helperText = "JPEG, PNG ou WebP (máx. 5 MB). Envie um arquivo ou cole uma URL HTTPS.",
+}: ImageUploadFieldProps) {
+  const isControlled = controlledValue !== undefined;
+  const [internalValue, setInternalValue] = React.useState(defaultValue);
+  const [uploading, setUploading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const currentUrl = isControlled ? controlledValue : internalValue;
+
+  function setUrl(next: string) {
+    if (!isControlled) {
+      setInternalValue(next);
+    }
+    onValueChange?.(next);
+  }
+
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+
+    if (!ACCEPTED_MIME_TYPES.has(file.type)) {
+      setError("Formato não suportado. Use JPEG, PNG ou WebP.");
+      return;
+    }
+
+    if (file.size > MAX_SIZE_BYTES) {
+      setError("A imagem deve ter no máximo 5 MB.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const signRes = await fetch("/api/painel/uploads/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mimeType: file.type,
+          sizeBytes: file.size,
+          folder,
+        }),
+      });
+
+      const signData = (await signRes.json()) as SignResponse;
+      if (!signRes.ok) {
+        throw new Error(
+          signData.error ?? "Não foi possível autorizar o envio da imagem.",
+        );
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", signData.apiKey);
+      formData.append("timestamp", String(signData.timestamp));
+      formData.append("folder", signData.folder);
+      formData.append("signature", signData.signature);
+
+      const uploadRes = await fetch(signData.uploadUrl, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!uploadRes.ok) {
+        throw new Error(
+          "Falha ao enviar a imagem para o servidor de mídia. Verifique as credenciais do Cloudinary.",
+        );
+      }
+
+      const uploaded = (await uploadRes.json()) as {
+        secure_url?: string;
+        public_id?: string;
+      };
+      const finalUrl = uploaded.secure_url ?? uploaded.public_id ?? "";
+      if (!finalUrl) {
+        throw new Error("Resposta de upload inválida.");
+      }
+
+      setUrl(finalUrl);
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível enviar a imagem.",
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          id={id}
+          name={name}
+          type="text"
+          value={currentUrl}
+          onChange={(e) => {
+            setError(null);
+            setUrl(e.target.value);
+          }}
+          placeholder="https://res.cloudinary.com/..."
+          className="min-h-11 flex-1 bg-[var(--color-branco)]"
+        />
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileChange}
+          className="hidden"
+          aria-label={`Enviar arquivo para ${label}`}
+        />
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={uploading}
+          onClick={() => fileInputRef.current?.click()}
+          className="min-h-11"
+        >
+          {uploading ? (
+            <SpinnerGapIcon
+              aria-hidden="true"
+              weight="fill"
+              className="size-4 animate-spin"
+            />
+          ) : (
+            <UploadSimpleIcon
+              aria-hidden="true"
+              weight="fill"
+              className="size-4"
+            />
+          )}
+          {uploading ? "Enviando..." : "Enviar imagem"}
+        </Button>
+
+        {currentUrl && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Remover imagem"
+            onClick={() => setUrl("")}
+            className="min-h-11 min-w-11"
+          >
+            <TrashIcon aria-hidden="true" weight="fill" className="size-4" />
+          </Button>
+        )}
+      </div>
+
+      <p className="text-xs text-[var(--color-tinta-suave)]">{helperText}</p>
+
+      {error && (
+        <p
+          role="alert"
+          className="text-xs font-semibold text-[var(--color-alerta)]"
+        >
+          {error}
+        </p>
+      )}
+
+      {currentUrl && currentUrl.startsWith("https://") && (
+        <div className="flex items-center gap-3 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={currentUrl}
+            alt="Pré-visualização da imagem"
+            className="size-16 rounded object-cover"
+          />
+          <div className="flex items-center gap-1.5 text-xs text-[var(--color-tinta-suave)]">
+            <ImageIcon aria-hidden="true" weight="fill" className="size-4" />
+            <span>Imagem vinculada</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

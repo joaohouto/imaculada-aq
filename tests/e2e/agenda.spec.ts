@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { selectShadcnOption } from "./helpers/shadcn";
 
 const ADMIN_PROFILE = {
   sub: "e2e-sub-admin",
@@ -53,9 +54,9 @@ test.describe("Agenda paroquial (UC04 e UC16)", () => {
     ).toBeVisible();
 
     // Cadastra edição 2027 na nova série
-    await page.locator("#occ-series").selectOption({ label: uniqueName });
+    await selectShadcnOption(page, "#occ-series", uniqueName);
     await page.locator("#occ-year").fill("2027");
-    await page.locator("#occ-status").selectOption("confirmed");
+    await selectShadcnOption(page, "#occ-status", "Confirmado");
     await page.locator("#occ-start").fill("2027-07-10");
     await page.locator("#occ-location").fill("Igreja Matriz");
     await page.getByRole("button", { name: "Salvar edição" }).click();

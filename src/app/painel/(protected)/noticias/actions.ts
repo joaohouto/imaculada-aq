@@ -16,7 +16,7 @@ import {
 function revalidatePostPages(slug?: string): void {
   revalidatePath("/");
   revalidatePath("/noticias");
-  revalidatePath("/abinc");
+  revalidatePath("/abimc");
   revalidatePath("/painel/noticias");
   if (slug) {
     revalidatePath(`/noticias/${slug}`);
@@ -51,6 +51,7 @@ export async function createPostAction(formData: FormData): Promise<void> {
       title: String(formData.get("title") ?? ""),
       summary: String(formData.get("summary") ?? ""),
       bodyHtml: String(formData.get("bodyHtml") ?? ""),
+      coverPublicId: String(formData.get("coverPublicId") ?? ""),
       category: String(formData.get("category") ?? "news"),
       ...(pastoralId ? { pastoralId } : {}),
       pinned: formData.get("pinned") === "on",
@@ -86,6 +87,7 @@ export async function updatePostAction(formData: FormData): Promise<void> {
       title: String(formData.get("title") ?? ""),
       summary: String(formData.get("summary") ?? ""),
       bodyHtml: String(formData.get("bodyHtml") ?? ""),
+      coverPublicId: String(formData.get("coverPublicId") ?? ""),
       category: String(formData.get("category") ?? "news"),
       pinned: formData.get("pinned") === "on",
     });

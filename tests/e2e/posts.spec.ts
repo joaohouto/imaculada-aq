@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { selectShadcnOption } from "./helpers/shadcn";
 
 const ADMIN_PROFILE = {
   sub: "e2e-sub-admin",
@@ -11,8 +12,8 @@ const ADMIN_PROFILE = {
 const PASTORAL_A = "507f1f77bcf86cd799439011";
 const PASTORAL_B = "507f1f77bcf86cd799439022";
 
-test.describe("Notícias, ABINC e IDOR (UC08, UC12, UC18)", () => {
-  test("UC08, UC12 e UC18: coordenador publica notícia da própria pastoral, outro coordenador sofre 403 por URL direta, despublicar retorna 404 e campanha ABINC fixada aparece em /abinc", async ({
+test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
+  test("UC08, UC12 e UC18: coordenador publica notícia da própria pastoral, outro coordenador sofre 403 por URL direta, despublicar retorna 404 e campanha ABIMC fixada aparece em /abimc", async ({
     browser,
     baseURL,
   }) => {
@@ -34,19 +35,19 @@ test.describe("Notícias, ABINC e IDOR (UC08, UC12, UC18)", () => {
     await adminPage.goto("/painel/usuarios");
     await adminPage.getByLabel("Nome").fill("Coord A");
     await adminPage.getByLabel("E-mail Google").fill(coordAEmail);
-    await adminPage.locator("#invite-role").selectOption("coordinator");
+    await selectShadcnOption(adminPage, "#invite-role", "Coordenador");
     await adminPage.locator("#invite-pastorals").fill(PASTORAL_A);
     await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
     await expect(adminPage.getByText(coordAEmail)).toBeVisible();
 
     await adminPage.getByLabel("Nome").fill("Coord B");
     await adminPage.getByLabel("E-mail Google").fill(coordBEmail);
-    await adminPage.locator("#invite-role").selectOption("coordinator");
+    await selectShadcnOption(adminPage, "#invite-role", "Coordenador");
     await adminPage.locator("#invite-pastorals").fill(PASTORAL_B);
     await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
     await expect(adminPage.getByText(coordBEmail)).toBeVisible();
 
-    // 2. Coordenador A publica notícia ABINC fixada na própria pastoral (UC12)
+    // 2. Coordenador A publica notícia ABIMC fixada na própria pastoral (UC12)
     const coordACtx = await browser.newContext({ baseURL });
     const coordAPage = await coordACtx.newPage();
     expect(
@@ -68,7 +69,7 @@ test.describe("Notícias, ABINC e IDOR (UC08, UC12, UC18)", () => {
     await coordAPage
       .getByLabel("Resumo curto")
       .fill("Doação de agasalhos e cobertores na secretaria paroquial.");
-    await coordAPage.locator("#post-category").selectOption("abinc");
+    await selectShadcnOption(coordAPage, "#post-category", "ABIMC");
     await coordAPage.locator("#post-pinned").check();
     await coordAPage.getByRole("button", { name: "Publicar notícia" }).click();
     await expect(
@@ -99,8 +100,8 @@ test.describe("Notícias, ABINC e IDOR (UC08, UC12, UC18)", () => {
     await coordBPage.goto(editHref!);
     await expect(coordBPage).toHaveURL(/\/painel\/proibido/);
 
-    // 4. Público vê em /abinc (Campanhas em destaque) e em /noticias/[slug] (UC08 + E6-5)
-    await adminPage.goto("/abinc");
+    // 4. Público vê em /abimc (Campanhas em destaque) e em /noticias/[slug] (UC08 + E6-5)
+    await adminPage.goto("/abimc");
     await expect(adminPage.getByText("Campanhas em destaque")).toBeVisible();
     await expect(adminPage.getByText(postTitle)).toBeVisible();
 

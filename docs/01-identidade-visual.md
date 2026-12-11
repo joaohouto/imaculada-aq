@@ -64,7 +64,7 @@ Três papéis. Cada um é um token (`--font-title`, `--font-body`, `--font-accen
 | **Corpo** | Sans arredondada, muito legível em tela pequena | Nunito, Quicksand, Varela Round |
 | **Destaque** | Cursiva marcante, para palavras isoladas (estilo do cartaz "Camisa Oficial") | Lobster Two, Kaushan Script, Playball |
 
-`TODO(design)`: confirmar com o João Ribeiro quais fontes usa nos cartazes. O "Camisa Oficial" parece lettering desenhado sob medida; escolher a candidata mais próxima.
+`TODO(design)`: confirmar com a Pascom quais fontes oficiais são usadas nos cartazes. O "Camisa Oficial" parece lettering desenhado sob medida; escolher a candidata mais próxima.
 
 **Teste de aceitação de qualquer fonte:** renderizar `Conceição, Ação, Pão, Às 19h30, Exéquias, ÁÉÍÓÚ ÃÕ Ç` em todos os pesos usados. Cedilha, til e acentos não podem colidir com a linha de cima ou de baixo, nem sumir em tamanhos pequenos.
 
@@ -123,7 +123,7 @@ Acolhedor e direto. "Venha rezar conosco", não "convidamos os fiéis a particip
 
 `TODO(design)`: localizar logo em vetor (SVG) do brasão e do logotipo, versões para fundo claro e escuro, área de respiro. Até lá, usar um placeholder textual com o nome da paróquia e a silhueta das duas torres.
 
-Entregas de marca previstas: favicon e ícones (silhueta das torres), imagem padrão de compartilhamento (OG, 1200×630), créditos da Pascom e do designer no rodapé.
+Entregas de marca previstas: favicon e ícones (silhueta das torres), imagem padrão de compartilhamento (OG, 1200×630), créditos da Pascom no rodapé.
 
 ## Exemplo de tokens CSS
 

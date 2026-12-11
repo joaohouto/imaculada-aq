@@ -44,12 +44,9 @@ test.describe("Fotos e álbuns (UC05 e UC14)", () => {
     await page.getByRole("button", { name: "Cadastrar álbum" }).click();
     await expect(page.getByText("Álbum cadastrado com sucesso.")).toBeVisible();
 
-    // 3. No site público (/fotos), filtra por ano via URL e verifica link seguro + aviso de menores + axe
+    // 3. No site público (/fotos), filtra por ano via URL e verifica link seguro + axe
     await page.goto("/fotos?ano=2026");
     await expect(page.getByText(uniqueTitle)).toBeVisible();
-    await expect(
-      page.getByText(/Uso respeitoso de imagem/i).first(),
-    ).toBeVisible();
 
     const albumCard = page
       .locator('[data-slot="card"]')

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const CATEGORY_LABELS: Record<PostCategory, string> = {
   news: "Notícia",
   notice: "Aviso",
-  abinc: "ABINC",
+  abimc: "ABIMC",
   liturgy: "Liturgia",
   other: "Outros",
 };
@@ -84,6 +84,17 @@ export default async function NoticiaDetailPage({
           )}
         </div>
 
+        {post.coverPublicId && post.coverPublicId.startsWith("https://") && (
+          <figure className="mb-8 overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={post.coverPublicId}
+              alt={post.title}
+              className="max-h-[420px] w-full object-cover"
+            />
+          </figure>
+        )}
+
         {/* bodyHtml é obrigatoriamente sanitizado por sanitizePostHtml() na gravação */}
         <div
           className="max-w-[68ch] space-y-4 text-lg leading-relaxed text-[var(--color-tinta)] [&_a]:font-semibold [&_a]:text-[var(--color-azul-mariano)] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--color-dourado)] [&_blockquote]:pl-4 [&_h2]:mt-8 [&_h2]:font-[family-name:var(--font-title)] [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-[var(--color-azul-profundo)] [&_ul]:list-disc [&_ul]:pl-6"
@@ -97,7 +108,7 @@ export default async function NoticiaDetailPage({
           >
             <ArrowLeftIcon
               aria-hidden="true"
-              weight="bold"
+              weight="fill"
               className="size-4"
             />
             Voltar para todas as notícias

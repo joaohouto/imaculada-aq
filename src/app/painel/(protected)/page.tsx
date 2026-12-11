@@ -51,7 +51,7 @@ export default async function PanelDashboardPage() {
               <CardTitle className="flex items-center gap-2 text-xl">
                 <ClockIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Horários e exceções
@@ -78,7 +78,7 @@ export default async function PanelDashboardPage() {
               <CardTitle className="flex items-center gap-2 text-xl">
                 <BroadcastIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Transmissão ao vivo
@@ -104,7 +104,7 @@ export default async function PanelDashboardPage() {
               <CardTitle className="flex items-center gap-2 text-xl">
                 <CalendarBlankIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Agenda paroquial
@@ -131,7 +131,7 @@ export default async function PanelDashboardPage() {
               <CardTitle className="flex items-center gap-2 text-xl">
                 <UsersIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Usuários e acessos
@@ -155,7 +155,7 @@ export default async function PanelDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-xl">
-                <GearIcon aria-hidden="true" weight="bold" className="size-5" />
+                <GearIcon aria-hidden="true" weight="fill" className="size-5" />
                 Configurações do site
               </CardTitle>
               <CardDescription>
@@ -180,7 +180,7 @@ export default async function PanelDashboardPage() {
               <CardTitle className="flex items-center gap-2 text-xl">
                 <ClockCounterClockwiseIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Log de auditoria

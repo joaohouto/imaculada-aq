@@ -63,6 +63,39 @@ export async function createBanner(
   );
 }
 
+export async function updateBanner(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  rawInput: unknown,
+): Promise<BannerDto> {
+  if (!actor || !can(actor, "update", { type: "banner" })) {
+    throw new ForbiddenError("Você não tem permissão para editar avisos.");
+  }
+
+  const parsed = createBannerSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do aviso inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "banner",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Aviso (${saved.tone}) atualizado (${saved.startDate} a ${saved.endDate}).`,
+    },
+    async () => {
+      const updated = await bannerRepository.update(id, parsed.data);
+      if (!updated) throw new NotFoundError("Aviso não encontrado.");
+      return updated;
+    },
+  );
+}
+
 export async function setBannerActive(
   actor: PermissionUser | null | undefined,
   id: string,
@@ -141,6 +174,39 @@ export async function createLinkItem(
         `Botão "${saved.label}" criado no linktree (ordem ${saved.order}).`,
     },
     () => linkItemRepository.create(parsed.data),
+  );
+}
+
+export async function updateLinkItem(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  rawInput: unknown,
+): Promise<LinkItemDto> {
+  if (!actor || !can(actor, "update", { type: "link_item" })) {
+    throw new ForbiddenError("Você não tem permissão para editar links.");
+  }
+
+  const parsed = createLinkItemSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do link inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "link_item",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Botão "${saved.label}" atualizado no linktree (ordem ${saved.order}).`,
+    },
+    async () => {
+      const updated = await linkItemRepository.update(id, parsed.data);
+      if (!updated) throw new NotFoundError("Link não encontrado.");
+      return updated;
+    },
   );
 }
 

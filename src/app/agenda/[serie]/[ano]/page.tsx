@@ -90,7 +90,7 @@ export default async function EventEditionPage({
               <p className="flex items-center gap-2 text-[var(--color-azul-profundo)]">
                 <CalendarBlankIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5 shrink-0"
                 />
                 <strong>Data:</strong>{" "}
@@ -111,7 +111,7 @@ export default async function EventEditionPage({
                 <p className="flex items-center gap-2 text-[var(--color-tinta)]">
                   <MapPinIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5 shrink-0 text-[var(--color-azul-mariano)]"
                   />
                   <strong>Local:</strong> {occurrence.location}
@@ -154,7 +154,7 @@ export default async function EventEditionPage({
             >
               <ArrowLeftIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-4"
               />
               Voltar para a agenda

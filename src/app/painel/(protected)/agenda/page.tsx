@@ -29,6 +29,8 @@ import { can } from "@/domain/permissions/can";
 import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelAgendaBundle } from "@/server/services/event-service";
+import { DatePicker } from "@/ui/forms/date-picker";
+import { FormSelect } from "@/ui/forms/form-select";
 import {
   createEventOccurrenceAction,
   createEventSeriesAction,
@@ -90,7 +92,7 @@ export default async function PanelAgendaPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.ok}</span>
@@ -104,7 +106,7 @@ export default async function PanelAgendaPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.erro}</span>
@@ -116,7 +118,7 @@ export default async function PanelAgendaPage({
           <CardTitle className="flex items-center gap-2 text-xl">
             <PlusCircleIcon
               aria-hidden="true"
-              weight="bold"
+              weight="fill"
               className="size-5"
             />
             Nova série de evento
@@ -143,18 +145,15 @@ export default async function PanelAgendaPage({
 
             <div className="space-y-1.5">
               <Label htmlFor="series-category">Categoria</Label>
-              <select
+              <FormSelect
                 id="series-category"
                 name="category"
                 defaultValue="parish"
-                className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-              >
-                {EVENT_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {CATEGORY_LABELS[cat]}
-                  </option>
-                ))}
-              </select>
+                options={EVENT_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: CATEGORY_LABELS[cat],
+                }))}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -202,7 +201,7 @@ export default async function PanelAgendaPage({
             <CardTitle className="flex items-center gap-2 text-xl">
               <CalendarBlankIcon
                 aria-hidden="true"
-                weight="bold"
+                weight="fill"
                 className="size-5"
               />
               Cadastrar edição anual
@@ -215,18 +214,16 @@ export default async function PanelAgendaPage({
             >
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="occ-series">Série</Label>
-                <select
+                <FormSelect
                   id="occ-series"
                   name="seriesId"
                   required
-                  className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-                >
-                  {bundle.series.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+                  defaultValue={bundle.series[0]?.id ?? ""}
+                  options={bundle.series.map((s) => ({
+                    value: s.id,
+                    label: s.name,
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -243,38 +240,25 @@ export default async function PanelAgendaPage({
 
               <div className="space-y-1.5">
                 <Label htmlFor="occ-status">Status</Label>
-                <select
+                <FormSelect
                   id="occ-status"
                   name="status"
                   defaultValue="confirmed"
-                  className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-                >
-                  {EVENT_OCCURRENCE_STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {STATUS_LABELS[st]}
-                    </option>
-                  ))}
-                </select>
+                  options={EVENT_OCCURRENCE_STATUSES.map((st) => ({
+                    value: st,
+                    label: STATUS_LABELS[st],
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="occ-start">Data inicial</Label>
-                <Input
-                  id="occ-start"
-                  name="startDate"
-                  type="date"
-                  className="min-h-11 bg-[var(--color-branco)]"
-                />
+                <DatePicker id="occ-start" name="startDate" />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="occ-end">Data final (opcional)</Label>
-                <Input
-                  id="occ-end"
-                  name="endDate"
-                  type="date"
-                  className="min-h-11 bg-[var(--color-branco)]"
-                />
+                <DatePicker id="occ-end" name="endDate" />
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
@@ -382,7 +366,7 @@ export default async function PanelAgendaPage({
                               <Button type="submit" variant="outline" size="sm">
                                 <CopySimpleIcon
                                   aria-hidden="true"
-                                  weight="bold"
+                                  weight="fill"
                                 />
                                 Criar edição de {nextYear}
                               </Button>

@@ -57,7 +57,7 @@ export default async function PanelSettingsPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.ok}</span>
@@ -71,7 +71,7 @@ export default async function PanelSettingsPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.erro}</span>
@@ -81,7 +81,7 @@ export default async function PanelSettingsPage({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <GearIcon aria-hidden="true" weight="bold" className="size-5" />
+            <GearIcon aria-hidden="true" weight="fill" className="size-5" />
             Identidade, contatos e transmissão
           </CardTitle>
           <CardDescription>
@@ -196,6 +196,18 @@ export default async function PanelSettingsPage({
                 name="instagram"
                 type="url"
                 defaultValue={settings.socials.instagram ?? ""}
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="facebook">Facebook (URL)</Label>
+              <Input
+                id="facebook"
+                name="facebook"
+                type="url"
+                defaultValue={settings.socials.facebook ?? ""}
+                placeholder="https://www.facebook.com/..."
                 className="min-h-11 bg-[var(--color-branco)]"
               />
             </div>

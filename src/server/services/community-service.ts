@@ -1,6 +1,6 @@
 import { can, type PermissionUser } from "@/domain/permissions/can";
 import { resolveUniqueSlug } from "@/domain/slug/slugify";
-import { ForbiddenError, ValidationError } from "@/lib/errors";
+import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { withAudit } from "@/server/audit/audit-service";
 import { connectDb, isDbConnected } from "@/server/db/connect";
 import { communityRepository } from "@/server/repositories/community.repository";
@@ -88,5 +88,50 @@ export async function upsertCommunity(
       getSummary: (saved) => `Comunidade salva: ${saved.name}.`,
     },
     () => communityRepository.upsertBySlug(parsed.data),
+  );
+}
+
+export async function updateCommunity(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  rawInput: unknown,
+): Promise<CommunityDto> {
+  if (!actor || !can(actor, "update", { type: "community" })) {
+    throw new ForbiddenError("Você não tem permissão para editar comunidades.");
+  }
+
+  const existing = await communityRepository.findById(id);
+  if (!existing) {
+    throw new NotFoundError("Comunidade não encontrada.");
+  }
+
+  const inputObj =
+    typeof rawInput === "object" && rawInput !== null
+      ? (rawInput as Record<string, unknown>)
+      : {};
+
+  const parsed = createCommunitySchema.safeParse({
+    ...inputObj,
+    slug: existing.slug,
+  });
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados da comunidade inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "community",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Comunidade atualizada: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await communityRepository.updateById(id, parsed.data);
+      if (!updated) throw new NotFoundError("Comunidade não encontrada.");
+      return updated;
+    },
   );
 }

@@ -64,7 +64,7 @@ export type EventOccurrenceStatus = (typeof EVENT_OCCURRENCE_STATUSES)[number];
 export const POST_CATEGORIES = [
   "news",
   "notice",
-  "abinc",
+  "abimc",
   "liturgy",
   "other",
 ] as const;

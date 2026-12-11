@@ -24,7 +24,7 @@ export const createPostSchema = z.object({
     .trim()
     .min(1, "O conteúdo da notícia não pode ficar vazio.")
     .max(100_000),
-  coverPublicId: optionalTrimmed(240),
+  coverPublicId: optionalTrimmed(500),
   category: z.enum(POST_CATEGORIES).default("news"),
   pastoralId: z.preprocess(
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),

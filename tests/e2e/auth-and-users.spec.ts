@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { selectShadcnOption } from "./helpers/shadcn";
 
 const ADMIN_PROFILE = {
   sub: "e2e-sub-admin",
@@ -62,7 +63,7 @@ test.describe("Painel: autenticação, usuários e auditoria (UC10, UC11, UC19)"
     // 2. Admin convida usuário Pascom
     await adminPage.getByLabel("Nome").fill("Voluntário E2E");
     await adminPage.getByLabel("E-mail Google").fill(uniqueEmail);
-    await adminPage.locator("#invite-role").selectOption("pascom");
+    await selectShadcnOption(adminPage, "#invite-role", "Pascom");
     await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
 
     await expect(adminPage.getByText(uniqueEmail)).toBeVisible();

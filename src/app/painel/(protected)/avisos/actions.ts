@@ -1,16 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   createBanner,
   setBannerActive,
+  updateBanner,
 } from "@/server/services/banner-link-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
-export async function createBannerAction(formData: FormData): Promise<void> {
+export async function createBannerAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -24,39 +28,65 @@ export async function createBannerAction(formData: FormData): Promise<void> {
       active: true,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível publicar o aviso.";
-    redirect(`/painel/avisos?erro=${encodeURIComponent(message)}`);
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível publicar o aviso.",
+    };
   }
 
   revalidatePath("/");
   revalidatePath("/painel/avisos");
-  redirect(
-    `/painel/avisos?ok=${encodeURIComponent("Aviso publicado com sucesso.")}`,
-  );
+  return { ok: "Aviso publicado com sucesso.", submittedAt: Date.now() };
 }
 
-export async function toggleBannerAction(formData: FormData): Promise<void> {
+export async function updateBannerAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
+
+  const id = String(formData.get("id") ?? "");
+  try {
+    await updateBanner(actor, id, {
+      text: String(formData.get("text") ?? ""),
+      href: String(formData.get("href") ?? ""),
+      tone: String(formData.get("tone") ?? "info"),
+      startDate: String(formData.get("startDate") ?? ""),
+      endDate: String(formData.get("endDate") ?? ""),
+      active: String(formData.get("active") ?? "true") === "true",
+    });
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar o aviso.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/painel/avisos");
+  return { ok: "Aviso atualizado com sucesso.", submittedAt: Date.now() };
+}
+
+export async function toggleBannerActiveAction(
+  formData: FormData,
+): Promise<void> {
+  const actor = await requireAuth();
+  await connectDb();
+
   const id = String(formData.get("id") ?? "");
   const active = String(formData.get("active") ?? "") === "true";
 
   try {
     await setBannerActive(actor, id, active);
-  } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível alterar o aviso.";
-    redirect(`/painel/avisos?erro=${encodeURIComponent(message)}`);
+  } catch {
+    return;
   }
 
   revalidatePath("/");
   revalidatePath("/painel/avisos");
-  redirect(
-    `/painel/avisos?ok=${encodeURIComponent(active ? "Aviso reativado." : "Aviso arquivado.")}`,
-  );
 }

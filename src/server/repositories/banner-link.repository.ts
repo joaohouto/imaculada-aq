@@ -32,6 +32,7 @@ function toLinkItemDto(doc: LinkItemDocument): LinkItemDto {
     label: doc.label,
     url: doc.url,
     ...(doc.icon !== undefined ? { icon: doc.icon } : {}),
+    ...(doc.imageUrl !== undefined ? { imageUrl: doc.imageUrl } : {}),
     order: doc.order,
     ...(doc.startDate !== undefined ? { startDate: doc.startDate } : {}),
     ...(doc.endDate !== undefined ? { endDate: doc.endDate } : {}),
@@ -68,6 +69,33 @@ export const bannerRepository = {
     return toBannerDto(created.toObject());
   },
 
+  async update(
+    id: string,
+    input: CreateBannerInput,
+  ): Promise<BannerDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const $unset: Record<string, 1> = {};
+    if (input.href === undefined) $unset.href = 1;
+    const updated = await BannerModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          text: input.text,
+          ...(input.href !== undefined ? { href: input.href } : {}),
+          tone: input.tone,
+          startDate: input.startDate,
+          endDate: input.endDate,
+          active: input.active,
+        },
+        ...(Object.keys($unset).length > 0 ? { $unset } : {}),
+      },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<BannerDocument>()
+      .exec();
+    return updated ? toBannerDto(updated) : null;
+  },
+
   async setActive(id: string, active: boolean): Promise<BannerDto | null> {
     if (!Types.ObjectId.isValid(id)) return null;
     const updated = await BannerModel.findByIdAndUpdate(
@@ -94,6 +122,41 @@ export const linkItemRepository = {
   async create(input: CreateLinkItemInput): Promise<LinkItemDto> {
     const created = await LinkItemModel.create(input);
     return toLinkItemDto(created.toObject());
+  },
+
+  async update(
+    id: string,
+    input: CreateLinkItemInput,
+  ): Promise<LinkItemDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const $unset: Record<string, 1> = {};
+    if (input.icon === undefined) $unset.icon = 1;
+    if (input.imageUrl === undefined) $unset.imageUrl = 1;
+    if (input.startDate === undefined) $unset.startDate = 1;
+    if (input.endDate === undefined) $unset.endDate = 1;
+
+    const updated = await LinkItemModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          label: input.label,
+          url: input.url,
+          ...(input.icon !== undefined ? { icon: input.icon } : {}),
+          ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+          order: input.order,
+          ...(input.startDate !== undefined
+            ? { startDate: input.startDate }
+            : {}),
+          ...(input.endDate !== undefined ? { endDate: input.endDate } : {}),
+          active: input.active,
+        },
+        ...(Object.keys($unset).length > 0 ? { $unset } : {}),
+      },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<LinkItemDocument>()
+      .exec();
+    return updated ? toLinkItemDto(updated) : null;
   },
 
   async updateOrder(id: string, order: number): Promise<LinkItemDto | null> {

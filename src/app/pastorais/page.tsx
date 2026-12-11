@@ -79,7 +79,7 @@ export default async function PastoraisPage() {
                   Conhecer mais
                   <ArrowRightIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-4"
                   />
                 </Link>

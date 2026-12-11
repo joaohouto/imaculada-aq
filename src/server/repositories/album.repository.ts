@@ -167,6 +167,64 @@ export const albumRepository = {
     return toAlbumDto(created.toObject());
   },
 
+  async update(
+    id: string,
+    input: {
+      readonly title: string;
+      readonly date: string;
+      readonly eventOccurrenceId?: string;
+      readonly pastoralId?: string;
+      readonly communityId?: string;
+      readonly driveUrl: string;
+      readonly provider: AlbumProvider;
+      readonly coverPublicId?: string;
+      readonly photographers: readonly string[];
+      readonly tags: readonly string[];
+      readonly containsMinors: boolean;
+      readonly status: ContentStatus;
+    },
+  ): Promise<AlbumDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const $unset: Record<string, 1> = {};
+    if (!input.eventOccurrenceId) $unset.eventOccurrenceId = 1;
+    if (!input.pastoralId) $unset.pastoralId = 1;
+    if (!input.communityId) $unset.communityId = 1;
+    if (!input.coverPublicId) $unset.coverPublicId = 1;
+
+    const updated = await AlbumModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          title: input.title,
+          date: input.date,
+          ...(input.eventOccurrenceId
+            ? { eventOccurrenceId: new Types.ObjectId(input.eventOccurrenceId) }
+            : {}),
+          ...(input.pastoralId
+            ? { pastoralId: new Types.ObjectId(input.pastoralId) }
+            : {}),
+          ...(input.communityId
+            ? { communityId: new Types.ObjectId(input.communityId) }
+            : {}),
+          driveUrl: input.driveUrl,
+          provider: input.provider,
+          ...(input.coverPublicId
+            ? { coverPublicId: input.coverPublicId }
+            : {}),
+          photographers: [...input.photographers],
+          tags: [...input.tags],
+          containsMinors: input.containsMinors,
+          status: input.status,
+        },
+        ...(Object.keys($unset).length > 0 ? { $unset } : {}),
+      },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<AlbumDocument>()
+      .exec();
+    return updated ? toAlbumDto(updated) : null;
+  },
+
   async setStatus(id: string, status: ContentStatus): Promise<AlbumDto | null> {
     if (!Types.ObjectId.isValid(id)) return null;
     const updated = await AlbumModel.findByIdAndUpdate(

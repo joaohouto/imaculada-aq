@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 const CATEGORY_LABELS: Record<PostCategory, string> = {
   news: "Notícia",
   notice: "Aviso",
-  abinc: "ABINC",
+  abimc: "ABIMC",
   liturgy: "Liturgia",
   other: "Outros",
 };
@@ -133,7 +133,7 @@ export default async function NoticiasPage({
                     Ler notícia completa
                     <ArrowRightIcon
                       aria-hidden="true"
-                      weight="bold"
+                      weight="fill"
                       className="size-4"
                     />
                   </Link>

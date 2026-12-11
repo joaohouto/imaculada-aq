@@ -14,11 +14,17 @@ import {
  */
 export const DEFAULT_PUBLIC_SITE_SETTINGS: SiteSettingsUpdateInput = {
   officialName: "Paróquia Nossa Senhora da Imaculada Conceição",
-  aliases: ["Matriz de Aquidauana"],
-  address: "",
+  aliases: [
+    "Paróquia Imaculada Conceição",
+    "Igreja Nossa Senhora Imaculada Conceição",
+  ],
+  address:
+    'Praça Nossa Senhora da Imaculada Conceição, na entrada da cidade pela Ponte Roldão de Oliveira ("Ponte Velha")',
   phone: "",
+  whatsappUrl: "https://wa.me/556799996607",
   socials: {
-    instagram: "https://www.instagram.com/imaculadaconceicao_aq",
+    instagram: "https://www.instagram.com/imaculadaconceicao_aq/",
+    facebook: "https://www.facebook.com/imaculadaconceicaoms",
     youtube: "https://www.youtube.com/@imaculadaconceicaoms",
   },
   youtubeChannelId: "UC0drZ2N8GyS0KtcTpdG4Rjg",

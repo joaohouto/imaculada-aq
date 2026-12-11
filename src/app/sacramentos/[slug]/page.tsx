@@ -72,7 +72,7 @@ export default async function SacramentDetailPage({
           href="/sacramentos"
           className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4 hover:text-[var(--color-azul-profundo)]"
         >
-          <ArrowLeftIcon aria-hidden="true" weight="bold" className="size-4" />
+          <ArrowLeftIcon aria-hidden="true" weight="fill" className="size-4" />
           Voltar para todos os sacramentos
         </Link>
       </div>

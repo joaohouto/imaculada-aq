@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowSquareOutIcon,
-  CameraIcon,
-  InfoIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowSquareOutIcon, CameraIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { formatCivilDateLongPtBr } from "@/domain/time/civil-date";
 import { listPublicAlbums } from "@/server/services/album-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { FormSelect } from "@/ui/forms/form-select";
 
 export const dynamic = "force-dynamic";
 
@@ -73,19 +70,18 @@ export default async function FotosPage({
         >
           <div className="space-y-1.5 sm:col-span-4">
             <Label htmlFor="filter-year">Ano</Label>
-            <select
+            <FormSelect
               id="filter-year"
               name="ano"
               defaultValue={params.ano ?? ""}
-              className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-            >
-              <option value="">Todos os anos</option>
-              {albumPage.availableYears.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "Todos os anos" },
+                ...albumPage.availableYears.map((year) => ({
+                  value: year,
+                  label: year,
+                })),
+              ]}
+            />
           </div>
 
           <div className="space-y-1.5 sm:col-span-5">
@@ -140,7 +136,7 @@ export default async function FotosPage({
                   <CardTitle className="flex items-start gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
                     <CameraIcon
                       aria-hidden="true"
-                      weight="bold"
+                      weight="fill"
                       className="mt-1 size-5 shrink-0"
                     />
                     {album.title}
@@ -154,27 +150,6 @@ export default async function FotosPage({
                 </CardHeader>
 
                 <CardContent className="space-y-3">
-                  {album.containsMinors && (
-                    <p className="flex items-start gap-2 rounded-[var(--radius-field)] bg-[var(--color-pedra)] p-2.5 text-xs text-[var(--color-tinta)]">
-                      <InfoIcon
-                        aria-hidden="true"
-                        weight="bold"
-                        className="mt-0.5 size-4 shrink-0 text-[var(--color-azul-mariano)]"
-                      />
-                      <span>
-                        Uso respeitoso de imagem: evite republicar fotos com
-                        crianças sem autorização dos responsáveis. Veja nossa{" "}
-                        <Link
-                          href="/privacidade"
-                          className="font-semibold underline"
-                        >
-                          Política de Privacidade
-                        </Link>
-                        .
-                      </span>
-                    </p>
-                  )}
-
                   <a
                     href={album.driveUrl}
                     target="_blank"
@@ -184,7 +159,7 @@ export default async function FotosPage({
                     Abrir álbum no {PROVIDER_LABELS[album.provider]}
                     <ArrowSquareOutIcon
                       aria-hidden="true"
-                      weight="bold"
+                      weight="fill"
                       className="size-4"
                     />
                   </a>

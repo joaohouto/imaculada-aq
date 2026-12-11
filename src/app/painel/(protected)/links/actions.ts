@@ -1,17 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   createLinkItem,
   setLinkItemActive,
+  updateLinkItem,
   updateLinkItemOrder,
 } from "@/server/services/banner-link-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
-export async function createLinkItemAction(formData: FormData): Promise<void> {
+export async function createLinkItemAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -19,27 +23,63 @@ export async function createLinkItemAction(formData: FormData): Promise<void> {
     await createLinkItem(actor, {
       label: String(formData.get("label") ?? ""),
       url: String(formData.get("url") ?? ""),
+      icon: String(formData.get("icon") ?? ""),
+      imageUrl: String(formData.get("imageUrl") ?? ""),
       order: Number(formData.get("order") ?? 0),
       startDate: String(formData.get("startDate") ?? ""),
       endDate: String(formData.get("endDate") ?? ""),
       active: true,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível salvar o link.";
-    redirect(`/painel/links?erro=${encodeURIComponent(message)}`);
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível criar o botão.",
+    };
   }
 
   revalidatePath("/links");
   revalidatePath("/painel/links");
-  redirect(
-    `/painel/links?ok=${encodeURIComponent("Link adicionado ao linktree.")}`,
-  );
+  return { ok: "Botão adicionado ao linktree.", submittedAt: Date.now() };
 }
 
-export async function updateLinkOrderAction(formData: FormData): Promise<void> {
+export async function updateLinkItemAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  const id = String(formData.get("id") ?? "");
+  try {
+    await updateLinkItem(actor, id, {
+      label: String(formData.get("label") ?? ""),
+      url: String(formData.get("url") ?? ""),
+      icon: String(formData.get("icon") ?? ""),
+      imageUrl: String(formData.get("imageUrl") ?? ""),
+      order: Number(formData.get("order") ?? 0),
+      startDate: String(formData.get("startDate") ?? ""),
+      endDate: String(formData.get("endDate") ?? ""),
+      active: String(formData.get("active") ?? "true") === "true",
+    });
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar o botão.",
+    };
+  }
+
+  revalidatePath("/links");
+  revalidatePath("/painel/links");
+  return { ok: "Botão atualizado com sucesso.", submittedAt: Date.now() };
+}
+
+export async function updateLinkItemOrderAction(
+  formData: FormData,
+): Promise<void> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -49,38 +89,29 @@ export async function updateLinkOrderAction(formData: FormData): Promise<void> {
       String(formData.get("id") ?? ""),
       Number(formData.get("order") ?? 0),
     );
-  } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível reordenar o link.";
-    redirect(`/painel/links?erro=${encodeURIComponent(message)}`);
+  } catch {
+    return;
   }
 
   revalidatePath("/links");
   revalidatePath("/painel/links");
-  redirect(`/painel/links?ok=${encodeURIComponent("Ordem atualizada.")}`);
 }
 
-export async function toggleLinkItemAction(formData: FormData): Promise<void> {
+export async function toggleLinkItemActiveAction(
+  formData: FormData,
+): Promise<void> {
   const actor = await requireAuth();
   await connectDb();
+
   const id = String(formData.get("id") ?? "");
   const active = String(formData.get("active") ?? "") === "true";
 
   try {
     await setLinkItemActive(actor, id, active);
-  } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível alterar o link.";
-    redirect(`/painel/links?erro=${encodeURIComponent(message)}`);
+  } catch {
+    return;
   }
 
   revalidatePath("/links");
   revalidatePath("/painel/links");
-  redirect(
-    `/painel/links?ok=${encodeURIComponent(active ? "Link reativado." : "Link arquivado.")}`,
-  );
 }

@@ -74,7 +74,7 @@ export function RichTextEditor({
           onClick={() => editor?.chain().focus().toggleBold().run()}
           className={toolbarBtn(editor?.isActive("bold") ?? false)}
         >
-          <TextBIcon aria-hidden="true" weight="bold" className="size-5" />
+          <TextBIcon aria-hidden="true" weight="fill" className="size-5" />
         </button>
 
         <button
@@ -84,7 +84,7 @@ export function RichTextEditor({
           onClick={() => editor?.chain().focus().toggleItalic().run()}
           className={toolbarBtn(editor?.isActive("italic") ?? false)}
         >
-          <TextItalicIcon aria-hidden="true" weight="bold" className="size-5" />
+          <TextItalicIcon aria-hidden="true" weight="fill" className="size-5" />
         </button>
 
         <button
@@ -98,7 +98,7 @@ export function RichTextEditor({
             editor?.isActive("heading", { level: 2 }) ?? false,
           )}
         >
-          <TextHIcon aria-hidden="true" weight="bold" className="size-5" />
+          <TextHIcon aria-hidden="true" weight="fill" className="size-5" />
         </button>
 
         <button
@@ -110,7 +110,7 @@ export function RichTextEditor({
         >
           <ListBulletsIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
         </button>
@@ -122,7 +122,7 @@ export function RichTextEditor({
           onClick={() => editor?.chain().focus().toggleBlockquote().run()}
           className={toolbarBtn(editor?.isActive("blockquote") ?? false)}
         >
-          <QuotesIcon aria-hidden="true" weight="bold" className="size-5" />
+          <QuotesIcon aria-hidden="true" weight="fill" className="size-5" />
         </button>
       </div>
 

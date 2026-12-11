@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { AUDIT_ACTIONS } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { listAuditLogs } from "@/server/audit/audit-service";
+import { DatePicker } from "@/ui/forms/date-picker";
+import { FormSelect } from "@/ui/forms/form-select";
 import { getSessionUser } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -94,40 +96,35 @@ export default async function PanelAuditLogPage({
 
             <div className="space-y-1.5">
               <Label htmlFor="filter-action">Ação</Label>
-              <select
+              <FormSelect
                 id="filter-action"
                 name="action"
                 defaultValue={params.action ?? ""}
-                className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-              >
-                <option value="">Todas</option>
-                {AUDIT_ACTIONS.map((action) => (
-                  <option key={action} value={action}>
-                    {action}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-from">De (YYYY-MM-DD)</Label>
-              <Input
-                id="filter-from"
-                name="fromDate"
-                type="date"
-                defaultValue={params.fromDate ?? ""}
-                className="min-h-11 bg-[var(--color-branco)]"
+                options={[
+                  { value: "", label: "Todas" },
+                  ...AUDIT_ACTIONS.map((action) => ({
+                    value: action,
+                    label: action,
+                  })),
+                ]}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="filter-to">Até (YYYY-MM-DD)</Label>
-              <Input
+              <Label htmlFor="filter-from">De</Label>
+              <DatePicker
+                id="filter-from"
+                name="fromDate"
+                defaultValue={params.fromDate ?? ""}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="filter-to">Até</Label>
+              <DatePicker
                 id="filter-to"
                 name="toDate"
-                type="date"
                 defaultValue={params.toDate ?? ""}
-                className="min-h-11 bg-[var(--color-branco)]"
               />
             </div>
 

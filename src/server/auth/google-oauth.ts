@@ -16,6 +16,7 @@ const googleUserinfoSchema = z.object({
   email: z.string().email(),
   email_verified: z.boolean(),
   name: z.string().min(1).optional(),
+  picture: z.string().url().optional(),
 });
 
 export interface GoogleOAuthProfile {
@@ -23,6 +24,7 @@ export interface GoogleOAuthProfile {
   readonly email: string;
   readonly emailVerified: boolean;
   readonly name: string;
+  readonly avatarUrl?: string;
 }
 
 export function generateOAuthState(): string {
@@ -116,5 +118,8 @@ export async function exchangeGoogleCodeForProfile(params: {
     email: userinfoParsed.data.email,
     emailVerified: userinfoParsed.data.email_verified,
     name: userinfoParsed.data.name ?? userinfoParsed.data.email,
+    ...(userinfoParsed.data.picture
+      ? { avatarUrl: userinfoParsed.data.picture }
+      : {}),
   };
 }

@@ -73,6 +73,18 @@ export const createLinkItemSchema = z
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
       z.string().trim().max(40).optional(),
     ),
+    imageUrl: z.preprocess(
+      (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+      z
+        .string()
+        .trim()
+        .max(500)
+        .refine(
+          (val) => val.startsWith("https://") || val.startsWith("http://"),
+          "A URL da imagem deve começar com https://.",
+        )
+        .optional(),
+    ),
     order: z.coerce.number().int().min(0).max(999).default(0),
     startDate: z.preprocess(
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
@@ -101,6 +113,7 @@ export interface LinkItemDto {
   readonly label: string;
   readonly url: string;
   readonly icon?: string;
+  readonly imageUrl?: string;
   readonly order: number;
   readonly startDate?: string;
   readonly endDate?: string;

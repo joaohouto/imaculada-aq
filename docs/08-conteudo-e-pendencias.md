@@ -41,9 +41,9 @@ Novena e Festa da Padroeira Imaculada Conceição (29/11 a 08/12 em 2026; tema d
 
 Rotina da Novena em 2026: Terço Mariano às 18h45 e Missa com Novena às 19h30. Em alguns cartazes de 05 e 06/12 o terço aparece às 18h30 (**divergência**, ver seção 3). "Gesto concreto" diário: doação de 1 kg de alimento não perecível.
 
-### ABINC
+### ABIMC
 
-Associação Redentorista Beneficente Imaculada Conceição. Funciona na paróquia; recebe ao longo do ano doações de roupas, alimentos e agasalhos; oferece cursos de artesanato; distribui marmitex em parceria com o Lions Clube (informação de matéria de 2023, **confirmar se continua**).
+Associação Redentorista Beneficente Imaculada Conceição. Situada em Aquidauana, na antiga Escola Paroquial, em frente à Igreja Matriz. É estreitamente ligada à Paróquia Imaculada Conceição, porém com autonomia administrativa, financeira e patrimonial. Recebe ao longo do ano doações de roupas, alimentos e agasalhos; oferece cursos de artesanato. Facebook oficial: `https://www.facebook.com/abimcaquidauana`.
 
 ### A Matriz: reforma de 2026
 
@@ -95,15 +95,15 @@ Fonte primária a consultar para confirmar tudo: **Livro Tombo** da paróquia.
 
 | Item | Responsável | Para a tarefa |
 |---|---|---|
-| Logo e brasão em vetor, versões clara e escura | Pascom / João Ribeiro | E0-4, E2-4 |
-| Paleta oficial e fontes usadas nos cartazes; autorização para uso de artes | João Ribeiro | E0-4 |
-| CNPJ da paróquia (ou da ABINC) para o domínio | Paróquia | E10-5 |
+| Logo e brasão em vetor, versões clara e escura | Pascom | E0-4, E2-4 |
+| Paleta oficial e fontes usadas nos cartazes; autorização para uso de artes | Pascom | E0-4 |
+| CNPJ da paróquia (ou da ABIMC) para o domínio | Paróquia | E10-5 |
 | Resposta da hospedagem sobre uso não comercial (site de paróquia, com pedido de doação de itens) | Admin técnico | E10-5 |
 | Lista das 27 comunidades restantes: endereço, horários, coordenador | Secretaria | E3-6, E8-1 |
 | Histórico de párocos desde 1912 (ou 1930), com datas | Secretaria / Livro Tombo | E8-3 |
 | Visitação: dias, horários, regras de conduta e traje, acessibilidade, estacionamento | Secretaria / padre | E3-5, E2-3 |
 | Sacramentos: requisitos, documentos, cursos, quem atende, prazos (8 páginas) | Secretaria / padre | E2-3 |
-| ABINC: CNPJ, endereço, dias e horários de recebimento, cursos atuais, contato | ABINC | E2-3, E6-5 |
+| ABIMC: CNPJ, dias e horários de recebimento, cursos atuais, contato | ABIMC | E2-3, E6-5 |
 | Lista de pastorais, movimentos e serviços com coordenador e contato (com consentimento) | Pascom | E8-2 |
 | Fotos novas da Matriz pós-reforma (fachada, nave, presbitério, vitrais) | Pascom | E2-3 |
 | Texto da política de privacidade e de uso de imagem | Padre + assessoria | E2-3 |
@@ -115,7 +115,7 @@ Fonte primária a consultar para confirmar tudo: **Livro Tombo** da paróquia.
 - **Texto de terceiros:** usar como fonte; escrever com palavras próprias; citar a referência. Não copiar trechos longos de livros, artigos ou matérias.
 - **Fotos de jornais e do acervo da Prefeitura:** pedir autorização escrita. Fotos de celebrações feitas pela Pascom podem ser usadas pela paróquia, respeitando a política de imagem.
 - **Pessoas:** foto reconhecível de adulto com autorização; de criança ou adolescente, somente com autorização do responsável. Nunca nome completo de menor em legenda.
-- **Artes do designer:** usar só com autorização do autor, com crédito.
+- **Artes gráficas:** usar só com autorização do autor.
 - **Textos litúrgicos e leituras:** **linkar** para fontes oficiais; não reproduzir.
 - **Informação de terceiros (jornal, blog):** servir como pista, **nunca** como fato definitivo sem confirmação da paróquia.
 
@@ -126,5 +126,5 @@ Fonte primária a consultar para confirmar tudo: **Livro Tombo** da paróquia.
 | História, Matriz e visitação | Pascom | Padre |
 | Sacramentos | Secretaria | Padre |
 | Horários | Secretaria / liturgia | Padre |
-| ABINC | ABINC | Padre |
+| ABIMC | ABIMC | Padre |
 | Notícias das pastorais | Coordenadores | (sem aprovação; responsabilidade do autor; ver log) |

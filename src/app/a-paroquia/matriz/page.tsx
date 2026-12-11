@@ -63,7 +63,7 @@ export default async function MatrizPage() {
         <Card className="mb-8 border-[var(--color-borda)] bg-[var(--color-branco)]">
           <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <ClockIcon aria-hidden="true" weight="bold" className="size-5" />
+              <ClockIcon aria-hidden="true" weight="fill" className="size-5" />
               Horários de visitação cadastrados
             </CardTitle>
           </CardHeader>

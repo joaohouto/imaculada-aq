@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   ClockIcon,
   EnvelopeSimpleIcon,
+  FacebookLogoIcon,
   InstagramLogoIcon,
   MapPinIcon,
   PhoneIcon,
@@ -34,7 +35,7 @@ export default async function ContatoPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <ClockIcon aria-hidden="true" weight="bold" className="size-5" />
+              <ClockIcon aria-hidden="true" weight="fill" className="size-5" />
               Horário da Secretaria
             </CardTitle>
           </CardHeader>
@@ -51,7 +52,7 @@ export default async function ContatoPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <PhoneIcon aria-hidden="true" weight="bold" className="size-5" />
+              <PhoneIcon aria-hidden="true" weight="fill" className="size-5" />
               Canais de atendimento
             </CardTitle>
           </CardHeader>
@@ -76,7 +77,7 @@ export default async function ContatoPage() {
                 >
                   <WhatsappLogoIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                   Conversar no WhatsApp
@@ -88,7 +89,7 @@ export default async function ContatoPage() {
               <p className="flex items-center gap-2">
                 <EnvelopeSimpleIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5 text-[var(--color-azul-mariano)]"
                 />
                 <a
@@ -105,7 +106,7 @@ export default async function ContatoPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <MapPinIcon aria-hidden="true" weight="bold" className="size-5" />
+              <MapPinIcon aria-hidden="true" weight="fill" className="size-5" />
               Onde estamos
             </CardTitle>
           </CardHeader>
@@ -140,10 +141,25 @@ export default async function ContatoPage() {
               >
                 <InstagramLogoIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 Instagram
+              </a>
+            )}
+            {settings.socials.facebook && (
+              <a
+                href={settings.socials.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-borda)] px-4 py-2 font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+              >
+                <FacebookLogoIcon
+                  aria-hidden="true"
+                  weight="fill"
+                  className="size-5"
+                />
+                Facebook
               </a>
             )}
             {settings.socials.youtube && (
@@ -155,7 +171,7 @@ export default async function ContatoPage() {
               >
                 <YoutubeLogoIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-5"
                 />
                 YouTube

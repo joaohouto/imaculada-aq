@@ -50,7 +50,7 @@ export default async function ComunidadesPage() {
                 <CardDescription className="flex items-start gap-1.5 text-base text-[var(--color-tinta-suave)]">
                   <MapPinIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="mt-1 size-4 shrink-0"
                   />
                   <span>{community.address || "Aquidauana-MS"}</span>
@@ -64,7 +64,7 @@ export default async function ComunidadesPage() {
                   Ver horários e endereço
                   <ArrowRightIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-4"
                   />
                 </Link>

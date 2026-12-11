@@ -18,6 +18,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "seed": "node scripts/seed-parish.mjs",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
@@ -29,10 +30,12 @@
     "@tiptap/starter-kit": "3.35.2",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
+    "date-fns": "4.4.0",
     "mongoose": "9.13.4",
     "next": "16.5.1",
     "next-mdx-remote": "6.0.0",
     "react": "19.3.1",
+    "react-day-picker": "10.0.2",
     "react-dom": "19.3.1",
     "sanitize-html": "2.18.2",
     "shadcn": "4.24.1",

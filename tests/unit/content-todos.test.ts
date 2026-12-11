@@ -6,7 +6,7 @@ describe("Conteúdo MDX e verificação de TODO(conteudo)", () => {
     const files = listMdxFiles();
     expect(files).toContain("historia.mdx");
     expect(files).toContain("matriz.mdx");
-    expect(files).toContain("abinc.mdx");
+    expect(files).toContain("abimc.mdx");
     expect(files).toContain("privacidade.mdx");
 
     const sacramentSlugs = [

@@ -12,7 +12,7 @@ const PARISH_SUBITEMS = [
   { href: "/comunidades", label: "Comunidades" },
   { href: "/pastorais", label: "Pastorais e Movimentos" },
   { href: "/sacramentos", label: "Sacramentos e Exéquias" },
-  { href: "/abinc", label: "ABINC" },
+  { href: "/abimc", label: "ABIMC" },
 ] as const;
 
 export function SiteNav() {
@@ -86,7 +86,7 @@ export function SiteNav() {
             A Paróquia
             <CaretDownIcon
               aria-hidden="true"
-              weight="bold"
+              weight="fill"
               className={`size-4 transition-transform ${parishOpen ? "rotate-180" : ""}`}
             />
           </button>
@@ -125,9 +125,9 @@ export function SiteNav() {
         className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-field)] border border-[var(--color-borda)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)] md:hidden"
       >
         {mobileOpen ? (
-          <XIcon aria-hidden="true" weight="bold" className="size-6" />
+          <XIcon aria-hidden="true" weight="fill" className="size-6" />
         ) : (
-          <ListIcon aria-hidden="true" weight="bold" className="size-6" />
+          <ListIcon aria-hidden="true" weight="fill" className="size-6" />
         )}
       </button>
 

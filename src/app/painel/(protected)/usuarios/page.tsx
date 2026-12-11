@@ -19,6 +19,8 @@ import { USER_ROLES, type UserRole, type UserStatus } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listUsers } from "@/server/services/user-service";
+import { FormSelect } from "@/ui/forms/form-select";
+import { UserAvatar } from "@/ui/user-avatar";
 import {
   deactivateUserAction,
   inviteUserAction,
@@ -74,7 +76,7 @@ export default async function PanelUsersPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.ok}</span>
@@ -88,7 +90,7 @@ export default async function PanelUsersPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.erro}</span>
@@ -98,7 +100,7 @@ export default async function PanelUsersPage({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <UserPlusIcon aria-hidden="true" weight="bold" className="size-5" />
+            <UserPlusIcon aria-hidden="true" weight="fill" className="size-5" />
             Convidar usuário
           </CardTitle>
           <CardDescription>
@@ -133,18 +135,15 @@ export default async function PanelUsersPage({
 
             <div className="space-y-1.5">
               <Label htmlFor="invite-role">Papel</Label>
-              <select
+              <FormSelect
                 id="invite-role"
                 name="role"
                 defaultValue="secretary"
-                className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-              >
-                {USER_ROLES.map((role) => (
-                  <option key={role} value={role}>
-                    {ROLE_LABELS[role]}
-                  </option>
-                ))}
-              </select>
+                options={USER_ROLES.map((role) => ({
+                  value: role,
+                  label: ROLE_LABELS[role],
+                }))}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -178,27 +177,34 @@ export default async function PanelUsersPage({
               <Card key={item.id}>
                 <CardContent className="space-y-4 pt-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-lg font-semibold text-[var(--color-azul-profundo)]">
-                          {item.name}
-                        </span>
-                        <Badge variant="secondary">
-                          {ROLE_LABELS[item.role]}
-                        </Badge>
-                        <Badge
-                          variant={
-                            item.status === "disabled"
-                              ? "destructive"
-                              : "outline"
-                          }
-                        >
-                          {STATUS_LABELS[item.status]}
-                        </Badge>
+                    <div className="flex items-center gap-3">
+                      <UserAvatar
+                        name={item.name}
+                        avatarUrl={item.avatarUrl}
+                        size="default"
+                      />
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-lg font-semibold text-[var(--color-azul-profundo)]">
+                            {item.name}
+                          </span>
+                          <Badge variant="secondary">
+                            {ROLE_LABELS[item.role]}
+                          </Badge>
+                          <Badge
+                            variant={
+                              item.status === "disabled"
+                                ? "destructive"
+                                : "outline"
+                            }
+                          >
+                            {STATUS_LABELS[item.status]}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-[var(--color-tinta-suave)]">
+                          {item.email}
+                        </p>
                       </div>
-                      <p className="text-sm text-[var(--color-tinta-suave)]">
-                        {item.email}
-                      </p>
                     </div>
 
                     {!isSelf && (
@@ -243,18 +249,15 @@ export default async function PanelUsersPage({
 
                       <div className="space-y-1 sm:col-span-4">
                         <Label htmlFor={`role-${item.id}`}>Papel</Label>
-                        <select
+                        <FormSelect
                           id={`role-${item.id}`}
                           name="role"
                           defaultValue={item.role}
-                          className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-                        >
-                          {USER_ROLES.map((role) => (
-                            <option key={role} value={role}>
-                              {ROLE_LABELS[role]}
-                            </option>
-                          ))}
-                        </select>
+                          options={USER_ROLES.map((role) => ({
+                            value: role,
+                            label: ROLE_LABELS[role],
+                          }))}
+                        />
                       </div>
 
                       <div className="space-y-1 sm:col-span-5">

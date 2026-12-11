@@ -107,6 +107,56 @@ export async function createAlbum(
   );
 }
 
+export async function updateAlbum(
+  actor: PermissionUser | null | undefined,
+  albumId: string,
+  rawInput: unknown,
+): Promise<AlbumDto> {
+  const existing = await albumRepository.findById(albumId);
+  if (!existing) {
+    throw new NotFoundError("Álbum não encontrado.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "update", { type: "album", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError("Você não tem permissão para editar este álbum.");
+  }
+
+  const parsed = createAlbumSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do álbum inválidos.",
+    );
+  }
+
+  const checked = validateAlbumUrl(parsed.data.driveUrl);
+  if (!checked.ok) {
+    throw new ValidationError(checked.error);
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "album",
+      getEntityId: (updated) => updated.id,
+      getSummary: (updated) =>
+        `Álbum atualizado (${updated.provider}): "${updated.title}" (${updated.date}).`,
+    },
+    async () => {
+      const updated = await albumRepository.update(albumId, {
+        ...parsed.data,
+        driveUrl: checked.normalizedUrl,
+        provider: checked.provider,
+      });
+      if (!updated) throw new NotFoundError("Álbum não encontrado.");
+      return updated;
+    },
+  );
+}
+
 export async function archiveAlbum(
   actor: PermissionUser | null | undefined,
   albumId: string,

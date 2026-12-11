@@ -195,7 +195,7 @@ export default async function AgendaPage({
                       Ver detalhes da edição
                       <ArrowRightIcon
                         aria-hidden="true"
-                        weight="bold"
+                        weight="fill"
                         className="size-4"
                       />
                     </Link>
@@ -229,7 +229,7 @@ export default async function AgendaPage({
                     <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
                       <CalendarBlankIcon
                         aria-hidden="true"
-                        weight="bold"
+                        weight="fill"
                         className="size-5 shrink-0"
                       />
                       {series.name}
@@ -275,7 +275,7 @@ export default async function AgendaPage({
                       Relembrar edição
                       <ArrowRightIcon
                         aria-hidden="true"
-                        weight="bold"
+                        weight="fill"
                         className="size-4"
                       />
                     </Link>

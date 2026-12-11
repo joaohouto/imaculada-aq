@@ -55,7 +55,7 @@ export default async function SacramentosIndexPage() {
                 Ver orientações
                 <ArrowRightIcon
                   aria-hidden="true"
-                  weight="bold"
+                  weight="fill"
                   className="size-4"
                 />
               </Link>

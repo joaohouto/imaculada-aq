@@ -90,6 +90,5 @@ Código em inglês, interface em português. Use sempre estes pares.
 ## Pessoas e organizações citadas
 
 - **Pascom** (Pastoral da Comunicação): mantém o site e as fotos.
-- **ABINC** (Associação Redentorista Beneficente Imaculada Conceição): entidade que funciona na paróquia, recebe doações de roupas, alimentos e agasalhos e distribui a quem precisa. Tem página própria; **sem doação online**.
-- **João Ribeiro** (Designer Católico): autor dos cartazes. Créditos no rodapé. Uso de artes e fontes depende da autorização dele.
+- **ABIMC** (Associação Redentorista Beneficente Imaculada Conceição): entidade situada na antiga Escola Paroquial, em frente à Igreja Matriz, ligada à paróquia com autonomia administrativa, financeira e patrimonial; recebe doações de roupas, alimentos e agasalhos e distribui a quem precisa. Tem página própria; **sem doação online**.
 - **Redentoristas (C.Ss.R./CSSR)**: congregação que conduz a paróquia.

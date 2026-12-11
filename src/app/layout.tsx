@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cinzel, Kaushan_Script, Nunito } from "next/font/google";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
+import { SiteChrome } from "@/ui/site-chrome";
 import { SiteFooter } from "@/ui/site-footer";
 import { SiteHeader } from "@/ui/site-header";
 import "./globals.css";
@@ -56,15 +57,20 @@ export default async function RootLayout({
       className={`${cinzel.variable} ${nunito.variable} ${kaushan.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
-        <SiteHeader />
-        <main id="conteudo-principal" className="flex-1">
+        <SiteChrome
+          header={<SiteHeader />}
+          footer={
+            <SiteFooter
+              officialName={settings.officialName}
+              instagramUrl={settings.socials.instagram}
+              facebookUrl={settings.socials.facebook}
+              youtubeUrl={settings.socials.youtube}
+              whatsappUrl={settings.whatsappUrl}
+            />
+          }
+        >
           {children}
-        </main>
-        <SiteFooter
-          officialName={settings.officialName}
-          instagramUrl={settings.socials.instagram}
-          youtubeUrl={settings.socials.youtube}
-        />
+        </SiteChrome>
       </body>
     </html>
   );

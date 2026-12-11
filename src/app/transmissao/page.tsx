@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
-import { YoutubeLogoIcon } from "@phosphor-icons/react/dist/ssr";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CalendarIcon, YoutubeLogoIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { PARISH_TIMEZONE } from "@/domain/time/civil-date";
 import { fetchRecentYouTubeVideos } from "@/server/integrations/youtube/rss-reader";
 import { getPublicLivestreamContext } from "@/server/services/livestream-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
@@ -26,6 +33,19 @@ function resolveNowForPublic(agoraParam?: string): Date {
     }
   }
   return new Date();
+}
+
+function formatVideoPublishedDate(isoDate: string): string | null {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: PARISH_TIMEZONE,
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(parsed);
 }
 
 export default async function TransmissaoPage({
@@ -77,7 +97,7 @@ export default async function TransmissaoPage({
                 >
                   <YoutubeLogoIcon
                     aria-hidden="true"
-                    weight="bold"
+                    weight="fill"
                     className="size-5"
                   />
                   Abrir canal no YouTube
@@ -86,30 +106,47 @@ export default async function TransmissaoPage({
             </Card>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              {recentVideos.map((video) => (
-                <Card key={video.videoId}>
-                  <CardHeader>
-                    <CardTitle className="text-lg text-[var(--color-azul-profundo)]">
-                      {video.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <a
-                      href={video.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
-                    >
-                      <YoutubeLogoIcon
-                        aria-hidden="true"
-                        weight="bold"
-                        className="size-5"
-                      />
-                      Assistir no YouTube
-                    </a>
-                  </CardContent>
-                </Card>
-              ))}
+              {recentVideos.map((video) => {
+                const publishedLabel = formatVideoPublishedDate(
+                  video.publishedAt,
+                );
+                return (
+                  <Card key={video.videoId}>
+                    <CardHeader>
+                      <CardTitle className="text-lg text-[var(--color-azul-profundo)]">
+                        {video.title}
+                      </CardTitle>
+                      {publishedLabel && (
+                        <CardDescription className="flex items-center gap-1.5 text-sm text-[var(--color-tinta-suave)]">
+                          <CalendarIcon
+                            aria-hidden="true"
+                            weight="fill"
+                            className="size-4 shrink-0 text-[var(--color-azul-mariano)]"
+                          />
+                          <time dateTime={video.publishedAt}>
+                            {publishedLabel}
+                          </time>
+                        </CardDescription>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      <a
+                        href={video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                      >
+                        <YoutubeLogoIcon
+                          aria-hidden="true"
+                          weight="fill"
+                          className="size-5"
+                        />
+                        Assistir no YouTube
+                      </a>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </section>

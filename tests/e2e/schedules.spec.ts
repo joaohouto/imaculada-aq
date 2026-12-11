@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { selectShadcnOption } from "./helpers/shadcn";
 
 const ADMIN_PROFILE = {
   sub: "e2e-sub-admin",
@@ -67,8 +68,8 @@ test.describe("Horários: público e painel com prévia (UC01, UC06, UC13)", () 
     await page.getByLabel("Título do horário especial").fill(uniqueTitle);
     await page.getByLabel("Data inicial").fill("2026-12-20");
     await page.getByLabel("Data final").fill("2026-12-20");
-    await page.locator("#ex-mode").selectOption("replace");
-    await page.locator("#ex-type").selectOption("mass");
+    await selectShadcnOption(page, "#ex-mode", "Substituir horários regulares");
+    await selectShadcnOption(page, "#ex-type", "Missa");
     await page.locator("#ex-slot-start").fill("18:00");
 
     // Prévia dia a dia atualiza ao vivo antes mesmo de salvar

@@ -14,6 +14,7 @@ export interface UserDocument {
   pastoralIds: Types.ObjectId[];
   status: UserStatus;
   googleSub?: string;
+  avatarUrl?: string;
   lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -52,6 +53,10 @@ const userSchema = new Schema<UserDocument>(
       type: String,
       unique: true,
       sparse: true,
+      trim: true,
+    },
+    avatarUrl: {
+      type: String,
       trim: true,
     },
     lastLoginAt: {

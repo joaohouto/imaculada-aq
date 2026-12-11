@@ -55,6 +55,7 @@ export async function updateSiteSettingsAction(
       email: String(formData.get("email") ?? ""),
       socials: {
         instagram: String(formData.get("instagram") ?? ""),
+        facebook: String(formData.get("facebook") ?? ""),
         youtube: String(formData.get("youtube") ?? ""),
       },
       youtubeChannelId: String(formData.get("youtubeChannelId") ?? ""),

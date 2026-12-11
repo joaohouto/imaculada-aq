@@ -22,6 +22,7 @@ export const ALLOWED_UPLOAD_FOLDERS = [
   "posts",
   "albums",
   "institutional",
+  "links",
 ] as const;
 
 export const uploadSignRequestSchema = z.object({

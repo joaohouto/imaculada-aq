@@ -1,0 +1,339 @@
+"use client";
+
+import * as React from "react";
+import { BellIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { BANNER_TONES } from "@/domain/enums";
+import type { BannerDto } from "@/server/schemas/banner-link.schema";
+import { DatePicker } from "@/ui/forms/date-picker";
+import {
+  FormFeedback,
+  INITIAL_FORM_STATE,
+  type FormActionState,
+} from "@/ui/forms/form-feedback";
+import { FormSelect } from "@/ui/forms/form-select";
+
+const TONE_LABELS = {
+  info: "Informativo (azul)",
+  alert: "Urgente / Alerta (vermelho)",
+} as const;
+
+interface BannersManagerProps {
+  readonly banners: readonly BannerDto[];
+  readonly defaultDate: string;
+  readonly createAction: (
+    prevState: FormActionState,
+    formData: FormData,
+  ) => Promise<FormActionState>;
+  readonly updateAction: (
+    prevState: FormActionState,
+    formData: FormData,
+  ) => Promise<FormActionState>;
+  readonly toggleActiveAction: (formData: FormData) => Promise<void>;
+}
+
+function EditBannerRow({
+  banner,
+  updateAction,
+  toggleActiveAction,
+}: {
+  readonly banner: BannerDto;
+  readonly updateAction: BannersManagerProps["updateAction"];
+  readonly toggleActiveAction: BannersManagerProps["toggleActiveAction"];
+}) {
+  const [editing, setEditing] = React.useState(false);
+  const [state, formAction, pending] = React.useActionState(
+    async (prev: FormActionState, formData: FormData) => {
+      const res = await updateAction(prev, formData);
+      if (res.ok) setEditing(false);
+      return res;
+    },
+    INITIAL_FORM_STATE,
+  );
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={banner.tone === "alert" ? "destructive" : "secondary"}
+              >
+                {banner.tone === "alert" ? "Alerta" : "Informativo"}
+              </Badge>
+              {!banner.active && <Badge variant="outline">Arquivado</Badge>}
+            </div>
+            <p className="font-semibold text-[var(--color-azul-profundo)]">
+              {banner.text}
+            </p>
+            <p className="text-sm text-[var(--color-tinta-suave)]">
+              Período: {banner.startDate} a {banner.endDate}
+              {banner.href ? ` · Link: ${banner.href}` : ""}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setEditing((v) => !v)}
+            >
+              {editing ? (
+                <>
+                  <XIcon aria-hidden="true" weight="fill" className="size-4" />
+                  Cancelar
+                </>
+              ) : (
+                <>
+                  <PencilSimpleIcon
+                    aria-hidden="true"
+                    weight="fill"
+                    className="size-4"
+                  />
+                  Editar
+                </>
+              )}
+            </Button>
+
+            <form action={toggleActiveAction}>
+              <input type="hidden" name="id" value={banner.id} />
+              <input
+                type="hidden"
+                name="active"
+                value={banner.active ? "false" : "true"}
+              />
+              <Button
+                type="submit"
+                size="sm"
+                variant={banner.active ? "destructive" : "outline"}
+              >
+                {banner.active ? "Arquivar" : "Reativar"}
+              </Button>
+            </form>
+          </div>
+        </div>
+
+        {!editing && state.ok && <FormFeedback state={state} />}
+
+        {editing && (
+          <form
+            action={formAction}
+            className="grid gap-4 border-t border-[var(--color-borda)] pt-4 sm:grid-cols-2"
+          >
+            <input type="hidden" name="id" value={banner.id} />
+            <input
+              type="hidden"
+              name="active"
+              value={banner.active ? "true" : "false"}
+            />
+
+            <div className="sm:col-span-2">
+              <FormFeedback state={state} />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor={`edit-banner-text-${banner.id}`}>
+                Texto do aviso
+              </Label>
+              <Input
+                id={`edit-banner-text-${banner.id}`}
+                name="text"
+                required
+                defaultValue={banner.text}
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor={`edit-banner-href-${banner.id}`}>
+                Link (opcional)
+              </Label>
+              <Input
+                id={`edit-banner-href-${banner.id}`}
+                name="href"
+                defaultValue={banner.href ?? ""}
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor={`edit-banner-tone-${banner.id}`}>Tom</Label>
+              <FormSelect
+                id={`edit-banner-tone-${banner.id}`}
+                name="tone"
+                defaultValue={banner.tone}
+                options={BANNER_TONES.map((t) => ({
+                  value: t,
+                  label: TONE_LABELS[t],
+                }))}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor={`edit-banner-start-${banner.id}`}>
+                Data inicial
+              </Label>
+              <DatePicker
+                id={`edit-banner-start-${banner.id}`}
+                name="startDate"
+                required
+                defaultValue={banner.startDate}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor={`edit-banner-end-${banner.id}`}>Data final</Label>
+              <DatePicker
+                id={`edit-banner-end-${banner.id}`}
+                name="endDate"
+                required
+                defaultValue={banner.endDate}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <Button type="submit" disabled={pending}>
+                {pending ? "Salvando..." : "Salvar alterações"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function BannersManager({
+  banners,
+  defaultDate,
+  createAction,
+  updateAction,
+  toggleActiveAction,
+}: BannersManagerProps) {
+  const [text, setText] = React.useState("");
+  const [href, setHref] = React.useState("");
+  const [tone, setTone] = React.useState("info");
+  const [startDate, setStartDate] = React.useState(defaultDate);
+  const [endDate, setEndDate] = React.useState(defaultDate);
+  const [createState, createFormAction, createPending] = React.useActionState(
+    async (prev: FormActionState, formData: FormData) => {
+      const res = await createAction(prev, formData);
+      if (res.ok) {
+        setText("");
+        setHref("");
+        setTone("info");
+      }
+      return res;
+    },
+    INITIAL_FORM_STATE,
+  );
+
+  return (
+    <div className="space-y-8">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-xl">
+            <BellIcon aria-hidden="true" weight="fill" className="size-5" />
+            Novo aviso
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <FormFeedback state={createState} />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="banner-text">Texto do aviso</Label>
+              <Input
+                id="banner-text"
+                name="text"
+                required
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Ex.: Secretaria sem atendimento nesta sexta-feira."
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="banner-href">
+                Link opcional (/horarios ou https://...)
+              </Label>
+              <Input
+                id="banner-href"
+                name="href"
+                value={href}
+                onChange={(e) => setHref(e.target.value)}
+                placeholder="/horarios"
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="banner-tone">Tom</Label>
+              <FormSelect
+                id="banner-tone"
+                name="tone"
+                value={tone}
+                onValueChange={setTone}
+                options={BANNER_TONES.map((t) => ({
+                  value: t,
+                  label: TONE_LABELS[t],
+                }))}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="banner-start">Data inicial</Label>
+              <DatePicker
+                id="banner-start"
+                name="startDate"
+                required
+                value={startDate}
+                onValueChange={setStartDate}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="banner-end">Data final</Label>
+              <DatePicker
+                id="banner-end"
+                name="endDate"
+                required
+                value={endDate}
+                onValueChange={setEndDate}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <Button type="submit" disabled={createPending}>
+                {createPending ? "Publicando..." : "Publicar aviso"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-3">
+        <h2 className="text-2xl font-semibold">
+          Avisos cadastrados ({banners.length})
+        </h2>
+        {banners.map((banner) => (
+          <EditBannerRow
+            key={banner.id}
+            banner={banner}
+            updateAction={updateAction}
+            toggleActiveAction={toggleActiveAction}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

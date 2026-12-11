@@ -25,6 +25,8 @@ import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelPosts } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
+import { FormSelect } from "@/ui/forms/form-select";
+import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import {
   archivePostAction,
   createPostAction,
@@ -37,7 +39,7 @@ export const dynamic = "force-dynamic";
 const CATEGORY_LABELS: Record<PostCategory, string> = {
   news: "Notícia",
   notice: "Aviso",
-  abinc: "ABINC",
+  abimc: "ABIMC",
   liturgy: "Liturgia",
   other: "Outros",
 };
@@ -87,7 +89,7 @@ export default async function PanelPostsPage({
         >
           <CheckCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.ok}</span>
@@ -101,7 +103,7 @@ export default async function PanelPostsPage({
         >
           <WarningCircleIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           <span>{params.erro}</span>
@@ -113,7 +115,7 @@ export default async function PanelPostsPage({
           <CardTitle className="flex items-center gap-2 text-xl">
             <NewspaperIcon
               aria-hidden="true"
-              weight="bold"
+              weight="fill"
               className="size-5"
             />
             Nova notícia
@@ -132,7 +134,7 @@ export default async function PanelPostsPage({
                   name="title"
                   required
                   minLength={3}
-                  placeholder="Ex.: Campanha do Agasalho ABINC 2026"
+                  placeholder="Ex.: Campanha do Agasalho ABIMC 2026"
                   className="min-h-11 bg-[var(--color-branco)]"
                 />
               </div>
@@ -151,18 +153,15 @@ export default async function PanelPostsPage({
 
               <div className="space-y-1.5">
                 <Label htmlFor="post-category">Categoria</Label>
-                <select
+                <FormSelect
                   id="post-category"
                   name="category"
                   defaultValue="news"
-                  className="min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)]"
-                >
-                  {POST_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {CATEGORY_LABELS[cat]}
-                    </option>
-                  ))}
-                </select>
+                  options={POST_CATEGORIES.map((cat) => ({
+                    value: cat,
+                    label: CATEGORY_LABELS[cat],
+                  }))}
+                />
               </div>
 
               <div className="flex items-center gap-2 pt-6">
@@ -173,8 +172,17 @@ export default async function PanelPostsPage({
                   className="size-5 accent-[var(--color-azul-mariano)]"
                 />
                 <Label htmlFor="post-pinned">
-                  Fixar em destaque (ex.: campanhas da ABINC)
+                  Fixar em destaque (ex.: campanhas da ABIMC)
                 </Label>
+              </div>
+
+              <div className="sm:col-span-2">
+                <ImageUploadField
+                  id="post-cover"
+                  name="coverPublicId"
+                  label="Foto de capa (opcional)"
+                  folder="posts"
+                />
               </div>
             </div>
 

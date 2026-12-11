@@ -80,6 +80,49 @@ export const scheduleEntryRepository = {
     return toScheduleEntryDto(created.toObject());
   },
 
+  async update(
+    id: string,
+    input: CreateScheduleEntryInput,
+  ): Promise<ScheduleEntryDto | null> {
+    if (!Types.ObjectId.isValid(id)) {
+      return null;
+    }
+    const $unset: Record<string, 1> = {};
+    if (input.locationNote === undefined) $unset.locationNote = 1;
+    if (input.note === undefined) $unset.note = 1;
+
+    const updated = await ScheduleEntryModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          type: input.type,
+          weekday: input.weekday,
+          communityId: new Types.ObjectId(input.communityId),
+          slots: input.slots.map((slot) => ({
+            ...(slot.id && Types.ObjectId.isValid(slot.id)
+              ? { _id: new Types.ObjectId(slot.id) }
+              : {}),
+            start: slot.start,
+            ...(slot.end !== undefined ? { end: slot.end } : {}),
+            ...(slot.label !== undefined ? { label: slot.label } : {}),
+            broadcastPlanned: slot.broadcastPlanned,
+          })),
+          tags: input.tags,
+          ...(input.locationNote !== undefined
+            ? { locationNote: input.locationNote }
+            : {}),
+          ...(input.note !== undefined ? { note: input.note } : {}),
+          active: input.active,
+        },
+        ...(Object.keys($unset).length > 0 ? { $unset } : {}),
+      },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<ScheduleEntryDocument>()
+      .exec();
+    return updated ? toScheduleEntryDto(updated) : null;
+  },
+
   async setActive(
     id: string,
     active: boolean,

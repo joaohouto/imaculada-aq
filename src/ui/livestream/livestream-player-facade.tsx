@@ -67,7 +67,7 @@ export function LivestreamPlayerFacade({
         >
           <YoutubeLogoIcon
             aria-hidden="true"
-            weight="bold"
+            weight="fill"
             className="size-5"
           />
           Assistir no YouTube

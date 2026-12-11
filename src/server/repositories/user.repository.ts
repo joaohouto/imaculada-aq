@@ -16,6 +16,7 @@ function toUserDto(doc: UserDocument): UserDto {
     pastoralIds: doc.pastoralIds.map((item) => item.toString()),
     status: doc.status,
     ...(doc.googleSub !== undefined ? { googleSub: doc.googleSub } : {}),
+    ...(doc.avatarUrl !== undefined ? { avatarUrl: doc.avatarUrl } : {}),
     ...(doc.lastLoginAt !== undefined ? { lastLoginAt: doc.lastLoginAt } : {}),
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
@@ -117,6 +118,7 @@ export const userRepository = {
     id: string,
     googleSub: string,
     loginAt: Date,
+    avatarUrl?: string,
   ): Promise<UserDto | null> {
     if (!Types.ObjectId.isValid(id)) {
       return null;
@@ -129,6 +131,7 @@ export const userRepository = {
             googleSub,
             status: "active",
             lastLoginAt: loginAt,
+            ...(avatarUrl ? { avatarUrl } : {}),
           },
         },
         { returnDocument: "after", runValidators: true },
@@ -147,13 +150,22 @@ export const userRepository = {
     }
   },
 
-  async recordLogin(id: string, loginAt: Date): Promise<UserDto | null> {
+  async recordLogin(
+    id: string,
+    loginAt: Date,
+    avatarUrl?: string,
+  ): Promise<UserDto | null> {
     if (!Types.ObjectId.isValid(id)) {
       return null;
     }
     const updated = await UserModel.findByIdAndUpdate(
       id,
-      { $set: { lastLoginAt: loginAt } },
+      {
+        $set: {
+          lastLoginAt: loginAt,
+          ...(avatarUrl ? { avatarUrl } : {}),
+        },
+      },
       { returnDocument: "after" },
     )
       .lean<UserDocument>()
