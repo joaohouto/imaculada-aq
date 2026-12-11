@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/sacramentos",
     ...SACRAMENT_SLUGS.map((slug) => `/sacramentos/${slug}`),
     "/contato",
+    "/links",
     "/privacidade",
   ];
 

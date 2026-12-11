@@ -1,0 +1,197 @@
+import { can, type PermissionUser } from "@/domain/permissions/can";
+import { toParishCivilDate } from "@/domain/time/civil-date";
+import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
+import { withAudit } from "@/server/audit/audit-service";
+import { connectDb, isDbConnected } from "@/server/db/connect";
+import {
+  bannerRepository,
+  linkItemRepository,
+} from "@/server/repositories/banner-link.repository";
+import {
+  createBannerSchema,
+  createLinkItemSchema,
+  type BannerDto,
+  type LinkItemDto,
+} from "@/server/schemas/banner-link.schema";
+
+export async function listActiveBanners(
+  todayCivil: string = toParishCivilDate(new Date()),
+): Promise<BannerDto[]> {
+  if (!isDbConnected() && !process.env.MONGODB_URI) return [];
+  try {
+    if (!isDbConnected()) await connectDb();
+    return await bannerRepository.listActiveOnDate(todayCivil);
+  } catch {
+    return [];
+  }
+}
+
+export async function listPanelBanners(
+  actor: PermissionUser | null | undefined,
+): Promise<BannerDto[]> {
+  if (!can(actor, "read", { type: "banner" })) {
+    throw new ForbiddenError("Você não tem permissão para gerenciar avisos.");
+  }
+  return bannerRepository.list(false);
+}
+
+export async function createBanner(
+  actor: PermissionUser | null | undefined,
+  rawInput: unknown,
+): Promise<BannerDto> {
+  if (!actor || !can(actor, "create", { type: "banner" })) {
+    throw new ForbiddenError("Você não tem permissão para criar avisos.");
+  }
+
+  const parsed = createBannerSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do aviso inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "create",
+      entityType: "banner",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Aviso (${saved.tone}) criado para ${saved.startDate} a ${saved.endDate}.`,
+    },
+    () => bannerRepository.create(parsed.data),
+  );
+}
+
+export async function setBannerActive(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  active: boolean,
+): Promise<BannerDto> {
+  if (!actor || !can(actor, "archive", { type: "banner" })) {
+    throw new ForbiddenError("Você não tem permissão para alterar avisos.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: active ? "restore" : "archive",
+      entityType: "banner",
+      getEntityId: (saved) => saved.id,
+      getSummary: () => `Aviso ${active ? "reativado" : "arquivado"}.`,
+    },
+    async () => {
+      const updated = await bannerRepository.setActive(id, active);
+      if (!updated) throw new NotFoundError("Aviso não encontrado.");
+      return updated;
+    },
+  );
+}
+
+export async function listPublicLinkItems(
+  todayCivil: string = toParishCivilDate(new Date()),
+): Promise<LinkItemDto[]> {
+  if (!isDbConnected() && !process.env.MONGODB_URI) return [];
+  try {
+    if (!isDbConnected()) await connectDb();
+    const activeItems = await linkItemRepository.list(true);
+    return activeItems.filter((item) => {
+      if (item.startDate && todayCivil < item.startDate) return false;
+      if (item.endDate && todayCivil > item.endDate) return false;
+      return true;
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function listPanelLinkItems(
+  actor: PermissionUser | null | undefined,
+): Promise<LinkItemDto[]> {
+  if (!can(actor, "read", { type: "link_item" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para gerenciar o linktree.",
+    );
+  }
+  return linkItemRepository.list(false);
+}
+
+export async function createLinkItem(
+  actor: PermissionUser | null | undefined,
+  rawInput: unknown,
+): Promise<LinkItemDto> {
+  if (!actor || !can(actor, "create", { type: "link_item" })) {
+    throw new ForbiddenError("Você não tem permissão para criar links.");
+  }
+
+  const parsed = createLinkItemSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do link inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "create",
+      entityType: "link_item",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Botão "${saved.label}" criado no linktree (ordem ${saved.order}).`,
+    },
+    () => linkItemRepository.create(parsed.data),
+  );
+}
+
+export async function updateLinkItemOrder(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  order: number,
+): Promise<LinkItemDto> {
+  if (!actor || !can(actor, "update", { type: "link_item" })) {
+    throw new ForbiddenError("Você não tem permissão para reordenar links.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "link_item",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Ordem do link "${saved.label}" atualizada para ${saved.order}.`,
+    },
+    async () => {
+      const updated = await linkItemRepository.updateOrder(id, order);
+      if (!updated) throw new NotFoundError("Link não encontrado.");
+      return updated;
+    },
+  );
+}
+
+export async function setLinkItemActive(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  active: boolean,
+): Promise<LinkItemDto> {
+  if (!actor || !can(actor, "archive", { type: "link_item" })) {
+    throw new ForbiddenError("Você não tem permissão para alterar links.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: active ? "restore" : "archive",
+      entityType: "link_item",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Link "${saved.label}" ${active ? "reativado" : "arquivado"}.`,
+    },
+    async () => {
+      const updated = await linkItemRepository.setActive(id, active);
+      if (!updated) throw new NotFoundError("Link não encontrado.");
+      return updated;
+    },
+  );
+}

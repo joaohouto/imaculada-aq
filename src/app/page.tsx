@@ -1,14 +1,42 @@
 import Link from "next/link";
-import { CalendarBlankIcon, ClockIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  CalendarBlankIcon,
+  CameraIcon,
+  ChurchIcon,
+  ClockIcon,
+  HandHeartIcon,
+} from "@phosphor-icons/react/dist/ssr";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  deriveOccurrenceDisplayStatus,
+  findSeriesWithoutFutureEdition,
+} from "@/domain/events/event-state";
 import { resolveSchedule } from "@/domain/schedule/resolve-schedule";
-import { isValidCivilDate, toParishCivilDate } from "@/domain/time/civil-date";
+import {
+  formatCivilDateLongPtBr,
+  isValidCivilDate,
+  toParishCivilDate,
+} from "@/domain/time/civil-date";
 import { buildCatholicChurchJsonLd } from "@/lib/seo";
+import { listActiveBanners } from "@/server/services/banner-link-service";
+import { getPublicAgendaBundle } from "@/server/services/event-service";
 import { getPublicLivestreamContext } from "@/server/services/livestream-service";
+import { listPublicPosts } from "@/server/services/post-service";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { ArchFrame } from "@/ui/arch-frame";
 import { LivestreamSection } from "@/ui/livestream/livestream-section";
 import { ScheduleToday } from "@/ui/schedule/schedule-today";
+import { SiteBanner } from "@/ui/site-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -45,11 +73,22 @@ export default async function HomePage({
   const params = await searchParams;
   const { now, today } = resolveHomeClock(params);
 
-  const [settings, scheduleBundle, livestreamContext] = await Promise.all([
+  const [
+    settings,
+    banners,
+    scheduleBundle,
+    livestreamContext,
+    agendaBundle,
+    latestPosts,
+  ] = await Promise.all([
     getPublicSiteSettings(),
+    listActiveBanners(today),
     getPublicScheduleBundle(),
     getPublicLivestreamContext(now),
+    getPublicAgendaBundle(),
+    listPublicPosts({ limit: 3 }),
   ]);
+
   const jsonLd = buildCatholicChurchJsonLd(settings);
   const communityNames = new Map(
     scheduleBundle.communities.map((c) => [c.id, c.name] as const),
@@ -60,22 +99,49 @@ export default async function HomePage({
     scheduleBundle.exceptions,
   );
 
+  // Próximos eventos (3 a 4), completando com séries anuais "data a confirmar"
+  const seriesById = new Map(
+    agendaBundle.series.map((s) => [s.id, s] as const),
+  );
+  const upcomingOccurrences = agendaBundle.occurrences
+    .filter((o) => {
+      const st = deriveOccurrenceDisplayStatus(o, today);
+      return (
+        (st === "upcoming" || st === "to_confirm") && seriesById.has(o.seriesId)
+      );
+    })
+    .sort((a, b) =>
+      (a.startDate ?? "9999-99-99").localeCompare(b.startDate ?? "9999-99-99"),
+    )
+    .slice(0, 4);
+
+  const pendingAnnual = findSeriesWithoutFutureEdition(
+    agendaBundle.series,
+    agendaBundle.occurrences,
+    today,
+  ).slice(0, Math.max(0, 4 - upcomingOccurrences.length));
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6">
-        <div className="grid items-center gap-10 md:grid-cols-12">
+
+      {/* 1. Aviso ativo no período */}
+      <SiteBanner banners={banners} />
+
+      <div className="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6">
+        {/* Hero */}
+        <section className="grid items-center gap-10 md:grid-cols-12">
           <div className="space-y-5 md:col-span-7">
             <h1 className="text-3xl font-semibold uppercase tracking-wide sm:text-4xl">
               {settings.officialName}
             </h1>
             <p className="max-w-[68ch] text-lg text-[var(--color-tinta)]">
               Aquidauana-MS · Diocese de Jardim. Confira os horários de missas,
-              confissões e secretaria, acompanhe a transmissão ao vivo e entre
-              em contato conosco.
+              confissões e secretaria, acompanhe a transmissão ao vivo e
+              participe da vida comunitária.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -115,9 +181,13 @@ export default async function HomePage({
               </div>
             </ArchFrame>
           </div>
-        </div>
+        </section>
 
-        <div className="grid gap-8 lg:grid-cols-12">
+        {/* 2. Hoje + Transmissão */}
+        <section
+          aria-label="Horários de hoje e transmissão"
+          className="grid gap-8 lg:grid-cols-12"
+        >
           <div className="lg:col-span-7">
             <ScheduleToday
               date={today}
@@ -132,8 +202,224 @@ export default async function HomePage({
               youtubeChannelUrl={livestreamContext.youtubeChannelUrl}
             />
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* 3. Próximos eventos */}
+        <section aria-labelledby="home-eventos" className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="home-eventos"
+              className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+            >
+              Próximos eventos
+            </h2>
+            <Link
+              href="/agenda"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+            >
+              Ver agenda completa
+              <ArrowRightIcon
+                aria-hidden="true"
+                weight="bold"
+                className="size-4"
+              />
+            </Link>
+          </div>
+
+          {upcomingOccurrences.length === 0 && pendingAnnual.length === 0 ? (
+            <Card>
+              <CardContent className="py-6 text-base text-[var(--color-tinta-suave)]">
+                A agenda anual está sendo atualizada. Fale com a{" "}
+                <Link
+                  href="/contato"
+                  className="font-semibold text-[var(--color-azul-mariano)] underline"
+                >
+                  secretaria paroquial
+                </Link>{" "}
+                para mais informações.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {upcomingOccurrences.map((occ) => {
+                const series = seriesById.get(occ.seriesId)!;
+                return (
+                  <Card key={occ.id} className="flex flex-col justify-between">
+                    <CardHeader>
+                      <div>
+                        <Badge variant="secondary">
+                          {occ.startDate ? "Confirmado" : "Data a confirmar"}
+                        </Badge>
+                      </div>
+                      <CardTitle className="font-[family-name:var(--font-title)] text-lg text-[var(--color-azul-profundo)]">
+                        {series.name} {occ.year}
+                      </CardTitle>
+                      <CardDescription className="capitalize">
+                        {occ.startDate
+                          ? formatCivilDateLongPtBr(occ.startDate)
+                          : "Data a confirmar"}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Link
+                        href={`/agenda/${series.slug}/${occ.year}`}
+                        className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                      >
+                        Ver detalhes
+                      </Link>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+
+              {pendingAnnual.map((series) => (
+                <Card key={series.id}>
+                  <CardHeader>
+                    <div>
+                      <Badge variant="outline">Data a confirmar</Badge>
+                    </div>
+                    <CardTitle className="font-[family-name:var(--font-title)] text-lg text-[var(--color-azul-profundo)]">
+                      {series.name}
+                    </CardTitle>
+                    {series.typicalMonth && (
+                      <CardDescription>
+                        Costuma ocorrer em {series.typicalMonth}
+                      </CardDescription>
+                    )}
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 4. Últimas notícias */}
+        <section aria-labelledby="home-noticias" className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="home-noticias"
+              className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+            >
+              Últimas notícias
+            </h2>
+            <Link
+              href="/noticias"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+            >
+              Ver todas as notícias
+              <ArrowRightIcon
+                aria-hidden="true"
+                weight="bold"
+                className="size-4"
+              />
+            </Link>
+          </div>
+
+          {latestPosts.length === 0 ? (
+            <Card>
+              <CardContent className="py-6 text-base text-[var(--color-tinta-suave)]">
+                Em breve publicaremos as novidades das pastorais e comunicados
+                da paróquia.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-3">
+              {latestPosts.map((post) => (
+                <Card key={post.id} className="flex flex-col justify-between">
+                  <CardHeader>
+                    <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                      {post.title}
+                    </CardTitle>
+                    <CardDescription className="text-base text-[var(--color-tinta)]">
+                      {post.summary}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Link
+                      href={`/noticias/${post.slug}`}
+                      className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                    >
+                      Ler notícia
+                      <ArrowRightIcon
+                        aria-hidden="true"
+                        weight="bold"
+                        className="size-4"
+                      />
+                    </Link>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 5. Atalhos */}
+        <section aria-labelledby="home-atalhos" className="space-y-5">
+          <h2
+            id="home-atalhos"
+            className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+          >
+            Acesso rápido
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Link
+              href="/sacramentos"
+              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+            >
+              <BookOpenIcon
+                aria-hidden="true"
+                weight="bold"
+                className="size-6 text-[var(--color-azul-mariano)]"
+              />
+              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+                Sacramentos
+              </span>
+            </Link>
+
+            <Link
+              href="/a-paroquia/matriz"
+              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+            >
+              <ChurchIcon
+                aria-hidden="true"
+                weight="bold"
+                className="size-6 text-[var(--color-azul-mariano)]"
+              />
+              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+                Visite a Matriz
+              </span>
+            </Link>
+
+            <Link
+              href="/abinc"
+              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+            >
+              <HandHeartIcon
+                aria-hidden="true"
+                weight="bold"
+                className="size-6 text-[var(--color-azul-mariano)]"
+              />
+              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+                ABINC · Doações
+              </span>
+            </Link>
+
+            <Link
+              href="/fotos"
+              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+            >
+              <CameraIcon
+                aria-hidden="true"
+                weight="bold"
+                className="size-6 text-[var(--color-azul-mariano)]"
+              />
+              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+                Fotos recentes
+              </span>
+            </Link>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  BellIcon,
   BroadcastIcon,
   CalendarBlankIcon,
   CameraIcon,
@@ -10,6 +11,7 @@ import {
   CrossIcon,
   GearIcon,
   HouseIcon,
+  LinkSimpleIcon,
   NewspaperIcon,
   SignOutIcon,
   UsersIcon,
@@ -47,6 +49,8 @@ interface NavItem {
     | "agenda"
     | "posts"
     | "photos"
+    | "banners"
+    | "links"
     | "communities"
     | "pastorals"
     | "clergy"
@@ -105,6 +109,18 @@ export function PanelShell({
       visible:
         can(user, "read", { type: "album" }) ||
         (user.role === "coordinator" && user.pastoralIds.length > 0),
+    },
+    {
+      href: "/painel/avisos",
+      label: "Avisos",
+      icon: "banners",
+      visible: can(user, "read", { type: "banner" }),
+    },
+    {
+      href: "/painel/links",
+      label: "Links",
+      icon: "links",
+      visible: can(user, "read", { type: "link_item" }),
     },
     {
       href: "/painel/comunidades",
@@ -219,6 +235,20 @@ export function PanelShell({
                 )}
                 {item.icon === "photos" && (
                   <CameraIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "banners" && (
+                  <BellIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "links" && (
+                  <LinkSimpleIcon
                     aria-hidden="true"
                     weight="bold"
                     className="size-5"
