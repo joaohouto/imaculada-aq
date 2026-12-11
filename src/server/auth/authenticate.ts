@@ -83,36 +83,43 @@ export async function authenticateGoogleProfile(
     const isBootstrapAdmin = normalizedAdmins.includes(profile.email);
 
     if (isBootstrapAdmin && (await userRepository.countAdmins()) === 0) {
-      const createdAdmin = await userRepository.create({
-        email: profile.email,
-        name: profile.name,
-        role: "admin",
-        pastoralIds: [],
-        status: "active",
-        googleSub: profile.sub,
-      });
-      const updatedAdmin =
-        (await userRepository.recordLogin(createdAdmin.id, now)) ??
-        createdAdmin;
+      try {
+        const createdAdmin = await userRepository.create({
+          email: profile.email,
+          name: profile.name,
+          role: "admin",
+          pastoralIds: [],
+          status: "active",
+          googleSub: profile.sub,
+        });
+        const updatedAdmin =
+          (await userRepository.recordLogin(createdAdmin.id, now)) ??
+          createdAdmin;
 
-      await recordAudit({
-        actorId: updatedAdmin.id,
-        action: "create",
-        entityType: "user",
-        entityId: updatedAdmin.id,
-        summary: "Primeiro administrador criado via ADMIN_EMAILS.",
-      });
+        await recordAudit({
+          actorId: updatedAdmin.id,
+          action: "create",
+          entityType: "user",
+          entityId: updatedAdmin.id,
+          summary: "Primeiro administrador criado via ADMIN_EMAILS.",
+        });
 
-      return { ok: true, user: updatedAdmin };
+        return { ok: true, user: updatedAdmin };
+      } catch {
+        // Corrida concorrente no bootstrap: recarrega usuário já criado
+        user = await userRepository.findByEmail(profile.email);
+      }
     }
 
-    await recordAudit({
-      action: "login_denied",
-      entityType: "auth",
-      entityId: emailHash,
-      summary: "Tentativa de login negada: e-mail não cadastrado.",
-    });
-    return { ok: false, reason: "not_allowed" };
+    if (!user) {
+      await recordAudit({
+        action: "login_denied",
+        entityType: "auth",
+        entityId: emailHash,
+        summary: "Tentativa de login negada: e-mail não cadastrado.",
+      });
+      return { ok: false, reason: "not_allowed" };
+    }
   }
 
   // 4. Usuário desativado é bloqueado imediatamente

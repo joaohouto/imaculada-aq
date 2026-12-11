@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BroadcastIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
   GearIcon,
@@ -22,6 +23,9 @@ export default async function PanelDashboardPage() {
   }
 
   const canManageSchedules = can(user, "read", { type: "schedule" });
+  const canManageLivestream = can(user, "read", {
+    type: "livestream_override",
+  });
   const canManageUsers = can(user, "read", { type: "user" });
   const canManageSettings = can(user, "read", { type: "site_settings" });
   const canViewAudit = can(user, "read", { type: "audit_log" });
@@ -59,6 +63,32 @@ export default async function PanelDashboardPage() {
                 className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
               >
                 Gerenciar horários
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
+        {canManageLivestream && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <BroadcastIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="size-5"
+                />
+                Transmissão ao vivo
+              </CardTitle>
+              <CardDescription>
+                Marcar ou desfazer aviso de cancelamento da transmissão.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/painel/transmissao"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              >
+                Gerenciar transmissão
               </Link>
             </CardContent>
           </Card>

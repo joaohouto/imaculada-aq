@@ -10,6 +10,9 @@ export async function startMemoryDb(): Promise<string> {
   }
   const uri = memoryServer.getUri();
   await connectDb(uri);
+  await Promise.all(
+    Object.values(mongoose.models).map((model) => model.syncIndexes()),
+  );
   return uri;
 }
 

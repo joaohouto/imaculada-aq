@@ -1,7 +1,7 @@
 import { can, type PermissionUser } from "@/domain/permissions/can";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { withAudit } from "@/server/audit/audit-service";
-import { connectDb } from "@/server/db/connect";
+import { connectDb, isDbConnected } from "@/server/db/connect";
 import { communityRepository } from "@/server/repositories/community.repository";
 import { scheduleEntryRepository } from "@/server/repositories/schedule-entry.repository";
 import { scheduleExceptionRepository } from "@/server/repositories/schedule-exception.repository";
@@ -21,7 +21,7 @@ export interface ScheduleBundle {
 }
 
 export async function getPublicScheduleBundle(): Promise<ScheduleBundle> {
-  if (!process.env.MONGODB_URI) {
+  if (!isDbConnected() && !process.env.MONGODB_URI) {
     return {
       communities: [],
       entries: [],
@@ -31,7 +31,9 @@ export async function getPublicScheduleBundle(): Promise<ScheduleBundle> {
   }
 
   try {
-    await connectDb();
+    if (!isDbConnected()) {
+      await connectDb();
+    }
     const [communities, entries, exceptions] = await Promise.all([
       communityRepository.list(true),
       scheduleEntryRepository.list(true),
@@ -203,10 +205,31 @@ export async function setScheduleExceptionActive(
   );
 }
 
+let seedInFlight: Promise<{
+  readonly communitiesCount: number;
+  readonly entriesSeeded: number;
+}> | null = null;
+
 /**
  * Seed idempotente dos fatos confirmados em docs/03 e docs/08 (E3-6).
+ * Serializado em memória para evitar duplicação sob requisições concorrentes.
  */
 export async function seedConfirmedSchedules(): Promise<{
+  readonly communitiesCount: number;
+  readonly entriesSeeded: number;
+}> {
+  if (seedInFlight) {
+    return seedInFlight;
+  }
+
+  seedInFlight = runSeedConfirmedSchedules().finally(() => {
+    seedInFlight = null;
+  });
+
+  return seedInFlight;
+}
+
+async function runSeedConfirmedSchedules(): Promise<{
   readonly communitiesCount: number;
   readonly entriesSeeded: number;
 }> {

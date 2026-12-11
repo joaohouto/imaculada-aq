@@ -19,11 +19,11 @@ test.describe("Horários: público e painel com prévia (UC01, UC06, UC13)", () 
     // Domingo (2026-11-22): missas às 8h30 e 19h30
     await page.goto("/?data=2026-11-22");
     await expect(page.getByText("8h30")).toBeVisible();
-    await expect(page.getByText("19h30")).toBeVisible();
+    await expect(page.getByText("19h30", { exact: true })).toBeVisible();
 
     // Quinta (2026-11-26): Missa do Santíssimo 19h30 e Confissão 8h às 11h
     await page.goto("/?data=2026-11-26");
-    await expect(page.getByText(/Missa do Santíssimo/i)).toBeVisible();
+    await expect(page.getByText(/Missa do Santíssimo/i).first()).toBeVisible();
     await expect(page.getByText("8h às 11h").first()).toBeVisible();
 
     // Página pública /horarios + axe

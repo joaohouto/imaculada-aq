@@ -1,7 +1,7 @@
 import { can, type PermissionUser } from "@/domain/permissions/can";
 import { ForbiddenError, ValidationError } from "@/lib/errors";
 import { withAudit } from "@/server/audit/audit-service";
-import { connectDb } from "@/server/db/connect";
+import { connectDb, isDbConnected } from "@/server/db/connect";
 import { siteSettingsRepository } from "@/server/repositories/site-settings.repository";
 import {
   siteSettingsUpdateSchema,
@@ -35,12 +35,14 @@ export type PublicSiteSettings = SiteSettingsUpdateInput & {
 };
 
 export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
-  if (!process.env.MONGODB_URI) {
+  if (!isDbConnected() && !process.env.MONGODB_URI) {
     return DEFAULT_PUBLIC_SITE_SETTINGS;
   }
 
   try {
-    await connectDb();
+    if (!isDbConnected()) {
+      await connectDb();
+    }
     const stored = await siteSettingsRepository.get();
     return stored ?? DEFAULT_PUBLIC_SITE_SETTINGS;
   } catch {
