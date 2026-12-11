@@ -64,6 +64,10 @@ export function SiteNav() {
           Horários
         </Link>
 
+        <Link href="/agenda" className={linkClass("/agenda")}>
+          Agenda
+        </Link>
+
         <div ref={dropdownRef} className="relative">
           <button
             type="button"
@@ -152,6 +156,15 @@ export function SiteNav() {
                 className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
               >
                 Horários
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/agenda"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+              >
+                Agenda
               </Link>
             </li>
             {PARISH_SUBITEMS.map((item) => (

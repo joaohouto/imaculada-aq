@@ -1,3 +1,7 @@
+import type {
+  EventOccurrenceDto,
+  EventSeriesDto,
+} from "@/server/schemas/event.schema";
 import type { PublicSiteSettings } from "@/server/services/site-settings-service";
 
 export function getCanonicalSiteUrl(): string {
@@ -41,5 +45,46 @@ export function buildCatholicChurchJsonLd(
         }
       : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+export function buildEventJsonLd(
+  series: EventSeriesDto,
+  occurrence: EventOccurrenceDto,
+  siteUrl: string = getCanonicalSiteUrl(),
+): Record<string, unknown> | null {
+  if (occurrence.status !== "confirmed" || !occurrence.startDate) {
+    return null;
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `${series.name} ${occurrence.year}`,
+    description: series.description || series.name,
+    startDate: occurrence.startTime
+      ? `${occurrence.startDate}T${occurrence.startTime}:00-04:00`
+      : occurrence.startDate,
+    ...(occurrence.endDate
+      ? {
+          endDate: occurrence.endTime
+            ? `${occurrence.endDate}T${occurrence.endTime}:00-04:00`
+            : occurrence.endDate,
+        }
+      : {}),
+    eventStatus: "https://schema.org/EventScheduled",
+    url: `${siteUrl}/agenda/${series.slug}/${occurrence.year}`,
+    location: {
+      "@type": "Place",
+      name:
+        occurrence.location ||
+        "Igreja Matriz Nossa Senhora da Imaculada Conceição",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Aquidauana",
+        addressRegion: "MS",
+        addressCountry: "BR",
+      },
+    },
   };
 }

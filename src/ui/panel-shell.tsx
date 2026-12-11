@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   BroadcastIcon,
+  CalendarBlankIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
   GearIcon,
@@ -35,7 +36,13 @@ interface NavItem {
   readonly href: string;
   readonly label: string;
   readonly icon:
-    "home" | "schedules" | "livestream" | "users" | "settings" | "audit";
+    | "home"
+    | "schedules"
+    | "livestream"
+    | "agenda"
+    | "users"
+    | "settings"
+    | "audit";
   readonly visible: boolean;
 }
 
@@ -64,6 +71,14 @@ export function PanelShell({
       label: "Transmissão",
       icon: "livestream",
       visible: can(user, "read", { type: "livestream_override" }),
+    },
+    {
+      href: "/painel/agenda",
+      label: "Agenda",
+      icon: "agenda",
+      visible:
+        can(user, "read", { type: "event" }) ||
+        (user.role === "coordinator" && user.pastoralIds.length > 0),
     },
     {
       href: "/painel/usuarios",
@@ -137,6 +152,13 @@ export function PanelShell({
                 )}
                 {item.icon === "livestream" && (
                   <BroadcastIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "agenda" && (
+                  <CalendarBlankIcon
                     aria-hidden="true"
                     weight="bold"
                     className="size-5"

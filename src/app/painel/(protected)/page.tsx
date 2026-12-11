@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   BroadcastIcon,
+  CalendarBlankIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
   GearIcon,
@@ -26,6 +27,9 @@ export default async function PanelDashboardPage() {
   const canManageLivestream = can(user, "read", {
     type: "livestream_override",
   });
+  const canManageAgenda =
+    can(user, "read", { type: "event" }) ||
+    (user.role === "coordinator" && user.pastoralIds.length > 0);
   const canManageUsers = can(user, "read", { type: "user" });
   const canManageSettings = can(user, "read", { type: "site_settings" });
   const canViewAudit = can(user, "read", { type: "audit_log" });
@@ -89,6 +93,33 @@ export default async function PanelDashboardPage() {
                 className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
               >
                 Gerenciar transmissão
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
+        {canManageAgenda && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <CalendarBlankIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="size-5"
+                />
+                Agenda paroquial
+              </CardTitle>
+              <CardDescription>
+                Séries de eventos anuais, edições confirmadas e preparação do
+                próximo ano.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/painel/agenda"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              >
+                Gerenciar agenda
               </Link>
             </CardContent>
           </Card>

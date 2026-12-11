@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { buildCatholicChurchJsonLd } from "@/lib/seo";
+import { buildCatholicChurchJsonLd, buildEventJsonLd } from "@/lib/seo";
 import { DEFAULT_PUBLIC_SITE_SETTINGS } from "@/server/services/site-settings-service";
 
 describe("SEO base (sitemap, robots e JSON-LD)", () => {
@@ -40,5 +40,54 @@ describe("SEO base (sitemap, robots e JSON-LD)", () => {
     expect(jsonLd["@type"]).toBe("CatholicChurch");
     expect(jsonLd.name).toBe("Paróquia Nossa Senhora da Imaculada Conceição");
     expect(jsonLd.url).toBe("https://imaculadaconceicao.org.br");
+  });
+
+  it("JSON-LD gera Event válido apenas para edições confirmadas com data", () => {
+    const now = new Date("2026-12-01T00:00:00.000Z");
+    const series = {
+      id: "507f1f77bcf86cd799439011",
+      name: "Novena e Festa da Padroeira",
+      slug: "novena-e-festa-da-padroeira",
+      category: "parish" as const,
+      description: "Novena anual",
+      recurring: true,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const confirmed = buildEventJsonLd(
+      series,
+      {
+        id: "507f1f77bcf86cd799439012",
+        seriesId: series.id,
+        year: 2027,
+        startDate: "2027-11-29",
+        endDate: "2027-12-08",
+        status: "confirmed",
+        program: [],
+        createdAt: now,
+        updatedAt: now,
+      },
+      "https://imaculadaconceicao.org.br",
+    );
+
+    expect(confirmed?.["@type"]).toBe("Event");
+    expect(confirmed?.startDate).toBe("2027-11-29");
+
+    const toConfirm = buildEventJsonLd(
+      series,
+      {
+        id: "507f1f77bcf86cd799439013",
+        seriesId: series.id,
+        year: 2028,
+        status: "to_confirm",
+        program: [],
+        createdAt: now,
+        updatedAt: now,
+      },
+      "https://imaculadaconceicao.org.br",
+    );
+    expect(toConfirm).toBeNull();
   });
 });

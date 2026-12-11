@@ -17,6 +17,7 @@ async function main() {
     env: {
       ...process.env,
       NODE_ENV: "development",
+      NEXT_DIST_DIR: ".next-e2e",
       MONGODB_URI: mongoUri,
       AUTH_SECRET:
         process.env.AUTH_SECRET ?? "e2e-test-secret-key-at-least-32-chars!!",

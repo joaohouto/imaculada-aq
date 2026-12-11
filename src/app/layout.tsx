@@ -6,7 +6,6 @@ import { SiteFooter } from "@/ui/site-footer";
 import { SiteHeader } from "@/ui/site-header";
 import "./globals.css";
 
-// TODO(design): confirmar fontes definitivas com o João Ribeiro (docs/01)
 const cinzel = Cinzel({
   subsets: ["latin"],
   weight: ["500", "600", "700"],

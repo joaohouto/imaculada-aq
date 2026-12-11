@@ -125,12 +125,6 @@ export function SiteFooter({
               </a>
             )}
           </div>
-          <p className="pt-2 text-sm text-[var(--color-branco)]">
-            Mantido por voluntários da Pastoral da Comunicação (Pascom).
-          </p>
-          <p className="text-sm text-[var(--color-ouro-claro)]">
-            Referência visual dos cartazes: João Ribeiro (Designer Católico).
-          </p>
         </div>
       </div>
     </footer>

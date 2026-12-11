@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { connectDb } from "@/server/db/connect";
+import { seedConfirmedEventSeries } from "@/server/services/event-service";
 import { seedConfirmedSchedules } from "@/server/services/schedule-service";
 
 /**
- * Endpoint exclusivo de testes E2E para popular horários confirmados no banco em memória.
+ * Endpoint exclusivo de testes E2E para popular horários e séries confirmadas no banco em memória.
  * Bloqueado em produção.
  */
 export async function POST(): Promise<NextResponse> {
@@ -15,6 +16,9 @@ export async function POST(): Promise<NextResponse> {
   }
 
   await connectDb();
-  const result = await seedConfirmedSchedules();
-  return NextResponse.json({ ok: true, ...result });
+  const [schedules, eventSeriesCount] = await Promise.all([
+    seedConfirmedSchedules(),
+    seedConfirmedEventSeries(),
+  ]);
+  return NextResponse.json({ ok: true, ...schedules, eventSeriesCount });
 }
