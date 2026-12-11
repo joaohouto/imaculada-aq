@@ -38,7 +38,7 @@ export default async function PanelPhotosPage() {
       <div className="flex items-start gap-2.5 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-pedra)] px-4 py-3 text-sm text-[var(--color-tinta)]">
         <InfoIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className="mt-0.5 size-5 shrink-0 text-[var(--color-azul-mariano)]"
         />
         <span>

@@ -65,6 +65,7 @@ test.describe("Horários: público e painel com prévia (UC01, UC06, UC13)", () 
     ).toBeVisible();
 
     const uniqueTitle = `Festa Especial ${Date.now()}`;
+    await page.getByRole("button", { name: "Novo horário especial" }).click();
     await page.getByLabel("Título do horário especial").fill(uniqueTitle);
     await page.getByLabel("Data inicial").fill("2026-12-20");
     await page.getByLabel("Data final").fill("2026-12-20");

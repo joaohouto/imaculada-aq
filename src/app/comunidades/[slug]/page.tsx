@@ -80,7 +80,11 @@ export default async function ComunidadeDetailPage({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <MapPinIcon aria-hidden="true" weight="fill" className="size-5" />
+              <MapPinIcon
+                aria-hidden="true"
+                weight="light"
+                className="size-5"
+              />
               Endereço e localização
             </CardTitle>
           </CardHeader>
@@ -145,7 +149,7 @@ export default async function ComunidadeDetailPage({
           >
             <ArrowLeftIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-4"
             />
             Voltar para comunidades

@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { BellIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BANNER_TONES } from "@/domain/enums";
 import type { BannerDto } from "@/server/schemas/banner-link.schema";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import {
   FormFeedback,
@@ -86,14 +87,14 @@ function EditBannerRow({
             >
               {editing ? (
                 <>
-                  <XIcon aria-hidden="true" weight="fill" className="size-4" />
+                  <XIcon aria-hidden="true" weight="light" className="size-4" />
                   Cancelar
                 </>
               ) : (
                 <>
                   <PencilSimpleIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4"
                   />
                   Editar
@@ -216,6 +217,7 @@ export function BannersManager({
   updateAction,
   toggleActiveAction,
 }: BannersManagerProps) {
+  const [createOpen, setCreateOpen] = React.useState(false);
   const [text, setText] = React.useState("");
   const [href, setHref] = React.useState("");
   const [tone, setTone] = React.useState("info");
@@ -228,6 +230,7 @@ export function BannersManager({
         setText("");
         setHref("");
         setTone("info");
+        setCreateOpen(false);
       }
       return res;
     },
@@ -235,15 +238,18 @@ export function BannersManager({
   );
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <BellIcon aria-hidden="true" weight="fill" className="size-5" />
-            Novo aviso
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
+          Avisos cadastrados ({banners.length})
+        </h2>
+        <CreateDialog
+          triggerLabel="Novo aviso"
+          title="Publicar aviso no topo do site"
+          description="Ao término da data final, o aviso sai do ar automaticamente."
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        >
           <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FormFeedback state={createState} />
@@ -318,13 +324,10 @@ export function BannersManager({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </CreateDialog>
+      </div>
 
       <div className="space-y-3">
-        <h2 className="text-2xl font-semibold">
-          Avisos cadastrados ({banners.length})
-        </h2>
         {banners.map((banner) => (
           <EditBannerRow
             key={banner.id}

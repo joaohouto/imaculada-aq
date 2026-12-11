@@ -43,7 +43,7 @@ export default async function PanelSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <GearIcon aria-hidden="true" weight="fill" className="size-5" />
+            <GearIcon aria-hidden="true" weight="light" className="size-5" />
             Identidade, contatos e transmissão
           </CardTitle>
           <CardDescription>
@@ -121,6 +121,17 @@ export default async function PanelSettingsPage() {
                 name="phone"
                 defaultValue={settings.phone}
                 placeholder="(67) 0000-0000"
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="cnpj">CNPJ da paróquia (opcional)</Label>
+              <Input
+                id="cnpj"
+                name="cnpj"
+                defaultValue={settings.cnpj ?? ""}
+                placeholder="00.000.000/0000-00"
                 className="min-h-11 bg-[var(--color-branco)]"
               />
             </div>

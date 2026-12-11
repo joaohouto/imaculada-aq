@@ -7,9 +7,11 @@ import {
   TrashIcon,
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { optimizeImageToWebp } from "@/lib/optimize-image";
 
 export interface ImageUploadFieldProps {
   readonly id: string;
@@ -42,7 +44,7 @@ export function ImageUploadField({
   defaultValue = "",
   value: controlledValue,
   onValueChange,
-  helperText = "JPEG, PNG ou WebP (máx. 5 MB). Envie um arquivo ou cole uma URL HTTPS.",
+  helperText = "JPEG, PNG ou WebP (máx. 5 MB). Convertida automaticamente para WebP otimizado antes do envio.",
 }: ImageUploadFieldProps) {
   const isControlled = controlledValue !== undefined;
   const [internalValue, setInternalValue] = React.useState(defaultValue);
@@ -77,12 +79,18 @@ export function ImageUploadField({
 
     setUploading(true);
     try {
+      const optimized = await optimizeImageToWebp(file, {
+        maxDimension: 1600,
+        quality: 0.85,
+      });
+      const fileToSend = optimized.file;
+
       const signRes = await fetch("/api/painel/uploads/sign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mimeType: file.type,
-          sizeBytes: file.size,
+          mimeType: fileToSend.type,
+          sizeBytes: fileToSend.size,
           folder,
         }),
       });
@@ -95,7 +103,7 @@ export function ImageUploadField({
       }
 
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", fileToSend);
       formData.append("api_key", signData.apiKey);
       formData.append("timestamp", String(signData.timestamp));
       formData.append("folder", signData.folder);
@@ -107,8 +115,13 @@ export function ImageUploadField({
       });
 
       if (!uploadRes.ok) {
+        const errPayload = (await uploadRes.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
         throw new Error(
-          "Falha ao enviar a imagem para o servidor de mídia. Verifique as credenciais do Cloudinary.",
+          errPayload?.error?.message
+            ? `Cloudinary recusou o envio: ${errPayload.error.message}`
+            : "Falha ao enviar a imagem para o Cloudinary. Verifique as credenciais e permissões da API Key.",
         );
       }
 
@@ -133,9 +146,9 @@ export function ImageUploadField({
             publicId: uploaded.public_id,
             url: uploaded.secure_url,
             folder,
-            mimeType: file.type,
-            sizeBytes: uploaded.bytes ?? file.size,
-            originalFilename: file.name,
+            mimeType: fileToSend.type,
+            sizeBytes: uploaded.bytes ?? fileToSend.size,
+            originalFilename: fileToSend.name,
             ...(uploaded.width ? { width: uploaded.width } : {}),
             ...(uploaded.height ? { height: uploaded.height } : {}),
           }),
@@ -143,6 +156,7 @@ export function ImageUploadField({
       }
 
       setUrl(finalUrl);
+      toast.success("Imagem otimizada em WebP e enviada com sucesso.");
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -194,13 +208,13 @@ export function ImageUploadField({
           {uploading ? (
             <SpinnerGapIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-4 animate-spin"
             />
           ) : (
             <UploadSimpleIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-4"
             />
           )}
@@ -216,7 +230,7 @@ export function ImageUploadField({
             onClick={() => setUrl("")}
             className="min-h-11 min-w-11"
           >
-            <TrashIcon aria-hidden="true" weight="fill" className="size-4" />
+            <TrashIcon aria-hidden="true" weight="light" className="size-4" />
           </Button>
         )}
       </div>
@@ -241,7 +255,7 @@ export function ImageUploadField({
             className="size-16 rounded object-cover"
           />
           <div className="flex items-center gap-1.5 text-xs text-[var(--color-tinta-suave)]">
-            <ImageIcon aria-hidden="true" weight="fill" className="size-4" />
+            <ImageIcon aria-hidden="true" weight="light" className="size-4" />
             <span>Imagem vinculada</span>
           </div>
         </div>

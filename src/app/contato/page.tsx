@@ -35,7 +35,7 @@ export default async function ContatoPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <ClockIcon aria-hidden="true" weight="fill" className="size-5" />
+              <ClockIcon aria-hidden="true" weight="light" className="size-5" />
               Horário da Secretaria
             </CardTitle>
           </CardHeader>
@@ -52,7 +52,7 @@ export default async function ContatoPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <PhoneIcon aria-hidden="true" weight="fill" className="size-5" />
+              <PhoneIcon aria-hidden="true" weight="light" className="size-5" />
               Canais de atendimento
             </CardTitle>
           </CardHeader>
@@ -77,7 +77,7 @@ export default async function ContatoPage() {
                 >
                   <WhatsappLogoIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                   Conversar no WhatsApp
@@ -89,7 +89,7 @@ export default async function ContatoPage() {
               <p className="flex items-center gap-2">
                 <EnvelopeSimpleIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5 text-[var(--color-azul-mariano)]"
                 />
                 <a
@@ -106,7 +106,11 @@ export default async function ContatoPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-              <MapPinIcon aria-hidden="true" weight="fill" className="size-5" />
+              <MapPinIcon
+                aria-hidden="true"
+                weight="light"
+                className="size-5"
+              />
               Onde estamos
             </CardTitle>
           </CardHeader>
@@ -141,7 +145,7 @@ export default async function ContatoPage() {
               >
                 <InstagramLogoIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5"
                 />
                 Instagram
@@ -156,7 +160,7 @@ export default async function ContatoPage() {
               >
                 <FacebookLogoIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5"
                 />
                 Facebook
@@ -171,7 +175,7 @@ export default async function ContatoPage() {
               >
                 <YoutubeLogoIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5"
                 />
                 YouTube

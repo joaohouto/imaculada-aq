@@ -159,7 +159,7 @@ export function DatePicker({
             />
           }
         >
-          <CalendarIcon aria-hidden="true" weight="fill" className="size-5" />
+          <CalendarIcon aria-hidden="true" weight="light" className="size-5" />
         </PopoverTrigger>
         <PopoverContent
           align="end"
@@ -191,7 +191,7 @@ export function DatePicker({
           onClick={() => commitIso("", "")}
           className="h-11 min-h-11 w-11 min-w-11 shrink-0"
         >
-          <XIcon aria-hidden="true" weight="fill" className="size-4" />
+          <XIcon aria-hidden="true" weight="light" className="size-4" />
         </Button>
       )}
     </div>

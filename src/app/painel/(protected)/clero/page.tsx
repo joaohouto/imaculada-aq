@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
-import { CrossIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CLERGY_ROLES, type ClergyRole } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelClergy } from "@/server/services/clergy-service";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
@@ -38,68 +38,119 @@ export default async function PanelClergyPage() {
 
   return (
     <section className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Clero e párocos</h1>
-        <p className="max-w-[68ch] text-[var(--color-tinta-suave)]">
-          O pároco atual exibido no site é derivado automaticamente da
-          atribuição sem data de término.
-        </p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <CrossIcon aria-hidden="true" weight="fill" className="size-5" />
-            Cadastrar padre ou diácono
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ToastActionForm
-            action={createClergyMemberAction}
-            resetOnSuccess
-            className="grid gap-4 sm:grid-cols-2"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold">Clero e párocos</h1>
+          <p className="max-w-[68ch] text-[var(--color-tinta-suave)]">
+            O pároco atual exibido no site é derivado automaticamente da
+            atribuição sem data de término.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <CreateDialog
+            triggerLabel="Novo membro"
+            title="Cadastrar padre ou diácono"
           >
-            <div className="space-y-1.5">
-              <Label htmlFor="clergy-name">Nome</Label>
-              <Input
-                id="clergy-name"
-                name="name"
-                required
-                placeholder="Ex.: Pe. Fulano"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="clergy-cong">Congregação (opcional)</Label>
-              <Input
-                id="clergy-cong"
-                name="congregation"
-                placeholder="Ex.: C.Ss.R."
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="clergy-bio">Biografia breve (opcional)</Label>
-              <Input
-                id="clergy-bio"
-                name="bio"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <ImageUploadField
-                id="clergy-photo"
-                name="photoPublicId"
-                label="Foto (opcional)"
-                folder="institutional"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Button type="submit">Cadastrar membro</Button>
-            </div>
-          </ToastActionForm>
-        </CardContent>
-      </Card>
+            <ToastActionForm
+              action={createClergyMemberAction}
+              resetOnSuccess
+              className="grid gap-4 sm:grid-cols-2"
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="clergy-name">Nome</Label>
+                <Input
+                  id="clergy-name"
+                  name="name"
+                  required
+                  placeholder="Ex.: Pe. Fulano"
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="clergy-cong">Congregação (opcional)</Label>
+                <Input
+                  id="clergy-cong"
+                  name="congregation"
+                  placeholder="Ex.: C.Ss.R."
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="clergy-bio">Biografia breve (opcional)</Label>
+                <Input
+                  id="clergy-bio"
+                  name="bio"
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <ImageUploadField
+                  id="clergy-photo"
+                  name="photoPublicId"
+                  label="Foto (opcional)"
+                  folder="institutional"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Button type="submit">Cadastrar membro</Button>
+              </div>
+            </ToastActionForm>
+          </CreateDialog>
+
+          {data.clergy.length > 0 && (
+            <CreateDialog
+              triggerLabel="Nova atribuição"
+              title="Registrar atribuição"
+              variant="outline"
+            >
+              <ToastActionForm
+                action={createClergyAssignmentAction}
+                resetOnSuccess
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <div className="space-y-1.5">
+                  <Label htmlFor="assign-clergy">Membro</Label>
+                  <FormSelect
+                    id="assign-clergy"
+                    name="clergyId"
+                    required
+                    defaultValue={data.clergy[0]?.id ?? ""}
+                    options={data.clergy.map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="assign-role">Função</Label>
+                  <FormSelect
+                    id="assign-role"
+                    name="role"
+                    defaultValue="parish_priest"
+                    options={CLERGY_ROLES.map((r) => ({
+                      value: r,
+                      label: ROLE_LABELS[r],
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="assign-start">Início</Label>
+                  <DatePicker id="assign-start" name="startDate" required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="assign-end">
+                    Término (vazio = em exercício)
+                  </Label>
+                  <DatePicker id="assign-end" name="endDate" />
+                </div>
+                <div className="sm:col-span-2">
+                  <Button type="submit">Registrar atribuição</Button>
+                </div>
+              </ToastActionForm>
+            </CreateDialog>
+          )}
+        </div>
+      </div>
 
       {data.clergy.length > 0 && (
         <div className="space-y-4">
@@ -187,60 +238,6 @@ export default async function PanelClergyPage() {
             </Card>
           ))}
         </div>
-      )}
-
-      {data.clergy.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">Registrar atribuição</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ToastActionForm
-              action={createClergyAssignmentAction}
-              resetOnSuccess
-              className="grid gap-4 sm:grid-cols-2"
-            >
-              <div className="space-y-1.5">
-                <Label htmlFor="assign-clergy">Membro</Label>
-                <FormSelect
-                  id="assign-clergy"
-                  name="clergyId"
-                  required
-                  defaultValue={data.clergy[0]?.id ?? ""}
-                  options={data.clergy.map((c) => ({
-                    value: c.id,
-                    label: c.name,
-                  }))}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="assign-role">Função</Label>
-                <FormSelect
-                  id="assign-role"
-                  name="role"
-                  defaultValue="parish_priest"
-                  options={CLERGY_ROLES.map((r) => ({
-                    value: r,
-                    label: ROLE_LABELS[r],
-                  }))}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="assign-start">Início</Label>
-                <DatePicker id="assign-start" name="startDate" required />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="assign-end">
-                  Término (vazio = em exercício)
-                </Label>
-                <DatePicker id="assign-end" name="endDate" />
-              </div>
-              <div className="sm:col-span-2">
-                <Button type="submit">Registrar atribuição</Button>
-              </div>
-            </ToastActionForm>
-          </CardContent>
-        </Card>
       )}
 
       <div className="space-y-3">

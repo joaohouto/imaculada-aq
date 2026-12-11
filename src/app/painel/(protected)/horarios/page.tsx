@@ -1,18 +1,12 @@
 import { redirect } from "next/navigation";
-import { CalendarPlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { can } from "@/domain/permissions/can";
 import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelScheduleBundle } from "@/server/services/schedule-service";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { ExceptionFormWithPreview } from "@/ui/schedule/exception-form-with-preview";
 import { ScheduleEntriesManager } from "@/ui/schedule/schedule-entries-manager";
@@ -60,39 +54,30 @@ export default async function PanelSchedulesPage() {
         deleteAction={deleteScheduleEntryAction}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <CalendarPlusIcon
-              aria-hidden="true"
-              weight="fill"
-              className="size-5"
-            />
-            Criar horário especial (exceção por período)
-          </CardTitle>
-          <CardDescription>
-            Ao fim do período, o horário regular volta automaticamente. Confira
-            a prévia dia a dia antes de publicar.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ExceptionFormWithPreview
-            communities={bundle.communities.map((c) => ({
-              id: c.id,
-              name: c.name,
-            }))}
-            entries={bundle.entries}
-            existingExceptions={bundle.exceptions}
-            defaultStartDate={todayCivil}
-            action={createScheduleExceptionAction}
-          />
-        </CardContent>
-      </Card>
-
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold">
-          Exceções cadastradas ({bundle.exceptions.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">
+            Exceções cadastradas ({bundle.exceptions.length})
+          </h2>
+          <CreateDialog
+            triggerLabel="Novo horário especial"
+            title="Criar horário especial (exceção por período)"
+            description="Ao fim do período, o horário regular volta automaticamente. Confira a prévia dia a dia antes de publicar."
+            maxWidthClass="sm:max-w-3xl"
+            variant="outline"
+          >
+            <ExceptionFormWithPreview
+              communities={bundle.communities.map((c) => ({
+                id: c.id,
+                name: c.name,
+              }))}
+              entries={bundle.entries}
+              existingExceptions={bundle.exceptions}
+              defaultStartDate={todayCivil}
+              action={createScheduleExceptionAction}
+            />
+          </CreateDialog>
+        </div>
         <div className="space-y-3">
           {bundle.exceptions.map((ex) => (
             <Card key={ex.id}>

@@ -1,20 +1,14 @@
 import { redirect } from "next/navigation";
-import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { USER_ROLES, type UserRole, type UserStatus } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listUsers } from "@/server/services/user-service";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { UserAvatar } from "@/ui/user-avatar";
@@ -62,82 +56,76 @@ export default async function PanelUsersPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <UserPlusIcon aria-hidden="true" weight="fill" className="size-5" />
-            Convidar usuário
-          </CardTitle>
-          <CardDescription>
-            Informe o e-mail da conta Google que a pessoa usará para entrar.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ToastActionForm
-            action={inviteUserAction}
-            resetOnSuccess
-            className="grid gap-4 sm:grid-cols-2"
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="invite-name">Nome</Label>
-              <Input
-                id="invite-name"
-                name="name"
-                required
-                minLength={2}
-                placeholder="Ex.: Maria da Secretaria"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="invite-email">E-mail Google</Label>
-              <Input
-                id="invite-email"
-                name="email"
-                type="email"
-                required
-                placeholder="pessoa@gmail.com"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="invite-role">Papel</Label>
-              <FormSelect
-                id="invite-role"
-                name="role"
-                defaultValue="secretary"
-                options={USER_ROLES.map((role) => ({
-                  value: role,
-                  label: ROLE_LABELS[role],
-                }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="invite-pastorals">
-                IDs das pastorais (opcional, separados por vírgula)
-              </Label>
-              <Input
-                id="invite-pastorals"
-                name="pastoralIds"
-                placeholder="Usado para coordenadores"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <Button type="submit">Convidar usuário</Button>
-            </div>
-          </ToastActionForm>
-        </CardContent>
-      </Card>
-
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold">
-          Equipe cadastrada ({users.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">
+            Equipe cadastrada ({users.length})
+          </h2>
+          <CreateDialog
+            triggerLabel="Convidar pessoa"
+            title="Convidar usuário"
+            description="Informe o e-mail da conta Google que a pessoa usará para entrar."
+          >
+            <ToastActionForm
+              action={inviteUserAction}
+              resetOnSuccess
+              className="grid gap-4 sm:grid-cols-2"
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="invite-name">Nome</Label>
+                <Input
+                  id="invite-name"
+                  name="name"
+                  required
+                  minLength={2}
+                  placeholder="Ex.: Maria da Secretaria"
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="invite-email">E-mail Google</Label>
+                <Input
+                  id="invite-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="pessoa@gmail.com"
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="invite-role">Papel</Label>
+                <FormSelect
+                  id="invite-role"
+                  name="role"
+                  defaultValue="secretary"
+                  options={USER_ROLES.map((role) => ({
+                    value: role,
+                    label: ROLE_LABELS[role],
+                  }))}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="invite-pastorals">
+                  IDs das pastorais (opcional, separados por vírgula)
+                </Label>
+                <Input
+                  id="invite-pastorals"
+                  name="pastoralIds"
+                  placeholder="Usado para coordenadores"
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <Button type="submit">Convidar usuário</Button>
+              </div>
+            </ToastActionForm>
+          </CreateDialog>
+        </div>
 
         <div className="space-y-4">
           {users.map((item) => {

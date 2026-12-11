@@ -33,6 +33,7 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
     ).toBe(200);
 
     await adminPage.goto("/painel/usuarios");
+    await adminPage.getByRole("button", { name: "Convidar pessoa" }).click();
     await adminPage.getByLabel("Nome").fill("Coord A");
     await adminPage.getByLabel("E-mail Google").fill(coordAEmail);
     await selectShadcnOption(adminPage, "#invite-role", "Coordenador");
@@ -40,6 +41,7 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
     await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
     await expect(adminPage.getByText(coordAEmail)).toBeVisible();
 
+    await adminPage.getByRole("button", { name: "Convidar pessoa" }).click();
     await adminPage.getByLabel("Nome").fill("Coord B");
     await adminPage.getByLabel("E-mail Google").fill(coordBEmail);
     await selectShadcnOption(adminPage, "#invite-role", "Coordenador");
@@ -65,6 +67,7 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
 
     const postTitle = `Campanha Agasalho ${suffix}`;
     await coordAPage.goto("/painel/noticias");
+    await coordAPage.getByRole("button", { name: "Nova notícia" }).click();
     await coordAPage.getByLabel("Título", { exact: true }).fill(postTitle);
     await coordAPage
       .getByLabel("Resumo curto")

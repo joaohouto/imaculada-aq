@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  CalendarBlankIcon,
-  CopySimpleIcon,
-  PlusCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { CopySimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +23,7 @@ import { can } from "@/domain/permissions/can";
 import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelAgendaBundle } from "@/server/services/event-service";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
@@ -77,179 +74,163 @@ export default async function PanelAgendaPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <PlusCircleIcon
-              aria-hidden="true"
-              weight="fill"
-              className="size-5"
-            />
-            Nova série de evento
-          </CardTitle>
-          <CardDescription>
-            Ex.: Novena e Festa da Padroeira, Cerco de Jericó, Segue-me.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ToastActionForm
-            action={createEventSeriesAction}
-            resetOnSuccess
-            className="grid gap-4 sm:grid-cols-2"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
+          Séries e edições ({bundle.series.length})
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <CreateDialog
+            triggerLabel="Nova série"
+            title="Nova série de evento"
+            description="Ex.: Novena e Festa da Padroeira, Cerco de Jericó, Segue-me."
           >
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="series-name">Nome da série</Label>
-              <Input
-                id="series-name"
-                name="name"
-                required
-                placeholder="Ex.: Novena e Festa da Padroeira"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="series-category">Categoria</Label>
-              <FormSelect
-                id="series-category"
-                name="category"
-                defaultValue="parish"
-                options={EVENT_CATEGORIES.map((cat) => ({
-                  value: cat,
-                  label: CATEGORY_LABELS[cat],
-                }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="series-month">Mês típico (opcional)</Label>
-              <Input
-                id="series-month"
-                name="typicalMonth"
-                placeholder="Ex.: novembro"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="series-description">Descrição</Label>
-              <Input
-                id="series-description"
-                name="description"
-                placeholder="Breve descrição do evento"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="inline-flex items-center gap-2 text-sm font-semibold">
-                <input
-                  type="checkbox"
-                  name="recurring"
-                  defaultChecked
-                  className="size-5 accent-[var(--color-azul-mariano)]"
-                />
-                Acontece todo ano (recorrente)
-              </label>
-            </div>
-
-            <div className="sm:col-span-2">
-              <Button type="submit">Criar série</Button>
-            </div>
-          </ToastActionForm>
-        </CardContent>
-      </Card>
-
-      {bundle.series.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <CalendarBlankIcon
-                aria-hidden="true"
-                weight="fill"
-                className="size-5"
-              />
-              Cadastrar edição anual
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
             <ToastActionForm
-              action={createEventOccurrenceAction}
+              action={createEventSeriesAction}
               resetOnSuccess
               className="grid gap-4 sm:grid-cols-2"
             >
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="occ-series">Série</Label>
-                <FormSelect
-                  id="occ-series"
-                  name="seriesId"
-                  required
-                  defaultValue={bundle.series[0]?.id ?? ""}
-                  options={bundle.series.map((s) => ({
-                    value: s.id,
-                    label: s.name,
-                  }))}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="occ-year">Ano</Label>
+                <Label htmlFor="series-name">Nome da série</Label>
                 <Input
-                  id="occ-year"
-                  name="year"
-                  type="number"
+                  id="series-name"
+                  name="name"
                   required
-                  defaultValue={2027}
+                  placeholder="Ex.: Novena e Festa da Padroeira"
                   className="min-h-11 bg-[var(--color-branco)]"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="occ-status">Status</Label>
+                <Label htmlFor="series-category">Categoria</Label>
                 <FormSelect
-                  id="occ-status"
-                  name="status"
-                  defaultValue="confirmed"
-                  options={EVENT_OCCURRENCE_STATUSES.map((st) => ({
-                    value: st,
-                    label: STATUS_LABELS[st],
+                  id="series-category"
+                  name="category"
+                  defaultValue="parish"
+                  options={EVENT_CATEGORIES.map((cat) => ({
+                    value: cat,
+                    label: CATEGORY_LABELS[cat],
                   }))}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="occ-start">Data inicial</Label>
-                <DatePicker id="occ-start" name="startDate" />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="occ-end">Data final (opcional)</Label>
-                <DatePicker id="occ-end" name="endDate" />
+                <Label htmlFor="series-month">Mês típico (opcional)</Label>
+                <Input
+                  id="series-month"
+                  name="typicalMonth"
+                  placeholder="Ex.: novembro"
+                  className="min-h-11 bg-[var(--color-branco)]"
+                />
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="occ-location">Local</Label>
+                <Label htmlFor="series-description">Descrição</Label>
                 <Input
-                  id="occ-location"
-                  name="location"
-                  placeholder="Ex.: Igreja Matriz"
+                  id="series-description"
+                  name="description"
+                  placeholder="Breve descrição do evento"
                   className="min-h-11 bg-[var(--color-branco)]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <Button type="submit">Salvar edição</Button>
+                <label className="inline-flex items-center gap-2 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    name="recurring"
+                    defaultChecked
+                    className="size-5 accent-[var(--color-azul-mariano)]"
+                  />
+                  Acontece todo ano (recorrente)
+                </label>
+              </div>
+
+              <div className="sm:col-span-2">
+                <Button type="submit">Criar série</Button>
               </div>
             </ToastActionForm>
-          </CardContent>
-        </Card>
-      )}
+          </CreateDialog>
+
+          {bundle.series.length > 0 && (
+            <CreateDialog
+              triggerLabel="Nova edição anual"
+              title="Cadastrar edição anual"
+              variant="outline"
+            >
+              <ToastActionForm
+                action={createEventOccurrenceAction}
+                resetOnSuccess
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="occ-series">Série</Label>
+                  <FormSelect
+                    id="occ-series"
+                    name="seriesId"
+                    required
+                    defaultValue={bundle.series[0]?.id ?? ""}
+                    options={bundle.series.map((s) => ({
+                      value: s.id,
+                      label: s.name,
+                    }))}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="occ-year">Ano</Label>
+                  <Input
+                    id="occ-year"
+                    name="year"
+                    type="number"
+                    required
+                    defaultValue={2027}
+                    className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="occ-status">Status</Label>
+                  <FormSelect
+                    id="occ-status"
+                    name="status"
+                    defaultValue="confirmed"
+                    options={EVENT_OCCURRENCE_STATUSES.map((st) => ({
+                      value: st,
+                      label: STATUS_LABELS[st],
+                    }))}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="occ-start">Data inicial</Label>
+                  <DatePicker id="occ-start" name="startDate" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="occ-end">Data final (opcional)</Label>
+                  <DatePicker id="occ-end" name="endDate" />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="occ-location">Local</Label>
+                  <Input
+                    id="occ-location"
+                    name="location"
+                    placeholder="Ex.: Igreja Matriz"
+                    className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Button type="submit">Salvar edição</Button>
+                </div>
+              </ToastActionForm>
+            </CreateDialog>
+          )}
+        </div>
+      </div>
 
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold">
-          Séries e edições ({bundle.series.length})
-        </h2>
-
         <div className="space-y-4">
           {bundle.series.map((series) => {
             const editions = bundle.occurrences.filter(
@@ -334,7 +315,7 @@ export default async function PanelAgendaPage() {
                               <Button type="submit" variant="outline" size="sm">
                                 <CopySimpleIcon
                                   aria-hidden="true"
-                                  weight="fill"
+                                  weight="light"
                                 />
                                 Criar edição de {nextYear}
                               </Button>

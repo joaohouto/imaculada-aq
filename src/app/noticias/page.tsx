@@ -133,7 +133,7 @@ export default async function NoticiasPage({
                     Ler notícia completa
                     <ArrowRightIcon
                       aria-hidden="true"
-                      weight="fill"
+                      weight="light"
                       className="size-4"
                     />
                   </Link>

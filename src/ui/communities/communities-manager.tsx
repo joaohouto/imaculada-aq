@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChurchIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CommunityDto } from "@/server/schemas/community.schema";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import {
   FormFeedback,
   INITIAL_FORM_STATE,
@@ -64,14 +65,14 @@ function EditCommunityRow({
             >
               {editing ? (
                 <>
-                  <XIcon aria-hidden="true" weight="fill" className="size-4" />
+                  <XIcon aria-hidden="true" weight="light" className="size-4" />
                   Cancelar
                 </>
               ) : (
                 <>
                   <PencilSimpleIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4"
                   />
                   Editar
@@ -168,6 +169,7 @@ export function CommunitiesManager({
   createAction,
   updateAction,
 }: CommunitiesManagerProps) {
+  const [createOpen, setCreateOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [address, setAddress] = React.useState("");
   const [geoLat, setGeoLat] = React.useState("");
@@ -180,6 +182,7 @@ export function CommunitiesManager({
         setAddress("");
         setGeoLat("");
         setGeoLng("");
+        setCreateOpen(false);
       }
       return res;
     },
@@ -187,15 +190,18 @@ export function CommunitiesManager({
   );
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <ChurchIcon aria-hidden="true" weight="fill" className="size-5" />
-            Nova comunidade
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
+          Comunidades cadastradas ({communities.length})
+        </h2>
+        <CreateDialog
+          triggerLabel="Nova comunidade"
+          title="Cadastrar comunidade"
+          description="Adicione uma capela urbana ou rural da paróquia."
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        >
           <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FormFeedback state={createState} />
@@ -258,13 +264,10 @@ export function CommunitiesManager({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </CreateDialog>
+      </div>
 
       <div className="space-y-3">
-        <h2 className="text-2xl font-semibold">
-          Comunidades cadastradas ({communities.length})
-        </h2>
         {communities.map((c) => (
           <EditCommunityRow
             key={c.id}

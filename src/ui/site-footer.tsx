@@ -3,12 +3,15 @@ import {
   FacebookLogoIcon,
   InstagramLogoIcon,
   LockKeyIcon,
+  PhoneIcon,
   WhatsappLogoIcon,
   YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 export interface SiteFooterProps {
   readonly officialName?: string;
+  readonly cnpj?: string;
+  readonly phone?: string;
   readonly instagramUrl?: string;
   readonly facebookUrl?: string;
   readonly youtubeUrl?: string;
@@ -36,6 +39,8 @@ const INSTITUTIONAL_LINKS = [
 
 export function SiteFooter({
   officialName = "Paróquia Nossa Senhora da Imaculada Conceição",
+  cnpj = "",
+  phone = "",
   instagramUrl = "https://www.instagram.com/imaculadaconceicao_aq/",
   facebookUrl = "https://www.facebook.com/imaculadaconceicaoms",
   youtubeUrl = "https://www.youtube.com/@imaculadaconceicaoms",
@@ -81,15 +86,39 @@ export function SiteFooter({
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="space-y-1.5">
-              <p className="font-[family-name:var(--font-title)] text-lg font-semibold leading-snug text-[var(--color-branco)]">
+              <p className="font-[family-name:var(--font-title)] text-lg font-semibold leading-snug text-[var(--color-branco)] text-balance">
                 {officialName}
               </p>
               <p className="text-sm font-medium text-[var(--color-ouro-claro)]">
-                Aquidauana-MS · Diocese de Jardim · Decanato Pantaneira
+                Aquidauana-MS · Diocese de Jardim
               </p>
               <p className="text-sm text-[var(--color-branco)]/90">
                 Missionários Redentoristas (C.Ss.R.)
               </p>
+              {(phone || cnpj) && (
+                <div className="space-y-1 pt-1 text-sm text-[var(--color-branco)]/90">
+                  {phone && (
+                    <p className="flex items-center gap-2">
+                      <PhoneIcon
+                        aria-hidden="true"
+                        weight="light"
+                        className="size-4 shrink-0 text-[var(--color-ouro-claro)]"
+                      />
+                      <a
+                        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                        className="underline-offset-4 hover:text-[var(--color-ouro-claro)] hover:underline"
+                      >
+                        {phone}
+                      </a>
+                    </p>
+                  )}
+                  {cnpj && (
+                    <p className="text-xs text-[var(--color-branco)]/80">
+                      CNPJ: {cnpj}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {socialLinks.length > 0 && (
@@ -108,7 +137,7 @@ export function SiteFooter({
                     >
                       <Icon
                         aria-hidden="true"
-                        weight="fill"
+                        weight="light"
                         className="size-4 shrink-0 text-[var(--color-ouro-claro)]"
                       />
                       <span>{label}</span>
@@ -186,7 +215,7 @@ export function SiteFooter({
                 >
                   <LockKeyIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4 shrink-0"
                   />
                   Painel Paroquial

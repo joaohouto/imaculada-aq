@@ -49,7 +49,7 @@ export default async function AbimcPage() {
           >
             <HandHeartIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-6 text-[var(--color-azul-mariano)]"
             />
             Campanhas em destaque
@@ -73,7 +73,7 @@ export default async function AbimcPage() {
                     Saiba como participar
                     <ArrowRightIcon
                       aria-hidden="true"
-                      weight="fill"
+                      weight="light"
                       className="size-4"
                     />
                   </Link>
@@ -95,7 +95,7 @@ export default async function AbimcPage() {
         >
           <FacebookLogoIcon
             aria-hidden="true"
-            weight="fill"
+            weight="light"
             className="size-5"
           />
           Facebook da ABIMC

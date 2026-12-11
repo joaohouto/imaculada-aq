@@ -97,7 +97,7 @@ export default async function TransmissaoPage({
                 >
                   <YoutubeLogoIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                   Abrir canal no YouTube
@@ -120,7 +120,7 @@ export default async function TransmissaoPage({
                         <CardDescription className="flex items-center gap-1.5 text-sm text-[var(--color-tinta-suave)]">
                           <CalendarIcon
                             aria-hidden="true"
-                            weight="fill"
+                            weight="light"
                             className="size-4 shrink-0 text-[var(--color-azul-mariano)]"
                           />
                           <time dateTime={video.publishedAt}>
@@ -138,7 +138,7 @@ export default async function TransmissaoPage({
                       >
                         <YoutubeLogoIcon
                           aria-hidden="true"
-                          weight="fill"
+                          weight="light"
                           className="size-5"
                         />
                         Assistir no YouTube

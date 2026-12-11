@@ -90,7 +90,7 @@ export default async function PastoralDetailPage({
           >
             <ArrowLeftIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-4"
             />
             Voltar para pastorais

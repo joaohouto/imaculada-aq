@@ -51,7 +51,7 @@ export function LivestreamPlayerFacade({
               onClick={() => setLoaded(true)}
               aria-label={`Carregar player de vídeo: ${title}`}
             >
-              <PlayIcon aria-hidden="true" weight="fill" />
+              <PlayIcon aria-hidden="true" weight="light" />
               Assistir agora
             </Button>
           </div>
@@ -67,7 +67,7 @@ export function LivestreamPlayerFacade({
         >
           <YoutubeLogoIcon
             aria-hidden="true"
-            weight="fill"
+            weight="light"
             className="size-5"
           />
           Assistir no YouTube

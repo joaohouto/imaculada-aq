@@ -136,7 +136,7 @@ export default async function FotosPage({
                   <CardTitle className="flex items-start gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
                     <CameraIcon
                       aria-hidden="true"
-                      weight="fill"
+                      weight="light"
                       className="mt-1 size-5 shrink-0"
                     />
                     {album.title}
@@ -159,7 +159,7 @@ export default async function FotosPage({
                     Abrir álbum no {PROVIDER_LABELS[album.provider]}
                     <ArrowSquareOutIcon
                       aria-hidden="true"
-                      weight="fill"
+                      weight="light"
                       className="size-4"
                     />
                   </a>

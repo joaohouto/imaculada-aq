@@ -11,6 +11,7 @@ export interface SiteSettingsDocument {
     lng: number;
   };
   phone: string;
+  cnpj?: string;
   whatsappUrl?: string;
   email?: string;
   socials: {
@@ -60,6 +61,11 @@ const siteSettingsSchema = new Schema<SiteSettingsDocument>(
       default: "",
       trim: true,
     },
+    cnpj: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     whatsappUrl: {
       type: String,
       trim: true,
@@ -96,6 +102,13 @@ const siteSettingsSchema = new Schema<SiteSettingsDocument>(
     timestamps: true,
   },
 );
+
+if (
+  mongoose.models.SiteSettings &&
+  !mongoose.models.SiteSettings.schema.path("cnpj")
+) {
+  mongoose.deleteModel("SiteSettings");
+}
 
 export const SiteSettingsModel: Model<SiteSettingsDocument> =
   (mongoose.models.SiteSettings as Model<SiteSettingsDocument> | undefined) ??

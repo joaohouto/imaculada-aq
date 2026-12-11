@@ -1,15 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { NewspaperIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,6 +14,7 @@ import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelPosts } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
@@ -72,116 +66,107 @@ export default async function PanelPostsPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <NewspaperIcon
-              aria-hidden="true"
-              weight="fill"
-              className="size-5"
-            />
-            Nova notícia
-          </CardTitle>
-          <CardDescription>
-            Salve como rascunho ou publique imediatamente no site.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ToastActionForm
-            action={createPostAction}
-            resetOnSuccess
-            className="space-y-4"
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">
+            Notícias cadastradas ({posts.length})
+          </h2>
+          <CreateDialog
+            triggerLabel="Nova notícia"
+            title="Nova notícia"
+            description="Salve como rascunho ou publique imediatamente no site."
+            maxWidthClass="sm:max-w-3xl"
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="post-title">Título</Label>
-                <Input
-                  id="post-title"
-                  name="title"
-                  required
-                  minLength={3}
-                  placeholder="Ex.: Campanha do Agasalho ABIMC 2026"
-                  className="min-h-11 bg-[var(--color-branco)]"
-                />
-              </div>
+            <ToastActionForm
+              action={createPostAction}
+              resetOnSuccess
+              className="space-y-4"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="post-title">Título</Label>
+                  <Input
+                    id="post-title"
+                    name="title"
+                    required
+                    minLength={3}
+                    placeholder="Ex.: Campanha do Agasalho ABIMC 2026"
+                    className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
 
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="post-summary">Resumo curto</Label>
-                <Input
-                  id="post-summary"
-                  name="summary"
-                  required
-                  minLength={10}
-                  placeholder="Aparece na listagem de notícias e nas redes sociais."
-                  className="min-h-11 bg-[var(--color-branco)]"
-                />
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="post-summary">Resumo curto</Label>
+                  <Input
+                    id="post-summary"
+                    name="summary"
+                    required
+                    minLength={10}
+                    placeholder="Aparece na listagem de notícias e nas redes sociais."
+                    className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="post-category">Categoria</Label>
+                  <FormSelect
+                    id="post-category"
+                    name="category"
+                    defaultValue="news"
+                    options={POST_CATEGORIES.map((cat) => ({
+                      value: cat,
+                      label: CATEGORY_LABELS[cat],
+                    }))}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-6">
+                  <input
+                    id="post-pinned"
+                    name="pinned"
+                    type="checkbox"
+                    className="size-5 accent-[var(--color-azul-mariano)]"
+                  />
+                  <Label htmlFor="post-pinned">
+                    Fixar em destaque (ex.: campanhas da ABIMC)
+                  </Label>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <ImageUploadField
+                    id="post-cover"
+                    name="coverPublicId"
+                    label="Foto de capa (opcional)"
+                    folder="posts"
+                  />
+                </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="post-category">Categoria</Label>
-                <FormSelect
-                  id="post-category"
-                  name="category"
-                  defaultValue="news"
-                  options={POST_CATEGORIES.map((cat) => ({
-                    value: cat,
-                    label: CATEGORY_LABELS[cat],
-                  }))}
+                <Label id="post-body-label">Conteúdo da notícia</Label>
+                <RichTextEditor
+                  name="bodyHtml"
+                  labelId="post-body-label"
+                  initialHtml="<p>Escreva aqui o texto da notícia...</p>"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-6">
-                <input
-                  id="post-pinned"
-                  name="pinned"
-                  type="checkbox"
-                  className="size-5 accent-[var(--color-azul-mariano)]"
-                />
-                <Label htmlFor="post-pinned">
-                  Fixar em destaque (ex.: campanhas da ABIMC)
-                </Label>
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit" name="publishNow" value="true">
+                  Publicar notícia
+                </Button>
+                <Button
+                  type="submit"
+                  name="publishNow"
+                  value="false"
+                  variant="outline"
+                >
+                  Salvar rascunho
+                </Button>
               </div>
-
-              <div className="sm:col-span-2">
-                <ImageUploadField
-                  id="post-cover"
-                  name="coverPublicId"
-                  label="Foto de capa (opcional)"
-                  folder="posts"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label id="post-body-label">Conteúdo da notícia</Label>
-              <RichTextEditor
-                name="bodyHtml"
-                labelId="post-body-label"
-                initialHtml="<p>Escreva aqui o texto da notícia...</p>"
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit" name="publishNow" value="true">
-                Publicar notícia
-              </Button>
-              <Button
-                type="submit"
-                name="publishNow"
-                value="false"
-                variant="outline"
-              >
-                Salvar rascunho
-              </Button>
-            </div>
-          </ToastActionForm>
-        </CardContent>
-      </Card>
-
-      <div className="space-y-4">
-        <h2 className="text-2xl font-semibold">
-          Notícias cadastradas ({posts.length})
-        </h2>
+            </ToastActionForm>
+          </CreateDialog>
+        </div>
 
         <div className="space-y-3">
           {posts.map((post) => (

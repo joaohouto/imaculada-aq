@@ -23,6 +23,7 @@ export const siteSettingsUpdateSchema = z.object({
     })
     .optional(),
   phone: z.string().trim().max(40).default(""),
+  cnpj: z.string().trim().max(30).default(""),
   whatsappUrl: optionalUrlSchema,
   email: optionalEmailSchema,
   socials: z

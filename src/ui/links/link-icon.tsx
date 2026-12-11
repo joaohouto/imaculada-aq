@@ -51,65 +51,77 @@ export function LinkIcon({
   switch (name) {
     case "church":
       return (
-        <ChurchIcon aria-hidden="true" weight="fill" className={className} />
+        <ChurchIcon aria-hidden="true" weight="light" className={className} />
       );
     case "clock":
       return (
-        <ClockIcon aria-hidden="true" weight="fill" className={className} />
+        <ClockIcon aria-hidden="true" weight="light" className={className} />
       );
     case "broadcast":
       return (
-        <BroadcastIcon aria-hidden="true" weight="fill" className={className} />
+        <BroadcastIcon
+          aria-hidden="true"
+          weight="light"
+          className={className}
+        />
       );
     case "calendar":
       return (
         <CalendarBlankIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );
     case "camera":
       return (
-        <CameraIcon aria-hidden="true" weight="fill" className={className} />
+        <CameraIcon aria-hidden="true" weight="light" className={className} />
       );
     case "newspaper":
       return (
-        <NewspaperIcon aria-hidden="true" weight="fill" className={className} />
+        <NewspaperIcon
+          aria-hidden="true"
+          weight="light"
+          className={className}
+        />
       );
     case "hand-heart":
       return (
-        <HandHeartIcon aria-hidden="true" weight="fill" className={className} />
+        <HandHeartIcon
+          aria-hidden="true"
+          weight="light"
+          className={className}
+        />
       );
     case "cross":
       return (
-        <CrossIcon aria-hidden="true" weight="fill" className={className} />
+        <CrossIcon aria-hidden="true" weight="light" className={className} />
       );
     case "book-open":
       return (
-        <BookOpenIcon aria-hidden="true" weight="fill" className={className} />
+        <BookOpenIcon aria-hidden="true" weight="light" className={className} />
       );
     case "users":
       return (
         <UsersThreeIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );
     case "map-pin":
       return (
-        <MapPinIcon aria-hidden="true" weight="fill" className={className} />
+        <MapPinIcon aria-hidden="true" weight="light" className={className} />
       );
     case "phone":
       return (
-        <PhoneIcon aria-hidden="true" weight="fill" className={className} />
+        <PhoneIcon aria-hidden="true" weight="light" className={className} />
       );
     case "whatsapp":
       return (
         <WhatsappLogoIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );
@@ -117,7 +129,7 @@ export function LinkIcon({
       return (
         <InstagramLogoIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );
@@ -125,7 +137,7 @@ export function LinkIcon({
       return (
         <FacebookLogoIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );
@@ -133,19 +145,19 @@ export function LinkIcon({
       return (
         <YoutubeLogoIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );
     case "star":
       return (
-        <StarIcon aria-hidden="true" weight="fill" className={className} />
+        <StarIcon aria-hidden="true" weight="light" className={className} />
       );
     case "link":
       return (
         <LinkSimpleIcon
           aria-hidden="true"
-          weight="fill"
+          weight="light"
           className={className}
         />
       );

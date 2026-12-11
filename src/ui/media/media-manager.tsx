@@ -105,7 +105,7 @@ export function MediaManager({
                 >
                   <CopyIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4"
                   />
                   Copiar URL
@@ -116,7 +116,7 @@ export function MediaManager({
                   <Button type="submit" variant="destructive" size="sm">
                     <TrashIcon
                       aria-hidden="true"
-                      weight="fill"
+                      weight="light"
                       className="size-4"
                     />
                     Excluir

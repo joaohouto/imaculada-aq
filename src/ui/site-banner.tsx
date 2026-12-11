@@ -34,13 +34,13 @@ export function SiteBanner({
               {isAlert ? (
                 <WarningCircleIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5 shrink-0"
                 />
               ) : (
                 <InfoIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5 shrink-0 text-[var(--color-ouro-claro)]"
                 />
               )}

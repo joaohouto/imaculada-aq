@@ -1,27 +1,17 @@
 "use client";
 
 import * as React from "react";
-import {
-  ClockIcon,
-  PencilSimpleIcon,
-  TrashIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { PencilSimpleIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SCHEDULE_ENTRY_TYPES, type ScheduleEntryType } from "@/domain/enums";
 import { formatTimePtBr } from "@/domain/time/civil-date";
 import type { CommunityDto } from "@/server/schemas/community.schema";
 import type { ScheduleEntryDto } from "@/server/schemas/schedule.schema";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import {
   FormFeedback,
   INITIAL_FORM_STATE,
@@ -124,14 +114,14 @@ function EditScheduleRow({
             >
               {editing ? (
                 <>
-                  <XIcon aria-hidden="true" weight="fill" className="size-4" />
+                  <XIcon aria-hidden="true" weight="light" className="size-4" />
                   Cancelar
                 </>
               ) : (
                 <>
                   <PencilSimpleIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4"
                   />
                   Editar
@@ -144,7 +134,7 @@ function EditScheduleRow({
               <Button type="submit" size="sm" variant="destructive">
                 <TrashIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-4"
                 />
                 Excluir
@@ -295,6 +285,7 @@ export function ScheduleEntriesManager({
   updateAction,
   deleteAction,
 }: ScheduleEntriesManagerProps) {
+  const [createOpen, setCreateOpen] = React.useState(false);
   const [type, setType] = React.useState<string>("mass");
   const [weekday, setWeekday] = React.useState<string>("0");
   const [communityId, setCommunityId] =
@@ -313,6 +304,7 @@ export function ScheduleEntriesManager({
         setSlotLabel("");
         setBroadcastPlanned(false);
         setAdoration(false);
+        setCreateOpen(false);
       }
       return res;
     },
@@ -322,18 +314,18 @@ export function ScheduleEntriesManager({
   const communityNames = new Map(communities.map((c) => [c.id, c.name]));
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <ClockIcon aria-hidden="true" weight="fill" className="size-5" />
-            Adicionar horário regular
-          </CardTitle>
-          <CardDescription>
-            Usado nos dias sem exceção especial cadastrada.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
+          Horários regulares cadastrados ({entries.length})
+        </h2>
+        <CreateDialog
+          triggerLabel="Novo horário regular"
+          title="Adicionar horário regular"
+          description="Usado nos dias sem exceção especial cadastrada."
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        >
           <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FormFeedback state={createState} />
@@ -448,25 +440,20 @@ export function ScheduleEntriesManager({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </CreateDialog>
+      </div>
 
       <div className="space-y-3">
-        <h2 className="text-2xl font-semibold">
-          Horários regulares cadastrados ({entries.length})
-        </h2>
-        <div className="space-y-3">
-          {entries.map((entry) => (
-            <EditScheduleRow
-              key={entry.id}
-              entry={entry}
-              communities={communities}
-              communityName={communityNames.get(entry.communityId) ?? "Matriz"}
-              updateAction={updateAction}
-              deleteAction={deleteAction}
-            />
-          ))}
-        </div>
+        {entries.map((entry) => (
+          <EditScheduleRow
+            key={entry.id}
+            entry={entry}
+            communities={communities}
+            communityName={communityNames.get(entry.communityId) ?? "Matriz"}
+            updateAction={updateAction}
+            deleteAction={deleteAction}
+          />
+        ))}
       </div>
     </div>
   );

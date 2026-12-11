@@ -30,7 +30,7 @@ export function LivestreamSection({
           <CardTitle className="flex flex-wrap items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
             <BroadcastIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-5 text-[var(--color-azul-mariano)]"
             />
             Transmissão ao vivo
@@ -52,7 +52,7 @@ export function LivestreamSection({
     <Card className="border-[var(--color-borda)] bg-[var(--color-branco)]">
       <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
         <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-          <BroadcastIcon aria-hidden="true" weight="fill" className="size-5" />
+          <BroadcastIcon aria-hidden="true" weight="light" className="size-5" />
           Transmissão das missas
         </CardTitle>
       </CardHeader>
@@ -96,7 +96,7 @@ export function LivestreamSection({
           >
             <YoutubeLogoIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-5"
             />
             Assistir no YouTube

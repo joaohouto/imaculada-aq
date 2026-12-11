@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { LinkSimpleIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { LinkItemDto } from "@/server/schemas/banner-link.schema";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import {
   FormFeedback,
@@ -91,14 +92,14 @@ function EditLinkRow({
             >
               {editing ? (
                 <>
-                  <XIcon aria-hidden="true" weight="fill" className="size-4" />
+                  <XIcon aria-hidden="true" weight="light" className="size-4" />
                   Cancelar
                 </>
               ) : (
                 <>
                   <PencilSimpleIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4"
                   />
                   Editar
@@ -237,6 +238,7 @@ export function LinksManager({
   updateAction,
   toggleActiveAction,
 }: LinksManagerProps) {
+  const [createOpen, setCreateOpen] = React.useState(false);
   const [label, setLabel] = React.useState("");
   const [url, setUrl] = React.useState("");
   const [icon, setIcon] = React.useState("");
@@ -255,6 +257,7 @@ export function LinksManager({
         setOrder("0");
         setStartDate("");
         setEndDate("");
+        setCreateOpen(false);
       }
       return res;
     },
@@ -262,19 +265,18 @@ export function LinksManager({
   );
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <LinkSimpleIcon
-              aria-hidden="true"
-              weight="fill"
-              className="size-5"
-            />
-            Novo botão
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
+          Botões cadastrados ({items.length})
+        </h2>
+        <CreateDialog
+          triggerLabel="Novo botão"
+          title="Adicionar botão ao linktree"
+          description="Os botões ativos dentro do período aparecem automaticamente em /links."
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        >
           <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FormFeedback state={createState} />
@@ -368,13 +370,10 @@ export function LinksManager({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </CreateDialog>
+      </div>
 
       <div className="space-y-3">
-        <h2 className="text-2xl font-semibold">
-          Botões cadastrados ({items.length})
-        </h2>
         {items.map((item) => (
           <EditLinkRow
             key={item.id}

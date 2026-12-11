@@ -47,6 +47,7 @@ test.describe("Agenda paroquial (UC04 e UC16)", () => {
 
     await page.goto("/painel/agenda");
     const uniqueName = `Encontro E2E ${Date.now()}`;
+    await page.getByRole("button", { name: "Nova série" }).click();
     await page.getByLabel("Nome da série").fill(uniqueName);
     await page.getByRole("button", { name: "Criar série" }).click();
     await expect(
@@ -54,6 +55,7 @@ test.describe("Agenda paroquial (UC04 e UC16)", () => {
     ).toBeVisible();
 
     // Cadastra edição 2027 na nova série
+    await page.getByRole("button", { name: "Nova edição anual" }).click();
     await selectShadcnOption(page, "#occ-series", uniqueName);
     await page.locator("#occ-year").fill("2027");
     await selectShadcnOption(page, "#occ-status", "Confirmado");

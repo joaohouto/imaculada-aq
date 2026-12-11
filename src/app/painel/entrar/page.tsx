@@ -49,7 +49,7 @@ export default async function PanelLoginPage({
             >
               <WarningCircleIcon
                 aria-hidden="true"
-                weight="fill"
+                weight="light"
                 className="mt-0.5 size-5 shrink-0"
               />
               <span>{errorMessage}</span>
@@ -62,7 +62,7 @@ export default async function PanelLoginPage({
           >
             <GoogleLogoIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-5"
             />
             Entrar com Google

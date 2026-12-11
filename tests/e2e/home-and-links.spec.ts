@@ -30,6 +30,7 @@ test.describe("Home, aviso e linktree (UC09, UC17 e E9)", () => {
     // 1. Cria aviso de alerta para 2026-12-15
     const bannerText = `Aviso Especial E2E ${Date.now()}`;
     await page.goto("/painel/avisos");
+    await page.getByRole("button", { name: "Novo aviso" }).click();
     await page.getByLabel("Texto do aviso").fill(bannerText);
     await selectShadcnOption(
       page,
@@ -61,6 +62,7 @@ test.describe("Home, aviso e linktree (UC09, UC17 e E9)", () => {
     // 2. Cria botão no /links com período (UC17 + UC09) e valida preservação em erro
     const linkLabel = `Novena Especial ${Date.now()}`;
     await page.goto("/painel/links");
+    await page.getByRole("button", { name: "Novo botão" }).click();
     await page.getByLabel("Rótulo do botão").fill(linkLabel);
     await page.getByLabel("URL (comece com / ou https://)").fill("exemplo.com");
     await page.getByRole("button", { name: "Adicionar botão" }).click();

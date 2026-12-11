@@ -61,6 +61,7 @@ test.describe("Painel: autenticação, usuários e auditoria (UC10, UC11, UC19)"
     ).toEqual([]);
 
     // 2. Admin convida usuário Pascom
+    await adminPage.getByRole("button", { name: "Convidar pessoa" }).click();
     await adminPage.getByLabel("Nome").fill("Voluntário E2E");
     await adminPage.getByLabel("E-mail Google").fill(uniqueEmail);
     await selectShadcnOption(adminPage, "#invite-role", "Pascom");

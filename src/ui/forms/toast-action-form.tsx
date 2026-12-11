@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useCloseParentDialog } from "@/ui/forms/create-dialog";
 import {
   INITIAL_FORM_STATE,
   type FormActionState,
@@ -29,6 +30,7 @@ export function ToastActionForm({
   children,
 }: ToastActionFormProps) {
   const formRef = React.useRef<HTMLFormElement | null>(null);
+  const closeDialog = useCloseParentDialog();
 
   async function handleAction(formData: FormData) {
     try {
@@ -40,6 +42,7 @@ export function ToastActionForm({
         if (resetOnSuccess) {
           formRef.current?.reset();
         }
+        closeDialog?.();
       }
     } catch {
       toast.error("Não foi possível concluir a operação. Tente novamente.");

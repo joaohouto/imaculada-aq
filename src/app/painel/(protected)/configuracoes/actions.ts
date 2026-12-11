@@ -45,6 +45,7 @@ export async function updateSiteSettingsAction(
       address: String(formData.get("address") ?? ""),
       ...(geo ? { geo } : {}),
       phone: String(formData.get("phone") ?? ""),
+      cnpj: String(formData.get("cnpj") ?? ""),
       whatsappUrl: String(formData.get("whatsappUrl") ?? ""),
       email: String(formData.get("email") ?? ""),
       socials: {

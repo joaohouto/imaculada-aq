@@ -1,32 +1,6 @@
 import Link from "next/link";
 import { SiteNav } from "./site-nav";
 
-function TwinTowersMark() {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 40 40"
-      className="size-9 shrink-0 text-[var(--color-azul-profundo)]"
-      fill="none"
-    >
-      {/* Placeholder geométrico das duas torres da Matriz — TODO(design): substituir pelo brasão oficial */}
-      <path
-        d="M8 35V16L12 9L16 16V35H8ZM24 35V16L28 9L32 16V35H24ZM16 35V22C16 19.8 17.8 18 20 18C22.2 18 24 19.8 24 22V35H16Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 5V9M10.5 6.8H13.5M28 5V9M26.5 6.8H29.5"
-        stroke="var(--color-dourado)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function SiteHeader() {
   return (
     <header className="relative border-b border-[var(--color-borda)] bg-[var(--color-marfim)]">
@@ -42,13 +16,15 @@ export function SiteHeader() {
           href="/"
           className="inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] py-1 pr-2 text-left no-underline"
         >
-          <TwinTowersMark />
-          <span className="flex flex-col leading-tight">
-            <span className="font-[family-name:var(--font-title)] text-base font-semibold tracking-wide text-[var(--color-azul-profundo)] sm:text-lg">
+          <span className="flex flex-col">
+            <span className="text-sm text-[var(--color-tinta-suave)]">
+              Paróquia Nossa Senhora
+            </span>
+            <span className="text-base font-semibold leading-1.1 tracking-thighter text-[var(--color-azul-profundo)] sm:text-lg">
               Imaculada Conceição
             </span>
             <span className="text-sm text-[var(--color-tinta-suave)]">
-              Aquidauana · MS
+              Aquidauana/MS
             </span>
           </span>
         </Link>

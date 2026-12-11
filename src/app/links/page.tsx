@@ -86,7 +86,7 @@ export default async function LinksPage({
       <div className="space-y-8">
         <header className="space-y-3">
           <div className="mx-auto flex size-16 items-center justify-center rounded-full border-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-ouro-claro)]">
-            <ChurchIcon aria-hidden="true" weight="fill" className="size-8" />
+            <ChurchIcon aria-hidden="true" weight="light" className="size-8" />
           </div>
           <div className="space-y-1">
             <h1 className="font-[family-name:var(--font-title)] text-2xl font-semibold uppercase tracking-wide text-[var(--color-azul-profundo)] sm:text-3xl">
@@ -136,7 +136,7 @@ export default async function LinksPage({
                   {leadingContent}
                   <ArrowSquareOutIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5 shrink-0"
                   />
                 </a>
@@ -148,7 +148,7 @@ export default async function LinksPage({
                 {leadingContent}
                 <ArrowRightIcon
                   aria-hidden="true"
-                  weight="fill"
+                  weight="light"
                   className="size-5 shrink-0"
                 />
               </Link>
@@ -163,7 +163,11 @@ export default async function LinksPage({
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4 hover:text-[var(--color-azul-profundo)]"
         >
           Acessar site completo
-          <ArrowRightIcon aria-hidden="true" weight="fill" className="size-4" />
+          <ArrowRightIcon
+            aria-hidden="true"
+            weight="light"
+            className="size-4"
+          />
         </Link>
       </div>
     </section>

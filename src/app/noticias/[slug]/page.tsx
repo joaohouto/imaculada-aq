@@ -108,7 +108,7 @@ export default async function NoticiaDetailPage({
           >
             <ArrowLeftIcon
               aria-hidden="true"
-              weight="fill"
+              weight="light"
               className="size-4"
             />
             Voltar para todas as notícias

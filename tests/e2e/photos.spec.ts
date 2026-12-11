@@ -25,6 +25,7 @@ test.describe("Fotos e álbuns (UC05 e UC14)", () => {
     await page.goto("/painel/fotos");
 
     // 1. Tenta cadastrar link inválido -> rejeitado
+    await page.getByRole("button", { name: "Novo álbum" }).click();
     await page.getByLabel("Título do álbum").fill("Álbum Inválido");
     await page.getByLabel("Data da celebração").fill("2026-12-08");
     await page

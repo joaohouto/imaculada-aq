@@ -36,7 +36,7 @@ export function ScheduleToday({
       <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
           <Heading className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl font-semibold text-[var(--color-azul-profundo)]">
-            <ClockIcon aria-hidden="true" weight="fill" className="size-5" />
+            <ClockIcon aria-hidden="true" weight="light" className="size-5" />
             Hoje ·{" "}
             <span className="capitalize">{formatCivilDateLongPtBr(date)}</span>
           </Heading>
@@ -100,7 +100,7 @@ export function ScheduleToday({
                       {slot.broadcastPlanned && (
                         <BroadcastIcon
                           aria-label="Transmissão ao vivo prevista"
-                          weight="fill"
+                          weight="light"
                           className="size-4 text-[var(--color-azul-mariano)]"
                         />
                       )}

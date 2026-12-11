@@ -21,6 +21,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: SiteSettingsUpdateInput = {
   address:
     'Praça Nossa Senhora da Imaculada Conceição, na entrada da cidade pela Ponte Roldão de Oliveira ("Ponte Velha")',
   phone: "",
+  cnpj: "",
   whatsappUrl: "https://wa.me/556799996607",
   socials: {
     instagram: "https://www.instagram.com/imaculadaconceicao_aq/",

@@ -63,6 +63,8 @@ export default async function RootLayout({
           footer={
             <SiteFooter
               officialName={settings.officialName}
+              cnpj={settings.cnpj}
+              phone={settings.phone}
               instagramUrl={settings.socials.instagram}
               facebookUrl={settings.socials.facebook}
               youtubeUrl={settings.socials.youtube}

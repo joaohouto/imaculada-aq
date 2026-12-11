@@ -56,7 +56,7 @@ export default async function EditPanelPostPage({
         href="/painel/noticias"
         className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
       >
-        <ArrowLeftIcon aria-hidden="true" weight="fill" className="size-4" />
+        <ArrowLeftIcon aria-hidden="true" weight="light" className="size-4" />
         Voltar para notícias
       </Link>
 

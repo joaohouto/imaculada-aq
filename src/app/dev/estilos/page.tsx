@@ -142,11 +142,11 @@ export default function DevStylesPage() {
         </h2>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button">
-            <CalendarBlankIcon aria-hidden="true" weight="fill" />
+            <CalendarBlankIcon aria-hidden="true" weight="light" />
             Ver agenda
           </Button>
           <Button type="button" variant="outline">
-            <BellIcon aria-hidden="true" weight="fill" />
+            <BellIcon aria-hidden="true" weight="light" />
             Criar aviso
           </Button>
           <Button type="button" variant="secondary">
@@ -156,12 +156,12 @@ export default function DevStylesPage() {
             Cancelar
           </Button>
           <Button type="button" variant="destructive">
-            <TrashIcon aria-hidden="true" weight="fill" />
+            <TrashIcon aria-hidden="true" weight="light" />
             Arquivar
           </Button>
           <Button type="button" variant="link">
             Ler notícia completa
-            <ArrowRightIcon aria-hidden="true" weight="fill" />
+            <ArrowRightIcon aria-hidden="true" weight="light" />
           </Button>
           <Button type="button" disabled>
             Desabilitado

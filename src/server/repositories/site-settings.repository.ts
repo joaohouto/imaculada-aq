@@ -17,6 +17,7 @@ function toSiteSettingsDto(doc: SiteSettingsDocument): SiteSettingsDto {
       ? { geo: { lat: doc.geo.lat, lng: doc.geo.lng } }
       : {}),
     phone: doc.phone,
+    cnpj: doc.cnpj ?? "",
     ...(doc.whatsappUrl !== undefined ? { whatsappUrl: doc.whatsappUrl } : {}),
     ...(doc.email !== undefined ? { email: doc.email } : {}),
     socials: {
@@ -63,6 +64,7 @@ export const siteSettingsRepository = {
           address: input.address,
           geo: input.geo,
           phone: input.phone,
+          cnpj: input.cnpj,
           whatsappUrl: input.whatsappUrl,
           email: input.email,
           socials: input.socials,

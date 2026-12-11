@@ -190,7 +190,7 @@ export function PanelShell({
 
         <form action="/api/auth/logout" method="post">
           <Button type="submit" variant="outline" size="sm">
-            <SignOutIcon aria-hidden="true" weight="fill" />
+            <SignOutIcon aria-hidden="true" weight="light" />
             Sair
           </Button>
         </form>
@@ -211,98 +211,98 @@ export function PanelShell({
                 {item.icon === "home" && (
                   <HouseIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "schedules" && (
                   <ClockIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "agenda" && (
                   <CalendarBlankIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "posts" && (
                   <NewspaperIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "photos" && (
                   <CameraIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "media" && (
                   <ImagesIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "banners" && (
                   <BellIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "links" && (
                   <LinkSimpleIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "communities" && (
                   <ChurchIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "pastorals" && (
                   <UsersThreeIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "clergy" && (
                   <CrossIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "users" && (
                   <UsersIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "settings" && (
                   <GearIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}
                 {item.icon === "audit" && (
                   <ClockCounterClockwiseIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-5"
                   />
                 )}

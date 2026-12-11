@@ -1,19 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { CameraIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AlbumDto } from "@/server/schemas/album.schema";
+import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import {
   FormFeedback,
@@ -82,14 +77,14 @@ function EditAlbumRow({
             >
               {editing ? (
                 <>
-                  <XIcon aria-hidden="true" weight="fill" className="size-4" />
+                  <XIcon aria-hidden="true" weight="light" className="size-4" />
                   Cancelar
                 </>
               ) : (
                 <>
                   <PencilSimpleIcon
                     aria-hidden="true"
-                    weight="fill"
+                    weight="light"
                     className="size-4"
                   />
                   Editar
@@ -204,6 +199,7 @@ export function AlbumsManager({
   updateAction,
   archiveAction,
 }: AlbumsManagerProps) {
+  const [createOpen, setCreateOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [date, setDate] = React.useState(defaultDate);
   const [photographers, setPhotographers] = React.useState("");
@@ -219,6 +215,7 @@ export function AlbumsManager({
         setDriveUrl("");
         setTags("");
         setContainsMinors(false);
+        setCreateOpen(false);
       }
       return res;
     },
@@ -226,19 +223,18 @@ export function AlbumsManager({
   );
 
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <CameraIcon aria-hidden="true" weight="fill" className="size-5" />
-            Cadastrar álbum
-          </CardTitle>
-          <CardDescription>
-            Somente links HTTPS do Google Drive, Google Fotos ou OneDrive são
-            aceitos.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
+          Álbuns cadastrados ({albums.length})
+        </h2>
+        <CreateDialog
+          triggerLabel="Novo álbum"
+          title="Cadastrar álbum de fotos"
+          description="Somente links HTTPS do Google Drive, Google Fotos ou OneDrive são aceitos."
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        >
           <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FormFeedback state={createState} />
@@ -331,13 +327,10 @@ export function AlbumsManager({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </CreateDialog>
+      </div>
 
       <div className="space-y-3">
-        <h2 className="text-2xl font-semibold">
-          Álbuns cadastrados ({albums.length})
-        </h2>
         {albums.map((album) => (
           <EditAlbumRow
             key={album.id}
