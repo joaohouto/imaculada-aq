@@ -1,3 +1,5 @@
+allowBuilds:
+  mongodb-memory-server: false
 minimumReleaseAgeExclude:
   - "@playwright/test@1.66.0"
   - "@types/node@26.6.12"
