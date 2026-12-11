@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../ui/tokens.css";
+
+@theme inline {
+  /* Fontes */
+  --font-heading: var(--font-title);
+  --font-sans: var(--font-body);
+  --font-accent: var(--font-accent);
+
+  /* Cores da paróquia expostas como utilitários Tailwind */
+  --color-azul-profundo: var(--color-azul-profundo);
+  --color-azul-mariano: var(--color-azul-mariano);
+  --color-celeste: var(--color-celeste);
+  --color-marfim: var(--color-marfim);
+  --color-pedra: var(--color-pedra);
+  --color-tinta: var(--color-tinta);
+  --color-tinta-suave: var(--color-tinta-suave);
+  --color-dourado: var(--color-dourado);
+  --color-ouro-texto: var(--color-ouro-texto);
+  --color-ouro-claro: var(--color-ouro-claro);
+  --color-rosa-petala: var(--color-rosa-petala);
+  --color-alerta: var(--color-alerta);
+  --color-branco: var(--color-branco);
+  --color-borda: var(--color-borda);
+
+  /* Mapeamento semântico para componentes shadcn/ui */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Raios */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-card);
+  --radius-xl: calc(var(--radius-card) * 1.25);
+}
+
+:root {
+  --background: var(--color-marfim);
+  --foreground: var(--color-tinta);
+  --card: var(--color-branco);
+  --card-foreground: var(--color-tinta);
+  --popover: var(--color-branco);
+  --popover-foreground: var(--color-tinta);
+  --primary: var(--color-azul-mariano);
+  --primary-foreground: var(--color-branco);
+  --secondary: var(--color-pedra);
+  --secondary-foreground: var(--color-azul-profundo);
+  --muted: var(--color-pedra);
+  --muted-foreground: var(--color-tinta-suave);
+  --accent: var(--color-pedra);
+  --accent-foreground: var(--color-azul-profundo);
+  --destructive: var(--color-alerta);
+  --border: var(--color-borda);
+  --input: var(--color-borda);
+  --ring: var(--color-azul-mariano);
+  --radius: var(--radius-field);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-marfim);
+    color: var(--color-tinta);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-marfim);
+    color: var(--color-tinta);
+    font-size: 1.125rem; /* 18px conforme docs/01 */
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-title);
+    color: var(--color-azul-profundo);
+    line-height: 1.2;
+  }
+
+  /* Foco visível em 100% dos elementos interativos (anel de 3px em azul-mariano) */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 3px solid var(--color-azul-mariano);
+    outline-offset: 2px;
+  }
+
+  /* Em superfícies escuras (ex.: rodapé), anel em ouro-claro */
+  [data-surface="dark"]
+    :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]
+    ):focus-visible {
+    outline: 3px solid var(--color-ouro-claro);
+    outline-offset: 2px;
+  }
+}
+
+/* Arco ogival inspirado no emblema da paróquia (docs/01) */
+.arch-ogival {
+  clip-path: polygon(
+    0% 100%,
+    0% 38%,
+    2% 30%,
+    6% 23%,
+    12% 16%,
+    20% 10%,
+    30% 5%,
+    40% 2%,
+    50% 0%,
+    60% 2%,
+    70% 5%,
+    80% 10%,
+    88% 16%,
+    94% 23%,
+    98% 30%,
+    100% 38%,
+    100% 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

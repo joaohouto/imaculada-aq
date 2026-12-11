@@ -1,0 +1,33 @@
+/* Tokens visuais provisórios (docs/01-identidade-visual.md).
+ * Nenhuma cor hexadecimal solta deve existir fora deste arquivo e de tokens.ts.
+ */
+:root {
+  /* Paleta da paróquia — TODO(design): confirmar valores definitivos com a identidade */
+  --color-azul-profundo: #0a2a66;
+  --color-azul-mariano: #1f5fbf;
+  --color-celeste: #4fa8e8;
+  --color-marfim: #faf7f0;
+  --color-pedra: #efe9dc;
+  --color-tinta: #2a2a33;
+  --color-tinta-suave: #4a5568;
+  --color-dourado: #b8923a;
+  --color-ouro-texto: #8a6a16;
+  --color-ouro-claro: #e3c16f;
+  --color-rosa-petala: #e8a0b8;
+  /* TODO(design): confirmar tom definitivo do banner de alerta */
+  --color-alerta: #9b1c1c;
+  --color-branco: #ffffff;
+
+  /* Bordas e superfícies */
+  --color-borda: #d9d0be;
+
+  /* Raios por função (docs/01) */
+  --radius-card: 16px;
+  --radius-field: 8px;
+  --radius-pill: 999px;
+
+  /* Tipografia (preenchida via next/font em src/app/layout.tsx) */
+  --font-title: var(--font-cinzel), Georgia, serif;
+  --font-body: var(--font-nunito), system-ui, sans-serif;
+  --font-accent: var(--font-kaushan), cursive;
+}
