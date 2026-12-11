@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  CheckCircleIcon,
-  NewspaperIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { NewspaperIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +23,7 @@ import { listPanelPosts } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import {
   archivePostAction,
   createPostAction,
@@ -50,11 +47,7 @@ const STATUS_LABELS: Record<ContentStatus, string> = {
   archived: "Arquivado",
 };
 
-export default async function PanelPostsPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
-}) {
+export default async function PanelPostsPage() {
   const actor = await getSessionUser();
   if (!actor) {
     redirect("/painel/entrar");
@@ -67,10 +60,7 @@ export default async function PanelPostsPage({
     redirect("/painel/proibido");
   }
 
-  const [posts, params] = await Promise.all([
-    listPanelPosts(actor),
-    searchParams,
-  ]);
+  const posts = await listPanelPosts(actor);
 
   return (
     <section className="space-y-8">
@@ -81,34 +71,6 @@ export default async function PanelPostsPage({
           gerenciam apenas notícias da própria pastoral.
         </p>
       </div>
-
-      {params.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.ok}</span>
-        </div>
-      )}
-
-      {params.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.erro}</span>
-        </div>
-      )}
 
       <Card>
         <CardHeader>
@@ -125,7 +87,11 @@ export default async function PanelPostsPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={createPostAction} className="space-y-4">
+          <ToastActionForm
+            action={createPostAction}
+            resetOnSuccess
+            className="space-y-4"
+          >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="post-title">Título</Label>
@@ -208,7 +174,7 @@ export default async function PanelPostsPage({
                 Salvar rascunho
               </Button>
             </div>
-          </form>
+          </ToastActionForm>
         </CardContent>
       </Card>
 
@@ -255,31 +221,31 @@ export default async function PanelPostsPage({
                       >
                         Ver no site
                       </Link>
-                      <form action={unpublishPostAction}>
+                      <ToastActionForm action={unpublishPostAction}>
                         <input type="hidden" name="postId" value={post.id} />
                         <Button type="submit" variant="outline" size="sm">
                           Despublicar
                         </Button>
-                      </form>
+                      </ToastActionForm>
                     </>
                   )}
 
                   {post.status === "draft" && (
-                    <form action={publishPostAction}>
+                    <ToastActionForm action={publishPostAction}>
                       <input type="hidden" name="postId" value={post.id} />
                       <Button type="submit" size="sm">
                         Publicar
                       </Button>
-                    </form>
+                    </ToastActionForm>
                   )}
 
                   {post.status !== "archived" && (
-                    <form action={archivePostAction}>
+                    <ToastActionForm action={archivePostAction}>
                       <input type="hidden" name="postId" value={post.id} />
                       <Button type="submit" variant="destructive" size="sm">
                         Arquivar
                       </Button>
-                    </form>
+                    </ToastActionForm>
                   )}
                 </div>
               </CardContent>

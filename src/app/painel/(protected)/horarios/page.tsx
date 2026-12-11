@@ -1,9 +1,5 @@
 import { redirect } from "next/navigation";
-import {
-  CalendarPlusIcon,
-  CheckCircleIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { CalendarPlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +13,7 @@ import { can } from "@/domain/permissions/can";
 import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelScheduleBundle } from "@/server/services/schedule-service";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { ExceptionFormWithPreview } from "@/ui/schedule/exception-form-with-preview";
 import { ScheduleEntriesManager } from "@/ui/schedule/schedule-entries-manager";
 import {
@@ -29,11 +26,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function PanelSchedulesPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
-}) {
+export default async function PanelSchedulesPage() {
   const actor = await getSessionUser();
   if (!actor) {
     redirect("/painel/entrar");
@@ -42,10 +35,7 @@ export default async function PanelSchedulesPage({
     redirect("/painel/proibido");
   }
 
-  const [bundle, params] = await Promise.all([
-    getPanelScheduleBundle(actor),
-    searchParams,
-  ]);
+  const bundle = await getPanelScheduleBundle(actor);
 
   const todayCivil = toParishCivilDate(new Date());
   const defaultCommunityId = bundle.communities[0]?.id ?? "";
@@ -60,34 +50,6 @@ export default async function PanelSchedulesPage({
           dia.
         </p>
       </div>
-
-      {params.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.ok}</span>
-        </div>
-      )}
-
-      {params.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.erro}</span>
-        </div>
-      )}
 
       <ScheduleEntriesManager
         entries={bundle.entries}
@@ -150,7 +112,7 @@ export default async function PanelSchedulesPage({
                   </p>
                 </div>
 
-                <form action={toggleScheduleExceptionAction}>
+                <ToastActionForm action={toggleScheduleExceptionAction}>
                   <input type="hidden" name="id" value={ex.id} />
                   <input
                     type="hidden"
@@ -160,7 +122,7 @@ export default async function PanelSchedulesPage({
                   <Button type="submit" variant="outline" size="sm">
                     {ex.active ? "Arquivar" : "Reativar"}
                   </Button>
-                </form>
+                </ToastActionForm>
               </CardContent>
             </Card>
           ))}

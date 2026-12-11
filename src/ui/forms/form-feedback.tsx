@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import * as React from "react";
+import { toast } from "sonner";
 
 export interface FormActionState {
   readonly ok?: string;
@@ -10,38 +11,31 @@ export interface FormActionState {
 
 export const INITIAL_FORM_STATE: FormActionState = {};
 
+/**
+ * Dispara toasts do Sonner quando o estado de uma Server Action muda.
+ * Mantém a URL 100% limpa (sem ?ok= ou ?erro=).
+ */
 export function FormFeedback({ state }: { readonly state: FormActionState }) {
-  if (!state.ok && !state.error) {
-    return null;
-  }
+  const lastShownRef = React.useRef<string | null>(null);
 
-  if (state.error) {
-    return (
-      <div
-        role="alert"
-        className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-      >
-        <WarningCircleIcon
-          aria-hidden="true"
-          weight="fill"
-          className="size-5 shrink-0"
-        />
-        <span>{state.error}</span>
-      </div>
-    );
-  }
+  React.useEffect(() => {
+    const key = state.error
+      ? `err:${state.submittedAt ?? ""}:${state.error}`
+      : state.ok
+        ? `ok:${state.submittedAt ?? ""}:${state.ok}`
+        : null;
 
-  return (
-    <div
-      role="status"
-      className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-    >
-      <CheckCircleIcon
-        aria-hidden="true"
-        weight="fill"
-        className="size-5 shrink-0"
-      />
-      <span>{state.ok}</span>
-    </div>
-  );
+    if (!key || key === lastShownRef.current) {
+      return;
+    }
+    lastShownRef.current = key;
+
+    if (state.error) {
+      toast.error(state.error);
+    } else if (state.ok) {
+      toast.success(state.ok);
+    }
+  }, [state.ok, state.error, state.submittedAt]);
+
+  return null;
 }

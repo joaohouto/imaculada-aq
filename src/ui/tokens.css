@@ -6,8 +6,8 @@
   --color-azul-profundo: #0a2a66;
   --color-azul-mariano: #1f5fbf;
   --color-celeste: #4fa8e8;
-  --color-marfim: #faf7f0;
-  --color-pedra: #efe9dc;
+  --color-marfim: #fdfcfa;
+  --color-pedra: #f5f4f0;
   --color-tinta: #2a2a33;
   --color-tinta-suave: #4a5568;
   --color-dourado: #b8923a;
@@ -19,7 +19,7 @@
   --color-branco: #ffffff;
 
   /* Bordas e superfícies */
-  --color-borda: #d9d0be;
+  --color-borda: #e2dfd7;
 
   /* Raios por função (docs/01) */
   --radius-card: 16px;

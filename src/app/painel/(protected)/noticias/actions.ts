@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
@@ -12,6 +11,7 @@ import {
   unpublishPost,
   updatePost,
 } from "@/server/services/post-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function revalidatePostPages(slug?: string): void {
   revalidatePath("/");
@@ -23,17 +23,10 @@ function revalidatePostPages(slug?: string): void {
   }
 }
 
-function redirectWithFeedback(
-  path: string,
-  params: { ok?: string; erro?: string },
-): never {
-  const query = new URLSearchParams();
-  if (params.ok) query.set("ok", params.ok);
-  if (params.erro) query.set("erro", params.erro);
-  redirect(`${path}?${query.toString()}`);
-}
-
-export async function createPostAction(formData: FormData): Promise<void> {
+export async function createPostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -62,20 +55,26 @@ export async function createPostAction(formData: FormData): Promise<void> {
       await publishPost(actor, created.id);
     }
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível salvar a notícia.";
-    redirectWithFeedback("/painel/noticias", { erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível salvar a notícia.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePostPages(createdSlug);
-  redirectWithFeedback("/painel/noticias", {
+  return {
     ok: publishNow ? "Notícia publicada com sucesso." : "Rascunho salvo.",
-  });
+    submittedAt: Date.now(),
+  };
 }
 
-export async function updatePostAction(formData: FormData): Promise<void> {
+export async function updatePostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -93,20 +92,24 @@ export async function updatePostAction(formData: FormData): Promise<void> {
     });
     slug = updated.slug;
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível atualizar a notícia.";
-    redirectWithFeedback(`/painel/noticias/${postId}`, { erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar a notícia.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePostPages(slug);
-  redirectWithFeedback(`/painel/noticias/${postId}`, {
-    ok: "Notícia atualizada com sucesso.",
-  });
+  revalidatePath(`/painel/noticias/${postId}`);
+  return { ok: "Notícia atualizada com sucesso.", submittedAt: Date.now() };
 }
 
-export async function publishPostAction(formData: FormData): Promise<void> {
+export async function publishPostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
   const postId = String(formData.get("postId") ?? "");
@@ -116,18 +119,23 @@ export async function publishPostAction(formData: FormData): Promise<void> {
     const updated = await publishPost(actor, postId);
     slug = updated.slug;
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível publicar a notícia.";
-    redirectWithFeedback("/painel/noticias", { erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível publicar a notícia.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePostPages(slug);
-  redirectWithFeedback("/painel/noticias", { ok: "Notícia publicada." });
+  return { ok: "Notícia publicada.", submittedAt: Date.now() };
 }
 
-export async function unpublishPostAction(formData: FormData): Promise<void> {
+export async function unpublishPostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
   const postId = String(formData.get("postId") ?? "");
@@ -137,18 +145,23 @@ export async function unpublishPostAction(formData: FormData): Promise<void> {
     const updated = await unpublishPost(actor, postId);
     slug = updated.slug;
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível despublicar a notícia.";
-    redirectWithFeedback("/painel/noticias", { erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível despublicar a notícia.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePostPages(slug);
-  redirectWithFeedback("/painel/noticias", { ok: "Notícia despublicada." });
+  return { ok: "Notícia despublicada.", submittedAt: Date.now() };
 }
 
-export async function archivePostAction(formData: FormData): Promise<void> {
+export async function archivePostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
   const postId = String(formData.get("postId") ?? "");
@@ -158,13 +171,15 @@ export async function archivePostAction(formData: FormData): Promise<void> {
     const updated = await archivePost(actor, postId);
     slug = updated.slug;
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível arquivar a notícia.";
-    redirectWithFeedback("/painel/noticias", { erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível arquivar a notícia.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePostPages(slug);
-  redirectWithFeedback("/painel/noticias", { ok: "Notícia arquivada." });
+  return { ok: "Notícia arquivada.", submittedAt: Date.now() };
 }

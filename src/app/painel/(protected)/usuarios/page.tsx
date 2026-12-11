@@ -1,9 +1,5 @@
 import { redirect } from "next/navigation";
-import {
-  CheckCircleIcon,
-  UserPlusIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +16,7 @@ import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listUsers } from "@/server/services/user-service";
 import { FormSelect } from "@/ui/forms/form-select";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { UserAvatar } from "@/ui/user-avatar";
 import {
   deactivateUserAction,
@@ -44,11 +41,7 @@ const STATUS_LABELS: Record<UserStatus, string> = {
   disabled: "Desativado",
 };
 
-export default async function PanelUsersPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
-}) {
+export default async function PanelUsersPage() {
   const actor = await getSessionUser();
   if (!actor) {
     redirect("/painel/entrar");
@@ -57,7 +50,7 @@ export default async function PanelUsersPage({
     redirect("/painel/proibido");
   }
 
-  const [users, params] = await Promise.all([listUsers(actor), searchParams]);
+  const users = await listUsers(actor);
 
   return (
     <section className="space-y-8">
@@ -68,34 +61,6 @@ export default async function PanelUsersPage({
           desativar uma conta, o acesso é bloqueado imediatamente.
         </p>
       </div>
-
-      {params.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.ok}</span>
-        </div>
-      )}
-
-      {params.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.erro}</span>
-        </div>
-      )}
 
       <Card>
         <CardHeader>
@@ -108,7 +73,11 @@ export default async function PanelUsersPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={inviteUserAction} className="grid gap-4 sm:grid-cols-2">
+          <ToastActionForm
+            action={inviteUserAction}
+            resetOnSuccess
+            className="grid gap-4 sm:grid-cols-2"
+          >
             <div className="space-y-1.5">
               <Label htmlFor="invite-name">Nome</Label>
               <Input
@@ -161,7 +130,7 @@ export default async function PanelUsersPage({
             <div className="sm:col-span-2">
               <Button type="submit">Convidar usuário</Button>
             </div>
-          </form>
+          </ToastActionForm>
         </CardContent>
       </Card>
 
@@ -210,7 +179,7 @@ export default async function PanelUsersPage({
                     {!isSelf && (
                       <div>
                         {item.status === "disabled" ? (
-                          <form action={reactivateUserAction}>
+                          <ToastActionForm action={reactivateUserAction}>
                             <input
                               type="hidden"
                               name="userId"
@@ -219,9 +188,9 @@ export default async function PanelUsersPage({
                             <Button type="submit" variant="outline" size="sm">
                               Reativar usuário
                             </Button>
-                          </form>
+                          </ToastActionForm>
                         ) : (
-                          <form action={deactivateUserAction}>
+                          <ToastActionForm action={deactivateUserAction}>
                             <input
                               type="hidden"
                               name="userId"
@@ -234,14 +203,14 @@ export default async function PanelUsersPage({
                             >
                               Desativar usuário
                             </Button>
-                          </form>
+                          </ToastActionForm>
                         )}
                       </div>
                     )}
                   </div>
 
                   {!isSelf && (
-                    <form
+                    <ToastActionForm
                       action={updateUserAccessAction}
                       className="grid items-end gap-3 border-t border-[var(--color-borda)] pt-4 sm:grid-cols-12"
                     >
@@ -277,7 +246,7 @@ export default async function PanelUsersPage({
                           Salvar papel
                         </Button>
                       </div>
-                    </form>
+                    </ToastActionForm>
                   )}
                 </CardContent>
               </Card>

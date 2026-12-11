@@ -23,6 +23,7 @@ import {
   type FormActionState,
 } from "@/ui/forms/form-feedback";
 import { FormSelect } from "@/ui/forms/form-select";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 
 const TYPE_LABELS: Record<ScheduleEntryType, string> = {
   mass: "Missa",
@@ -54,7 +55,10 @@ interface ScheduleEntriesManagerProps {
     prevState: FormActionState,
     formData: FormData,
   ) => Promise<FormActionState>;
-  readonly toggleActiveAction: (formData: FormData) => Promise<void>;
+  readonly toggleActiveAction: (
+    prevState: FormActionState,
+    formData: FormData,
+  ) => Promise<FormActionState>;
 }
 
 function EditScheduleRow({
@@ -130,7 +134,7 @@ function EditScheduleRow({
               )}
             </Button>
 
-            <form action={toggleActiveAction}>
+            <ToastActionForm action={toggleActiveAction}>
               <input type="hidden" name="id" value={entry.id} />
               <input
                 type="hidden"
@@ -144,7 +148,7 @@ function EditScheduleRow({
               >
                 {entry.active ? "Arquivar" : "Reativar"}
               </Button>
-            </form>
+            </ToastActionForm>
           </div>
         </div>
 

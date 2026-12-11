@@ -1,9 +1,5 @@
 import { redirect } from "next/navigation";
-import {
-  CheckCircleIcon,
-  GearIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { GearIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,15 +13,12 @@ import { Label } from "@/components/ui/label";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { getSiteSettingsForAdmin } from "@/server/services/site-settings-service";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { updateSiteSettingsAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function PanelSettingsPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
-}) {
+export default async function PanelSettingsPage() {
   const actor = await getSessionUser();
   if (!actor) {
     redirect("/painel/entrar");
@@ -34,10 +27,7 @@ export default async function PanelSettingsPage({
     redirect("/painel/proibido");
   }
 
-  const [settings, params] = await Promise.all([
-    getSiteSettingsForAdmin(actor),
-    searchParams,
-  ]);
+  const settings = await getSiteSettingsForAdmin(actor);
 
   return (
     <section className="space-y-8">
@@ -49,34 +39,6 @@ export default async function PanelSettingsPage({
           a página de contato.
         </p>
       </div>
-
-      {params.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.ok}</span>
-        </div>
-      )}
-
-      {params.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.erro}</span>
-        </div>
-      )}
 
       <Card>
         <CardHeader>
@@ -90,7 +52,7 @@ export default async function PanelSettingsPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
+          <ToastActionForm
             action={updateSiteSettingsAction}
             className="grid gap-5 sm:grid-cols-2"
           >
@@ -278,7 +240,7 @@ export default async function PanelSettingsPage({
             <div className="sm:col-span-2 pt-2">
               <Button type="submit">Salvar configurações</Button>
             </div>
-          </form>
+          </ToastActionForm>
         </CardContent>
       </Card>
     </section>

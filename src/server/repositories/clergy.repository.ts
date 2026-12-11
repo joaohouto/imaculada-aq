@@ -63,6 +63,38 @@ export const clergyRepository = {
     return toClergyDto(created.toObject());
   },
 
+  async updateClergy(
+    id: string,
+    input: CreateClergyInput,
+  ): Promise<ClergyDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const $unset: Record<string, 1> = {};
+    if (input.congregation === undefined) $unset.congregation = 1;
+    if (input.photoPublicId === undefined) $unset.photoPublicId = 1;
+    if (input.bio === undefined) $unset.bio = 1;
+
+    const updated = await ClergyModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          name: input.name,
+          ...(input.congregation !== undefined
+            ? { congregation: input.congregation }
+            : {}),
+          ...(input.photoPublicId !== undefined
+            ? { photoPublicId: input.photoPublicId }
+            : {}),
+          ...(input.bio !== undefined ? { bio: input.bio } : {}),
+        },
+        ...(Object.keys($unset).length > 0 ? { $unset } : {}),
+      },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<ClergyDocument>()
+      .exec();
+    return updated ? toClergyDto(updated) : null;
+  },
+
   async listAssignments(): Promise<ClergyAssignmentDto[]> {
     const docs = await ClergyAssignmentModel.find()
       .sort({ startDate: -1 })

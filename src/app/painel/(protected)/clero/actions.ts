@@ -1,18 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   createClergyAssignment,
   createClergyMember,
+  updateClergyMember,
 } from "@/server/services/clergy-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 export async function createClergyMemberAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -20,26 +22,64 @@ export async function createClergyMemberAction(
     await createClergyMember(actor, {
       name: String(formData.get("name") ?? ""),
       congregation: String(formData.get("congregation") ?? ""),
+      photoPublicId: String(formData.get("photoPublicId") ?? ""),
       bio: String(formData.get("bio") ?? ""),
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível cadastrar o membro do clero.";
-    redirect(`/painel/clero?erro=${encodeURIComponent(message)}`);
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível cadastrar o membro do clero.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/a-paroquia/paroco");
   revalidatePath("/painel/clero");
-  redirect(
-    `/painel/clero?ok=${encodeURIComponent("Membro do clero cadastrado.")}`,
-  );
+  return {
+    ok: "Membro do clero cadastrado com sucesso.",
+    submittedAt: Date.now(),
+  };
+}
+
+export async function updateClergyMemberAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+  const id = String(formData.get("clergyId") ?? "");
+
+  try {
+    await updateClergyMember(actor, id, {
+      name: String(formData.get("name") ?? ""),
+      congregation: String(formData.get("congregation") ?? ""),
+      photoPublicId: String(formData.get("photoPublicId") ?? ""),
+      bio: String(formData.get("bio") ?? ""),
+    });
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar o membro do clero.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/a-paroquia/paroco");
+  revalidatePath("/painel/clero");
+  return {
+    ok: "Membro do clero atualizado com sucesso.",
+    submittedAt: Date.now(),
+  };
 }
 
 export async function createClergyAssignmentAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -51,16 +91,19 @@ export async function createClergyAssignmentAction(
       endDate: String(formData.get("endDate") ?? ""),
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível registrar a atribuição.";
-    redirect(`/painel/clero?erro=${encodeURIComponent(message)}`);
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível registrar a atribuição.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/a-paroquia/paroco");
   revalidatePath("/painel/clero");
-  redirect(
-    `/painel/clero?ok=${encodeURIComponent("Atribuição registrada com sucesso.")}`,
-  );
+  return {
+    ok: "Atribuição registrada com sucesso.",
+    submittedAt: Date.now(),
+  };
 }

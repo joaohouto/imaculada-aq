@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import { updateSiteSettings } from "@/server/services/site-settings-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function parseOptionalNumber(
   raw: FormDataEntryValue | null,
@@ -17,16 +17,10 @@ function parseOptionalNumber(
   return Number.isFinite(value) ? value : undefined;
 }
 
-function redirectWithFeedback(params: { ok?: string; erro?: string }): never {
-  const query = new URLSearchParams();
-  if (params.ok) query.set("ok", params.ok);
-  if (params.erro) query.set("erro", params.erro);
-  redirect(`/painel/configuracoes?${query.toString()}`);
-}
-
 export async function updateSiteSettingsAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -69,11 +63,13 @@ export async function updateSiteSettingsAction(
         undefined,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível salvar as configurações do site.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível salvar as configurações do site.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/");
@@ -81,5 +77,8 @@ export async function updateSiteSettingsAction(
   revalidatePath("/a-paroquia/matriz");
   revalidatePath("/painel/configuracoes");
 
-  redirectWithFeedback({ ok: "Configurações do site salvas com sucesso." });
+  return {
+    ok: "Configurações do site salvas com sucesso.",
+    submittedAt: Date.now(),
+  };
 }

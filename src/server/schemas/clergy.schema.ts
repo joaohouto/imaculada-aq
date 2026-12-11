@@ -12,7 +12,7 @@ const optionalTrimmed = (max: number) =>
 export const createClergySchema = z.object({
   name: z.string().trim().min(2, "Informe o nome do membro do clero.").max(140),
   congregation: optionalTrimmed(40),
-  photoPublicId: optionalTrimmed(240),
+  photoPublicId: optionalTrimmed(500),
   bio: optionalTrimmed(2000),
 });
 

@@ -1,4 +1,7 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+"use client";
+
+import * as React from "react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export interface UserAvatarProps {
   readonly name: string;
@@ -23,18 +26,26 @@ export function UserAvatar({
   size = "default",
   className = "",
 }: UserAvatarProps) {
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null);
+  const showImage = Boolean(avatarUrl) && failedUrl !== avatarUrl;
+
   return (
-    <Avatar size={size} className={className}>
-      {avatarUrl ? (
-        <AvatarImage
-          src={avatarUrl}
+    <Avatar size={size} className={`overflow-hidden ${className}`}>
+      {showImage ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={avatarUrl ?? undefined}
           alt={`Foto de ${name}`}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          onError={() => setFailedUrl(avatarUrl ?? null)}
+          className="aspect-square size-full rounded-full object-cover"
         />
-      ) : null}
-      <AvatarFallback className="bg-[var(--color-azul-mariano)] text-xs font-bold text-[var(--color-branco)]">
-        {getInitials(name)}
-      </AvatarFallback>
+      ) : (
+        <AvatarFallback className="bg-[var(--color-azul-mariano)] text-xs font-bold text-[var(--color-branco)]">
+          {getInitials(name)}
+        </AvatarFallback>
+      )}
     </Avatar>
   );
 }

@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/ui/forms/date-picker";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 import { FormSelect } from "@/ui/forms/form-select";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -48,7 +50,10 @@ export interface ExceptionPreviewFormProps {
   readonly entries: readonly ScheduleEntryDomain[];
   readonly existingExceptions: readonly ScheduleExceptionDomain[];
   readonly defaultStartDate: string;
-  readonly action: (formData: FormData) => Promise<void>;
+  readonly action: (
+    prevState: FormActionState,
+    formData: FormData,
+  ) => Promise<FormActionState>;
 }
 
 export function ExceptionFormWithPreview({
@@ -151,7 +156,7 @@ export function ExceptionFormWithPreview({
 
   return (
     <div className="space-y-6">
-      <form action={action} className="grid gap-4 sm:grid-cols-2">
+      <ToastActionForm action={action} className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="ex-title">Título do horário especial</Label>
           <Input
@@ -289,7 +294,7 @@ export function ExceptionFormWithPreview({
         <div className="sm:col-span-2">
           <Button type="submit">Publicar exceção</Button>
         </div>
-      </form>
+      </ToastActionForm>
 
       {/* Prévia dia a dia usando a mesma função resolveSchedule do site público */}
       <div

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
@@ -19,13 +18,6 @@ function revalidateSchedulePages(): void {
   revalidatePath("/horarios");
   revalidatePath("/a-paroquia/matriz");
   revalidatePath("/painel/horarios");
-}
-
-function redirectWithFeedback(params: { ok?: string; erro?: string }): never {
-  const query = new URLSearchParams();
-  if (params.ok) query.set("ok", params.ok);
-  if (params.erro) query.set("erro", params.erro);
-  redirect(`/painel/horarios?${query.toString()}`);
 }
 
 function parseEntryFormData(formData: FormData) {
@@ -69,6 +61,7 @@ export async function createScheduleEntryAction(
         error instanceof AppError
           ? error.message
           : "Não foi possível salvar o horário.",
+      submittedAt: Date.now(),
     };
   }
 
@@ -92,6 +85,7 @@ export async function updateScheduleEntryAction(
         error instanceof AppError
           ? error.message
           : "Não foi possível atualizar o horário.",
+      submittedAt: Date.now(),
     };
   }
 
@@ -103,8 +97,9 @@ export async function updateScheduleEntryAction(
 }
 
 export async function toggleScheduleEntryAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -114,22 +109,26 @@ export async function toggleScheduleEntryAction(
   try {
     await setScheduleEntryActive(actor, id, active);
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível alterar o horário.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível alterar o horário.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateSchedulePages();
-  redirectWithFeedback({
+  return {
     ok: active ? "Horário reativado." : "Horário arquivado.",
-  });
+    submittedAt: Date.now(),
+  };
 }
 
 export async function createScheduleExceptionAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -178,20 +177,26 @@ export async function createScheduleExceptionAction(
       active: true,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível publicar a exceção.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível publicar a exceção.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateSchedulePages();
-  redirectWithFeedback({ ok: "Exceção de horário publicada com sucesso." });
+  return {
+    ok: "Exceção de horário publicada com sucesso.",
+    submittedAt: Date.now(),
+  };
 }
 
 export async function toggleScheduleExceptionAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -201,15 +206,18 @@ export async function toggleScheduleExceptionAction(
   try {
     await setScheduleExceptionActive(actor, id, active);
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível alterar a exceção.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível alterar a exceção.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateSchedulePages();
-  redirectWithFeedback({
+  return {
     ok: active ? "Exceção reativada." : "Exceção arquivada.",
-  });
+    submittedAt: Date.now(),
+  };
 }

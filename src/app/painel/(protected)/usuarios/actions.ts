@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
@@ -11,6 +10,7 @@ import {
   reactivateUser,
   updateUserAccess,
 } from "@/server/services/user-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function parsePastoralIds(raw: FormDataEntryValue | null): string[] {
   if (typeof raw !== "string") {
@@ -22,14 +22,10 @@ function parsePastoralIds(raw: FormDataEntryValue | null): string[] {
     .filter((item) => item.length > 0);
 }
 
-function redirectWithFeedback(params: { ok?: string; erro?: string }): never {
-  const query = new URLSearchParams();
-  if (params.ok) query.set("ok", params.ok);
-  if (params.erro) query.set("erro", params.erro);
-  redirect(`/painel/usuarios?${query.toString()}`);
-}
-
-export async function inviteUserAction(formData: FormData): Promise<void> {
+export async function inviteUserAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -41,20 +37,23 @@ export async function inviteUserAction(formData: FormData): Promise<void> {
       pastoralIds: parsePastoralIds(formData.get("pastoralIds")),
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível convidar o usuário.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível convidar o usuário.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/painel/usuarios");
-  redirectWithFeedback({ ok: "Usuário convidado com sucesso." });
+  return { ok: "Usuário convidado com sucesso.", submittedAt: Date.now() };
 }
 
 export async function updateUserAccessAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -66,18 +65,23 @@ export async function updateUserAccessAction(
       pastoralIds: parsePastoralIds(formData.get("pastoralIds")),
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível atualizar o usuário.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar o usuário.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/painel/usuarios");
-  redirectWithFeedback({ ok: "Permissões do usuário atualizadas." });
+  return { ok: "Permissões do usuário atualizadas.", submittedAt: Date.now() };
 }
 
-export async function deactivateUserAction(formData: FormData): Promise<void> {
+export async function deactivateUserAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -86,18 +90,23 @@ export async function deactivateUserAction(formData: FormData): Promise<void> {
   try {
     await deactivateUser(actor, userId);
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível desativar o usuário.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível desativar o usuário.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/painel/usuarios");
-  redirectWithFeedback({ ok: "Usuário desativado imediatamente." });
+  return { ok: "Usuário desativado imediatamente.", submittedAt: Date.now() };
 }
 
-export async function reactivateUserAction(formData: FormData): Promise<void> {
+export async function reactivateUserAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -106,13 +115,15 @@ export async function reactivateUserAction(formData: FormData): Promise<void> {
   try {
     await reactivateUser(actor, userId);
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível reativar o usuário.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível reativar o usuário.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/painel/usuarios");
-  redirectWithFeedback({ ok: "Usuário reativado com sucesso." });
+  return { ok: "Usuário reativado com sucesso.", submittedAt: Date.now() };
 }

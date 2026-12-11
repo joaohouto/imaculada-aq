@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
@@ -10,6 +9,7 @@ import {
   createEventSeries,
   createNextYearOccurrence,
 } from "@/server/services/event-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function revalidateAgendaPages(): void {
   revalidatePath("/");
@@ -17,16 +17,10 @@ function revalidateAgendaPages(): void {
   revalidatePath("/painel/agenda");
 }
 
-function redirectWithFeedback(params: { ok?: string; erro?: string }): never {
-  const query = new URLSearchParams();
-  if (params.ok) query.set("ok", params.ok);
-  if (params.erro) query.set("erro", params.erro);
-  redirect(`/painel/agenda?${query.toString()}`);
-}
-
 export async function createEventSeriesAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -47,20 +41,23 @@ export async function createEventSeriesAction(
       active: true,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível criar a série de evento.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível criar a série de evento.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateAgendaPages();
-  redirectWithFeedback({ ok: "Série de evento criada com sucesso." });
+  return { ok: "Série de evento criada com sucesso.", submittedAt: Date.now() };
 }
 
 export async function createEventOccurrenceAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -77,20 +74,26 @@ export async function createEventOccurrenceAction(
       program: [],
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível cadastrar a edição do evento.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível cadastrar a edição do evento.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateAgendaPages();
-  redirectWithFeedback({ ok: "Edição do evento cadastrada com sucesso." });
+  return {
+    ok: "Edição do evento cadastrada com sucesso.",
+    submittedAt: Date.now(),
+  };
 }
 
 export async function createNextYearOccurrenceAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -100,15 +103,18 @@ export async function createNextYearOccurrenceAction(
   try {
     await createNextYearOccurrence(actor, seriesId, fromYear);
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível criar a edição do próximo ano.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível criar a edição do próximo ano.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateAgendaPages();
-  redirectWithFeedback({
+  return {
     ok: `Edição de ${fromYear + 1} criada com status "a confirmar".`,
-  });
+    submittedAt: Date.now(),
+  };
 }

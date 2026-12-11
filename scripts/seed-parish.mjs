@@ -280,8 +280,8 @@ async function main() {
         "Iniciação à vida cristã de crianças, jovens e adultos na paróquia.",
     },
     {
-      slug: "coroinhas",
-      name: "Coroinhas",
+      slug: "servidores-do-altar",
+      name: "Servidores do Altar",
       kind: "service",
       description:
         "Serviço ao altar nas celebrações litúrgicas da Igreja Matriz e comunidades.",
@@ -336,6 +336,7 @@ async function main() {
     },
   ];
 
+  await db.collection("pastorals").deleteOne({ slug: "coroinhas" });
   for (const item of pastorals) {
     await db.collection("pastorals").updateOne(
       { slug: item.slug },

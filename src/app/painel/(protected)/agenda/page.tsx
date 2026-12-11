@@ -2,10 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   CalendarBlankIcon,
-  CheckCircleIcon,
   CopySimpleIcon,
   PlusCircleIcon,
-  WarningCircleIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +29,7 @@ import { getSessionUser } from "@/server/auth/session";
 import { getPanelAgendaBundle } from "@/server/services/event-service";
 import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import {
   createEventOccurrenceAction,
   createEventSeriesAction,
@@ -51,11 +50,7 @@ const STATUS_LABELS: Record<EventOccurrenceStatus, string> = {
   cancelled: "Cancelado",
 };
 
-export default async function PanelAgendaPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
-}) {
+export default async function PanelAgendaPage() {
   const actor = await getSessionUser();
   if (!actor) {
     redirect("/painel/entrar");
@@ -68,10 +63,7 @@ export default async function PanelAgendaPage({
     redirect("/painel/proibido");
   }
 
-  const [bundle, params] = await Promise.all([
-    getPanelAgendaBundle(actor),
-    searchParams,
-  ]);
+  const bundle = await getPanelAgendaBundle(actor);
   const today = toParishCivilDate(new Date());
 
   return (
@@ -84,34 +76,6 @@ export default async function PanelAgendaPage({
           seguinte sem duplicar trabalho.
         </p>
       </div>
-
-      {params.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.ok}</span>
-        </div>
-      )}
-
-      {params.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.erro}</span>
-        </div>
-      )}
 
       <Card>
         <CardHeader>
@@ -128,8 +92,9 @@ export default async function PanelAgendaPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
+          <ToastActionForm
             action={createEventSeriesAction}
+            resetOnSuccess
             className="grid gap-4 sm:grid-cols-2"
           >
             <div className="space-y-1.5 sm:col-span-2">
@@ -191,7 +156,7 @@ export default async function PanelAgendaPage({
             <div className="sm:col-span-2">
               <Button type="submit">Criar série</Button>
             </div>
-          </form>
+          </ToastActionForm>
         </CardContent>
       </Card>
 
@@ -208,8 +173,9 @@ export default async function PanelAgendaPage({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form
+            <ToastActionForm
               action={createEventOccurrenceAction}
+              resetOnSuccess
               className="grid gap-4 sm:grid-cols-2"
             >
               <div className="space-y-1.5 sm:col-span-2">
@@ -274,7 +240,7 @@ export default async function PanelAgendaPage({
               <div className="sm:col-span-2">
                 <Button type="submit">Salvar edição</Button>
               </div>
-            </form>
+            </ToastActionForm>
           </CardContent>
         </Card>
       )}
@@ -352,7 +318,9 @@ export default async function PanelAgendaPage({
                           </div>
 
                           {canCloneNext && (
-                            <form action={createNextYearOccurrenceAction}>
+                            <ToastActionForm
+                              action={createNextYearOccurrenceAction}
+                            >
                               <input
                                 type="hidden"
                                 name="seriesId"
@@ -370,7 +338,7 @@ export default async function PanelAgendaPage({
                                 />
                                 Criar edição de {nextYear}
                               </Button>
-                            </form>
+                            </ToastActionForm>
                           )}
                         </div>
                       );

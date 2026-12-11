@@ -106,6 +106,40 @@ export async function createClergyMember(
   );
 }
 
+export async function updateClergyMember(
+  actor: PermissionUser | null | undefined,
+  id: string,
+  rawInput: unknown,
+): Promise<ClergyDto> {
+  if (!actor || !can(actor, "update", { type: "clergy" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para editar membros do clero.",
+    );
+  }
+
+  const parsed = createClergySchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      parsed.error.issues[0]?.message ?? "Dados do clero inválidos.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "clergy",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Membro do clero atualizado: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await clergyRepository.updateClergy(id, parsed.data);
+      if (!updated) throw new NotFoundError("Membro do clero não encontrado.");
+      return updated;
+    },
+  );
+}
+
 export async function createClergyAssignment(
   actor: PermissionUser | null | undefined,
   rawInput: unknown,

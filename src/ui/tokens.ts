@@ -6,8 +6,8 @@ export const COLORS = {
   azulProfundo: "#0a2a66",
   azulMariano: "#1f5fbf",
   celeste: "#4fa8e8",
-  marfim: "#faf7f0",
-  pedra: "#efe9dc",
+  marfim: "#fdfcfa",
+  pedra: "#f5f4f0",
   tinta: "#2a2a33",
   tintaSuave: "#4a5568",
   dourado: "#b8923a",
@@ -16,7 +16,7 @@ export const COLORS = {
   rosaPetala: "#e8a0b8",
   alerta: "#9b1c1c",
   branco: "#ffffff",
-  borda: "#d9d0be",
+  borda: "#e2dfd7",
 } as const;
 
 export type ColorToken = keyof typeof COLORS;

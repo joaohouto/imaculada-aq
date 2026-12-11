@@ -57,17 +57,32 @@ export default async function ParocoPage() {
               ].map(({ clergy, assignment }) => (
                 <Card key={assignment.id}>
                   <CardHeader>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">
-                        {ROLE_LABELS[assignment.role]}
-                      </Badge>
-                      {clergy.congregation && (
-                        <Badge variant="outline">{clergy.congregation}</Badge>
-                      )}
+                    <div className="flex items-start gap-4">
+                      {clergy.photoPublicId &&
+                        clergy.photoPublicId.startsWith("https://") && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={clergy.photoPublicId}
+                            alt={`Foto de ${clergy.name}`}
+                            className="size-16 shrink-0 rounded-full border-2 border-[var(--color-dourado)] object-cover"
+                          />
+                        )}
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="secondary">
+                            {ROLE_LABELS[assignment.role]}
+                          </Badge>
+                          {clergy.congregation && (
+                            <Badge variant="outline">
+                              {clergy.congregation}
+                            </Badge>
+                          )}
+                        </div>
+                        <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                          {clergy.name}
+                        </CardTitle>
+                      </div>
                     </div>
-                    <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                      {clergy.name}
-                    </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-base">
                     {clergy.bio && <p>{clergy.bio}</p>}

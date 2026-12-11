@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Kaushan_Script, Nunito } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { SiteChrome } from "@/ui/site-chrome";
@@ -71,6 +72,7 @@ export default async function RootLayout({
         >
           {children}
         </SiteChrome>
+        <Toaster richColors position="top-right" closeButton />
       </body>
     </html>
   );

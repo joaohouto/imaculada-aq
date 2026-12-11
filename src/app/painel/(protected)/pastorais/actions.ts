@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
@@ -9,8 +8,12 @@ import {
   createPastoral,
   updatePastoral,
 } from "@/server/services/pastoral-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
-export async function createPastoralAction(formData: FormData): Promise<void> {
+export async function createPastoralAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -24,42 +27,47 @@ export async function createPastoralAction(formData: FormData): Promise<void> {
       active: true,
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível cadastrar a pastoral.";
-    redirect(`/painel/pastorais?erro=${encodeURIComponent(message)}`);
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível cadastrar a pastoral.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/pastorais");
   revalidatePath("/painel/pastorais");
-  redirect(
-    `/painel/pastorais?ok=${encodeURIComponent("Pastoral cadastrada com sucesso.")}`,
-  );
+  return { ok: "Pastoral cadastrada com sucesso.", submittedAt: Date.now() };
 }
 
-export async function updatePastoralAction(formData: FormData): Promise<void> {
+export async function updatePastoralAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
   const id = String(formData.get("pastoralId") ?? "");
 
   try {
     await updatePastoral(actor, id, {
+      name: String(formData.get("name") ?? ""),
+      kind: String(formData.get("kind") ?? "pastoral"),
       description: String(formData.get("description") ?? ""),
       publicContact: String(formData.get("publicContact") ?? ""),
       contactConsent: formData.get("contactConsent") === "on",
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível atualizar a pastoral.";
-    redirect(`/painel/pastorais?erro=${encodeURIComponent(message)}`);
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível atualizar a pastoral.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/pastorais");
   revalidatePath("/painel/pastorais");
-  redirect(
-    `/painel/pastorais?ok=${encodeURIComponent("Pastoral atualizada com sucesso.")}`,
-  );
+  return { ok: "Pastoral atualizada com sucesso.", submittedAt: Date.now() };
 }

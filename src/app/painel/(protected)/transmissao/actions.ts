@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
@@ -9,6 +8,7 @@ import {
   cancelLivestream,
   undoCancelLivestream,
 } from "@/server/services/livestream-service";
+import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function revalidateLivestreamPages(): void {
   revalidatePath("/");
@@ -16,16 +16,10 @@ function revalidateLivestreamPages(): void {
   revalidatePath("/painel/transmissao");
 }
 
-function redirectWithFeedback(params: { ok?: string; erro?: string }): never {
-  const query = new URLSearchParams();
-  if (params.ok) query.set("ok", params.ok);
-  if (params.erro) query.set("erro", params.erro);
-  redirect(`/painel/transmissao?${query.toString()}`);
-}
-
 export async function cancelLivestreamAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -36,20 +30,26 @@ export async function cancelLivestreamAction(
       note: String(formData.get("note") ?? ""),
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível marcar o cancelamento da transmissão.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível marcar o cancelamento da transmissão.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateLivestreamPages();
-  redirectWithFeedback({ ok: "Cancelamento da transmissão registrado." });
+  return {
+    ok: "Cancelamento da transmissão registrado.",
+    submittedAt: Date.now(),
+  };
 }
 
 export async function undoCancelLivestreamAction(
+  _prevState: FormActionState,
   formData: FormData,
-): Promise<void> {
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
@@ -59,15 +59,18 @@ export async function undoCancelLivestreamAction(
       date: String(formData.get("date") ?? ""),
     });
   } catch (error: unknown) {
-    const message =
-      error instanceof AppError
-        ? error.message
-        : "Não foi possível desfazer o cancelamento.";
-    redirectWithFeedback({ erro: message });
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível desfazer o cancelamento.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidateLivestreamPages();
-  redirectWithFeedback({
+  return {
     ok: "Cancelamento desfeito. Transmissão restaurada.",
-  });
+    submittedAt: Date.now(),
+  };
 }

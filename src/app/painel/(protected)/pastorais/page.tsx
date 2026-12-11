@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  CheckCircleIcon,
-  UsersThreeIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +11,7 @@ import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelPastorals } from "@/server/services/pastoral-service";
 import { FormSelect } from "@/ui/forms/form-select";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { createPastoralAction, updatePastoralAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +22,7 @@ const KIND_LABELS: Record<PastoralKind, string> = {
   service: "Serviço",
 };
 
-export default async function PanelPastoralsPage({
-  searchParams,
-}: {
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
-}) {
+export default async function PanelPastoralsPage() {
   const actor = await getSessionUser();
   if (!actor) redirect("/painel/entrar");
 
@@ -38,11 +31,8 @@ export default async function PanelPastoralsPage({
     (actor.role === "coordinator" && actor.pastoralIds.length > 0);
   if (!canAccess) redirect("/painel/proibido");
 
+  const pastorals = await listPanelPastorals(actor);
   const canCreate = can(actor, "create", { type: "pastoral" });
-  const [pastorals, params] = await Promise.all([
-    listPanelPastorals(actor),
-    searchParams,
-  ]);
 
   return (
     <section className="space-y-8">
@@ -51,38 +41,10 @@ export default async function PanelPastoralsPage({
           Pastorais, movimentos e serviços
         </h1>
         <p className="max-w-[68ch] text-[var(--color-tinta-suave)]">
-          O contato público só é exibido no site quando o consentimento está
-          marcado (LGPD).
+          Cadastre e edite pastorais, movimentos e serviços. Contatos públicos
+          só aparecem no site quando há consentimento explícito (LGPD).
         </p>
       </div>
-
-      {params.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.ok}</span>
-        </div>
-      )}
-
-      {params.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{params.erro}</span>
-        </div>
-      )}
 
       {canCreate && (
         <Card>
@@ -97,8 +59,9 @@ export default async function PanelPastoralsPage({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form
+            <ToastActionForm
               action={createPastoralAction}
+              resetOnSuccess
               className="grid gap-4 sm:grid-cols-2"
             >
               <div className="space-y-1.5">
@@ -157,7 +120,7 @@ export default async function PanelPastoralsPage({
               <div className="sm:col-span-2">
                 <Button type="submit">Cadastrar pastoral</Button>
               </div>
-            </form>
+            </ToastActionForm>
           </CardContent>
         </Card>
       )}
@@ -184,11 +147,33 @@ export default async function PanelPastoralsPage({
                 </Link>
               </div>
 
-              <form
+              <ToastActionForm
                 action={updatePastoralAction}
                 className="grid gap-3 border-t border-[var(--color-borda)] pt-4 sm:grid-cols-2"
               >
                 <input type="hidden" name="pastoralId" value={item.id} />
+                <div className="space-y-1">
+                  <Label htmlFor={`name-${item.id}`}>Nome</Label>
+                  <Input
+                    id={`name-${item.id}`}
+                    name="name"
+                    required
+                    defaultValue={item.name}
+                    className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor={`kind-${item.id}`}>Tipo</Label>
+                  <FormSelect
+                    id={`kind-${item.id}`}
+                    name="kind"
+                    defaultValue={item.kind}
+                    options={PASTORAL_KINDS.map((k) => ({
+                      value: k,
+                      label: KIND_LABELS[k],
+                    }))}
+                  />
+                </div>
                 <div className="space-y-1 sm:col-span-2">
                   <Label htmlFor={`desc-${item.id}`}>Descrição</Label>
                   <Input
@@ -223,7 +208,7 @@ export default async function PanelPastoralsPage({
                     Salvar pastoral
                   </Button>
                 </div>
-              </form>
+              </ToastActionForm>
             </CardContent>
           </Card>
         ))}

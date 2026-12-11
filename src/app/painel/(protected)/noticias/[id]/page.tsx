@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import {
-  ArrowLeftIcon,
-  CheckCircleIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +12,7 @@ import { getPanelPostById } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { updatePostAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -30,17 +27,15 @@ const CATEGORY_LABELS: Record<PostCategory, string> = {
 
 export default async function EditPanelPostPage({
   params,
-  searchParams,
 }: {
   readonly params: Promise<{ id: string }>;
-  readonly searchParams: Promise<{ ok?: string; erro?: string }>;
 }) {
   const actor = await getSessionUser();
   if (!actor) {
     redirect("/painel/entrar");
   }
 
-  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const { id } = await params;
 
   let post;
   try {
@@ -67,40 +62,12 @@ export default async function EditPanelPostPage({
 
       <h1 className="text-3xl font-semibold">Editar notícia</h1>
 
-      {query.ok && (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] px-4 py-3 text-sm font-semibold text-[var(--color-azul-profundo)]"
-        >
-          <CheckCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{query.ok}</span>
-        </div>
-      )}
-
-      {query.erro && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] px-4 py-3 text-sm font-semibold text-[var(--color-alerta)]"
-        >
-          <WarningCircleIcon
-            aria-hidden="true"
-            weight="fill"
-            className="size-5"
-          />
-          <span>{query.erro}</span>
-        </div>
-      )}
-
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">{post.title}</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={updatePostAction} className="space-y-4">
+          <ToastActionForm action={updatePostAction} className="space-y-4">
             <input type="hidden" name="postId" value={post.id} />
 
             <div className="space-y-1.5">
@@ -169,7 +136,7 @@ export default async function EditPanelPostPage({
             </div>
 
             <Button type="submit">Salvar alterações</Button>
-          </form>
+          </ToastActionForm>
         </CardContent>
       </Card>
     </section>
