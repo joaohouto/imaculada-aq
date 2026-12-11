@@ -234,6 +234,21 @@ const EXPECTED_MATRIX: Record<
     pascom: [],
     coordinator: ["read", "update"],
   },
+  media: {
+    admin: [
+      "read",
+      "create",
+      "update",
+      "publish",
+      "unpublish",
+      "archive",
+      "delete",
+    ],
+    secretary: ["read", "create", "update", "publish", "unpublish", "archive"],
+    liturgy: [],
+    pascom: ["read", "create", "update", "publish", "unpublish", "archive"],
+    coordinator: [],
+  },
   audit_log: {
     admin: ["read"],
     secretary: [],

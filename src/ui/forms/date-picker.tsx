@@ -30,7 +30,15 @@ function parseCivilDate(ymd: string): Date | undefined {
   }
   const [y, m, d] = ymd.split("-").map(Number);
   if (!y || !m || !d) return undefined;
-  return new Date(y, m - 1, d);
+  const date = new Date(y, m - 1, d);
+  if (
+    date.getFullYear() !== y ||
+    date.getMonth() !== m - 1 ||
+    date.getDate() !== d
+  ) {
+    return undefined;
+  }
+  return date;
 }
 
 function formatCivilDateYmd(date: Date): string {
@@ -40,46 +48,102 @@ function formatCivilDateYmd(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+function ymdToBr(ymd: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd;
+  const [y, m, d] = ymd.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function brToYmd(display: string): string | null {
+  const trimmed = display.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return parseCivilDate(trimmed) ? trimmed : null;
+  }
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (!match) return null;
+  const candidate = `${match[3]}-${match[2]}-${match[1]}`;
+  return parseCivilDate(candidate) ? candidate : null;
+}
+
+function applyBrDateMask(raw: string): string {
+  // Se o usuário colou YYYY-MM-DD, converte direto para DD/MM/AAAA
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+    return ymdToBr(raw.trim());
+  }
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
 export function DatePicker({
   id,
   name,
   defaultValue = "",
   value: controlledValue,
   onValueChange,
-  placeholder = "AAAA-MM-DD",
+  placeholder = "dd/mm/aaaa",
   required = false,
   disabled = false,
   className = "",
 }: DatePickerProps) {
   const isControlled = controlledValue !== undefined;
-  const [internalValue, setInternalValue] =
-    React.useState<string>(defaultValue);
+  const [internalIso, setInternalIso] = React.useState<string>(defaultValue);
+  const [displayText, setDisplayText] = React.useState<string>(
+    defaultValue ? ymdToBr(defaultValue) : "",
+  );
   const [open, setOpen] = React.useState(false);
 
-  const currentValue = isControlled ? controlledValue : internalValue;
-  const selectedDate = parseCivilDate(currentValue);
+  const isoValue = isControlled ? controlledValue : internalIso;
+  const selectedDate = parseCivilDate(isoValue);
 
-  function updateValue(next: string) {
+  // Mantém o texto sincronizado quando o valor controlado muda externamente (ex.: reset)
+  const shownText =
+    isControlled && controlledValue === ""
+      ? ""
+      : isControlled &&
+          /^\d{4}-\d{2}-\d{2}$/.test(controlledValue) &&
+          brToYmd(displayText) !== controlledValue
+        ? ymdToBr(controlledValue)
+        : displayText;
+
+  function commitIso(nextIso: string, nextDisplay: string) {
+    setDisplayText(nextDisplay);
     if (!isControlled) {
-      setInternalValue(next);
+      setInternalIso(nextIso);
     }
-    onValueChange?.(next);
+    onValueChange?.(nextIso);
+  }
+
+  function handleTextChange(raw: string) {
+    const masked = applyBrDateMask(raw);
+    setDisplayText(masked);
+    if (masked === "") {
+      if (!isControlled) setInternalIso("");
+      onValueChange?.("");
+      return;
+    }
+    const parsedIso = brToYmd(masked);
+    if (parsedIso) {
+      if (!isControlled) setInternalIso(parsedIso);
+      onValueChange?.(parsedIso);
+    }
   }
 
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
+      <input type="hidden" name={name} value={isoValue} required={required} />
+
       <Input
         id={id}
-        name={name}
         type="text"
         inputMode="numeric"
-        pattern="\d{4}-\d{2}-\d{2}"
         placeholder={placeholder}
         required={required}
         disabled={disabled}
-        value={currentValue}
-        onChange={(e) => updateValue(e.target.value)}
-        className="min-h-11 flex-1 bg-[var(--color-branco)]"
+        value={shownText}
+        onChange={(e) => handleTextChange(e.target.value)}
+        className="h-11 min-h-11 flex-1 rounded-[var(--radius-field)] border-[var(--color-borda)] bg-[var(--color-branco)] text-base"
       />
 
       <Popover open={open} onOpenChange={setOpen}>
@@ -91,7 +155,7 @@ export function DatePicker({
               size="icon"
               disabled={disabled}
               aria-label="Abrir calendário"
-              className="min-h-11 min-w-11 shrink-0 rounded-[var(--radius-field)] border-[var(--color-borda)] bg-[var(--color-branco)] text-[var(--color-azul-mariano)] hover:bg-[var(--color-pedra)]"
+              className="h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-[var(--radius-field)] border-[var(--color-borda)] bg-[var(--color-branco)] text-[var(--color-azul-mariano)] hover:bg-[var(--color-pedra)]"
             />
           }
         >
@@ -99,7 +163,8 @@ export function DatePicker({
         </PopoverTrigger>
         <PopoverContent
           align="end"
-          className="w-auto bg-[var(--color-branco)] p-2"
+          sideOffset={6}
+          className="w-auto rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-2 shadow-lg ring-0"
         >
           <Calendar
             mode="single"
@@ -108,7 +173,8 @@ export function DatePicker({
             defaultMonth={selectedDate}
             onSelect={(date) => {
               if (date) {
-                updateValue(formatCivilDateYmd(date));
+                const ymd = formatCivilDateYmd(date);
+                commitIso(ymd, ymdToBr(ymd));
                 setOpen(false);
               }
             }}
@@ -116,14 +182,14 @@ export function DatePicker({
         </PopoverContent>
       </Popover>
 
-      {!required && currentValue && !disabled && (
+      {!required && (isoValue || shownText) && !disabled && (
         <Button
           type="button"
           variant="ghost"
           size="icon"
           aria-label="Limpar data"
-          onClick={() => updateValue("")}
-          className="min-h-11 min-w-11 shrink-0"
+          onClick={() => commitIso("", "")}
+          className="h-11 min-h-11 w-11 min-w-11 shrink-0"
         >
           <XIcon aria-hidden="true" weight="fill" className="size-4" />
         </Button>

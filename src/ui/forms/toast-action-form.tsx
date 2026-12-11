@@ -18,8 +18,8 @@ export interface ToastActionFormProps {
 }
 
 /**
- * Formulário client-side que executa Server Action sem sujar a URL com query params,
- * dispara toast do Sonner (sucesso/erro) mesmo quando revalidatePath desmonta o botão
+ * Formulário client-side que executa Server Action via React 19 form action,
+ * dispara toast do Sonner (sucesso/erro) sem sujar a URL com query params
  * e preserva os campos digitados quando ocorre erro de validação.
  */
 export function ToastActionForm({
@@ -29,40 +29,25 @@ export function ToastActionForm({
   children,
 }: ToastActionFormProps) {
   const formRef = React.useRef<HTMLFormElement | null>(null);
-  const [, startTransition] = React.useTransition();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    if (
-      (submitter instanceof HTMLButtonElement ||
-        submitter instanceof HTMLInputElement) &&
-      submitter.name
-    ) {
-      formData.set(submitter.name, submitter.value);
-    }
-
-    startTransition(async () => {
-      try {
-        const result = await action(INITIAL_FORM_STATE, formData);
-        if (result.error) {
-          toast.error(result.error);
-        } else if (result.ok) {
-          toast.success(result.ok);
-          if (resetOnSuccess) {
-            formRef.current?.reset();
-          }
+  async function handleAction(formData: FormData) {
+    try {
+      const result = await action(INITIAL_FORM_STATE, formData);
+      if (result.error) {
+        toast.error(result.error);
+      } else if (result.ok) {
+        toast.success(result.ok);
+        if (resetOnSuccess) {
+          formRef.current?.reset();
         }
-      } catch {
-        toast.error("Não foi possível concluir a operação. Tente novamente.");
       }
-    });
+    } catch {
+      toast.error("Não foi possível concluir a operação. Tente novamente.");
+    }
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className={className}>
+    <form ref={formRef} action={handleAction} className={className}>
       {children}
     </form>
   );

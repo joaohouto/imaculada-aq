@@ -61,6 +61,13 @@ const linkItemSchema = new Schema<LinkItemDocument>(
 
 linkItemSchema.index({ active: 1, order: 1 });
 
+if (
+  mongoose.models.LinkItem &&
+  !mongoose.models.LinkItem.schema.path("imageUrl")
+) {
+  mongoose.deleteModel("LinkItem");
+}
+
 export const LinkItemModel: Model<LinkItemDocument> =
   (mongoose.models.LinkItem as Model<LinkItemDocument> | undefined) ??
   mongoose.model<LinkItemDocument>("LinkItem", linkItemSchema);

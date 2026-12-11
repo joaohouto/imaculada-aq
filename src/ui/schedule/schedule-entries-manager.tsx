@@ -1,7 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ClockIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ClockIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +60,7 @@ interface ScheduleEntriesManagerProps {
     prevState: FormActionState,
     formData: FormData,
   ) => Promise<FormActionState>;
-  readonly toggleActiveAction: (
+  readonly deleteAction: (
     prevState: FormActionState,
     formData: FormData,
   ) => Promise<FormActionState>;
@@ -66,13 +71,13 @@ function EditScheduleRow({
   communities,
   communityName,
   updateAction,
-  toggleActiveAction,
+  deleteAction,
 }: {
   readonly entry: ScheduleEntryDto;
   readonly communities: readonly CommunityDto[];
   readonly communityName: string;
   readonly updateAction: ScheduleEntriesManagerProps["updateAction"];
-  readonly toggleActiveAction: ScheduleEntriesManagerProps["toggleActiveAction"];
+  readonly deleteAction: ScheduleEntriesManagerProps["deleteAction"];
 }) {
   const [editing, setEditing] = React.useState(false);
   const [state, formAction, pending] = React.useActionState(
@@ -134,19 +139,15 @@ function EditScheduleRow({
               )}
             </Button>
 
-            <ToastActionForm action={toggleActiveAction}>
+            <ToastActionForm action={deleteAction}>
               <input type="hidden" name="id" value={entry.id} />
-              <input
-                type="hidden"
-                name="active"
-                value={entry.active ? "false" : "true"}
-              />
-              <Button
-                type="submit"
-                size="sm"
-                variant={entry.active ? "destructive" : "outline"}
-              >
-                {entry.active ? "Arquivar" : "Reativar"}
+              <Button type="submit" size="sm" variant="destructive">
+                <TrashIcon
+                  aria-hidden="true"
+                  weight="fill"
+                  className="size-4"
+                />
+                Excluir
               </Button>
             </ToastActionForm>
           </div>
@@ -292,7 +293,7 @@ export function ScheduleEntriesManager({
   defaultCommunityId,
   createAction,
   updateAction,
-  toggleActiveAction,
+  deleteAction,
 }: ScheduleEntriesManagerProps) {
   const [type, setType] = React.useState<string>("mass");
   const [weekday, setWeekday] = React.useState<string>("0");
@@ -462,7 +463,7 @@ export function ScheduleEntriesManager({
               communities={communities}
               communityName={communityNames.get(entry.communityId) ?? "Matriz"}
               updateAction={updateAction}
-              toggleActiveAction={toggleActiveAction}
+              deleteAction={deleteAction}
             />
           ))}
         </div>

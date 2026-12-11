@@ -100,6 +100,7 @@ export const PERMISSION_RESOURCES = [
   "community",
   "clergy",
   "pastoral",
+  "media",
   "audit_log",
 ] as const;
 export type PermissionResourceType = (typeof PERMISSION_RESOURCES)[number];

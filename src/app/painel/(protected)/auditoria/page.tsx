@@ -8,9 +8,11 @@ import { Label } from "@/components/ui/label";
 import { AUDIT_ACTIONS } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { listAuditLogs } from "@/server/audit/audit-service";
+import { getSessionUser } from "@/server/auth/session";
+import { listUsers } from "@/server/services/user-service";
 import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
-import { getSessionUser } from "@/server/auth/session";
+import { UserAvatar } from "@/ui/user-avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -55,14 +57,19 @@ export default async function PanelAuditLogPage({
   }
 
   const params = await searchParams;
-  const pageData = await listAuditLogs(actor, {
-    ...(params.entityType ? { entityType: params.entityType } : {}),
-    ...(params.action ? { action: params.action } : {}),
-    ...(params.fromDate ? { fromDate: params.fromDate } : {}),
-    ...(params.toDate ? { toDate: params.toDate } : {}),
-    page: params.page ?? "1",
-    pageSize: "20",
-  });
+  const [pageData, users] = await Promise.all([
+    listAuditLogs(actor, {
+      ...(params.entityType ? { entityType: params.entityType } : {}),
+      ...(params.action ? { action: params.action } : {}),
+      ...(params.fromDate ? { fromDate: params.fromDate } : {}),
+      ...(params.toDate ? { toDate: params.toDate } : {}),
+      page: params.page ?? "1",
+      pageSize: "20",
+    }),
+    listUsers(actor),
+  ]);
+
+  const usersById = new Map(users.map((u) => [u.id, u] as const));
 
   return (
     <section className="space-y-8">
@@ -156,31 +163,62 @@ export default async function PanelAuditLogPage({
           </Card>
         ) : (
           <div className="space-y-3">
-            {pageData.items.map((entry) => (
-              <Card key={entry.id}>
-                <CardContent className="flex flex-wrap items-start justify-between gap-3 py-4">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{entry.action}</Badge>
-                      <Badge variant="outline">{entry.entityType}</Badge>
-                      <span className="text-xs text-[var(--color-tinta-suave)]">
-                        ID: {entry.entityId}
-                      </span>
-                    </div>
-                    <p className="text-base text-[var(--color-tinta)]">
-                      {entry.summary}
-                    </p>
-                  </div>
+            {pageData.items.map((entry) => {
+              const actorUser = entry.actorId
+                ? usersById.get(entry.actorId)
+                : undefined;
 
-                  <time
-                    dateTime={entry.createdAt.toISOString()}
-                    className="text-sm text-[var(--color-tinta-suave)]"
-                  >
-                    {formatAuditDate(entry.createdAt)}
-                  </time>
-                </CardContent>
-              </Card>
-            ))}
+              return (
+                <Card key={entry.id}>
+                  <CardContent className="flex flex-wrap items-start justify-between gap-3 py-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">{entry.action}</Badge>
+                        <Badge variant="outline">{entry.entityType}</Badge>
+                        <span className="text-xs text-[var(--color-tinta-suave)]">
+                          ID: {entry.entityId}
+                        </span>
+                      </div>
+                      <p className="text-base text-[var(--color-tinta)]">
+                        {entry.summary}
+                      </p>
+                      <div className="flex items-center gap-2 pt-0.5 text-xs text-[var(--color-tinta-suave)]">
+                        {actorUser ? (
+                          <>
+                            <UserAvatar
+                              name={actorUser.name}
+                              avatarUrl={actorUser.avatarUrl}
+                              size="sm"
+                            />
+                            <span>
+                              Executado por{" "}
+                              <strong className="text-[var(--color-tinta)]">
+                                {actorUser.name}
+                              </strong>{" "}
+                              ({actorUser.email})
+                            </span>
+                          </>
+                        ) : (
+                          <span>
+                            Executado por{" "}
+                            <strong className="text-[var(--color-tinta)]">
+                              Sistema / Acesso externo
+                            </strong>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <time
+                      dateTime={entry.createdAt.toISOString()}
+                      className="text-sm text-[var(--color-tinta-suave)]"
+                    >
+                      {formatAuditDate(entry.createdAt)}
+                    </time>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
 

@@ -51,6 +51,10 @@ export interface SignedUploadParams {
 export interface ImageStorage {
   signUpload(request: UploadSignRequest, now?: Date): SignedUploadParams;
   url(publicId: string, preset: ImagePreset): string;
+  destroyAsset(
+    publicId: string,
+    options?: { readonly now?: Date; readonly fetchImpl?: typeof fetch },
+  ): Promise<{ readonly ok: boolean; readonly result?: string }>;
 }
 
 export function createCloudinaryStorage(config: {
@@ -82,6 +86,45 @@ export function createCloudinaryStorage(config: {
       const cleanId = publicId.replace(/^\/+/, "");
       const transform = IMAGE_PRESETS[preset];
       return `https://res.cloudinary.com/${encodeURIComponent(config.cloudName)}/image/upload/${transform}/${cleanId}`;
+    },
+
+    async destroyAsset(publicId, options = {}) {
+      const cleanId = publicId.trim().replace(/^\/+/, "");
+      if (!cleanId) {
+        return { ok: false };
+      }
+
+      const now = options.now ?? new Date();
+      const timestamp = Math.floor(now.getTime() / 1000);
+      const toSign = `public_id=${cleanId}&timestamp=${timestamp}${config.apiSecret}`;
+      const signature = crypto.createHash("sha1").update(toSign).digest("hex");
+
+      const body = new URLSearchParams({
+        public_id: cleanId,
+        api_key: config.apiKey,
+        timestamp: String(timestamp),
+        signature,
+      });
+
+      const fetchFn = options.fetchImpl ?? fetch;
+      const response = await fetchFn(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(config.cloudName)}/image/destroy`,
+        {
+          method: "POST",
+          body,
+          signal: AbortSignal.timeout(10_000),
+        },
+      );
+
+      if (!response.ok) {
+        return { ok: false };
+      }
+
+      const payload = (await response.json()) as { result?: string };
+      return {
+        ok: payload.result === "ok" || payload.result === "not found",
+        result: payload.result,
+      };
     },
   };
 }

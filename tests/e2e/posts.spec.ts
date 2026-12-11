@@ -123,7 +123,7 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
     ).toEqual([]);
 
     // 5. Coordenador A despublica (UC18) -> página pública retorna 404
-    await coordAPage.goto("/painel/noticias");
+    await coordAPage.goto("/painel/noticias", { waitUntil: "networkidle" });
     const postCard = coordAPage
       .locator('[data-slot="card"]')
       .filter({ hasText: postTitle });

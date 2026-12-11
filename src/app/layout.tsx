@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Cinzel, Kaushan_Script, Nunito } from "next/font/google";
+import { Cinzel, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/sonner";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
@@ -22,9 +23,8 @@ const nunito = Nunito({
   variable: "--font-nunito",
 });
 
-const kaushan = Kaushan_Script({
-  subsets: ["latin"],
-  weight: ["400"],
+const theSignature = localFont({
+  src: "../../public/Thesignature.ttf",
   display: "swap",
   variable: "--font-kaushan",
 });
@@ -55,7 +55,7 @@ export default async function RootLayout({
     <html
       lang="pt-BR"
       data-scroll-behavior="smooth"
-      className={`${cinzel.variable} ${nunito.variable} ${kaushan.variable}`}
+      className={`${cinzel.variable} ${nunito.variable} ${theSignature.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <SiteChrome

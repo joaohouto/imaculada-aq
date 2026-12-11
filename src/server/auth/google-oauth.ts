@@ -16,7 +16,14 @@ const googleUserinfoSchema = z.object({
   email: z.string().email(),
   email_verified: z.boolean(),
   name: z.string().min(1).optional(),
-  picture: z.string().url().optional(),
+  picture: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v.startsWith("https://") || v.startsWith("http://"),
+      "URL inválida",
+    )
+    .optional(),
 });
 
 export interface GoogleOAuthProfile {

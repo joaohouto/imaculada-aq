@@ -68,6 +68,10 @@ const userSchema = new Schema<UserDocument>(
   },
 );
 
+if (mongoose.models.User && !mongoose.models.User.schema.path("avatarUrl")) {
+  mongoose.deleteModel("User");
+}
+
 export const UserModel: Model<UserDocument> =
   (mongoose.models.User as Model<UserDocument> | undefined) ??
   mongoose.model<UserDocument>("User", userSchema);

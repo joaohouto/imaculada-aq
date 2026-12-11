@@ -19,8 +19,8 @@ import { ScheduleEntriesManager } from "@/ui/schedule/schedule-entries-manager";
 import {
   createScheduleEntryAction,
   createScheduleExceptionAction,
-  toggleScheduleEntryAction,
-  toggleScheduleExceptionAction,
+  deleteScheduleEntryAction,
+  deleteScheduleExceptionAction,
   updateScheduleEntryAction,
 } from "./actions";
 
@@ -57,7 +57,7 @@ export default async function PanelSchedulesPage() {
         defaultCommunityId={defaultCommunityId}
         createAction={createScheduleEntryAction}
         updateAction={updateScheduleEntryAction}
-        toggleActiveAction={toggleScheduleEntryAction}
+        deleteAction={deleteScheduleEntryAction}
       />
 
       <Card>
@@ -112,15 +112,10 @@ export default async function PanelSchedulesPage() {
                   </p>
                 </div>
 
-                <ToastActionForm action={toggleScheduleExceptionAction}>
+                <ToastActionForm action={deleteScheduleExceptionAction}>
                   <input type="hidden" name="id" value={ex.id} />
-                  <input
-                    type="hidden"
-                    name="active"
-                    value={String(!ex.active)}
-                  />
-                  <Button type="submit" variant="outline" size="sm">
-                    {ex.active ? "Arquivar" : "Reativar"}
+                  <Button type="submit" variant="destructive" size="sm">
+                    Excluir
                   </Button>
                 </ToastActionForm>
               </CardContent>

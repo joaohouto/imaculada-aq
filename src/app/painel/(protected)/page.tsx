@@ -1,10 +1,10 @@
 import Link from "next/link";
 import {
-  BroadcastIcon,
   CalendarBlankIcon,
   ClockCounterClockwiseIcon,
   ClockIcon,
   GearIcon,
+  ImagesIcon,
   UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import {
@@ -24,9 +24,7 @@ export default async function PanelDashboardPage() {
   }
 
   const canManageSchedules = can(user, "read", { type: "schedule" });
-  const canManageLivestream = can(user, "read", {
-    type: "livestream_override",
-  });
+  const canManageMedia = can(user, "read", { type: "media" });
   const canManageAgenda =
     can(user, "read", { type: "event" }) ||
     (user.role === "coordinator" && user.pastoralIds.length > 0);
@@ -72,27 +70,27 @@ export default async function PanelDashboardPage() {
           </Card>
         )}
 
-        {canManageLivestream && (
+        {canManageMedia && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-xl">
-                <BroadcastIcon
+                <ImagesIcon
                   aria-hidden="true"
                   weight="fill"
                   className="size-5"
                 />
-                Transmissão ao vivo
+                Arquivos e mídia
               </CardTitle>
               <CardDescription>
-                Marcar ou desfazer aviso de cancelamento da transmissão.
+                Visualize, copie URLs e exclua imagens enviadas pelo painel.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Link
-                href="/painel/transmissao"
+                href="/painel/midia"
                 className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
               >
-                Gerenciar transmissão
+                Gerenciar mídia
               </Link>
             </CardContent>
           </Card>

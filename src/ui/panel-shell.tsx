@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   BellIcon,
-  BroadcastIcon,
   CalendarBlankIcon,
   CameraIcon,
   ChurchIcon,
@@ -11,6 +10,7 @@ import {
   CrossIcon,
   GearIcon,
   HouseIcon,
+  ImagesIcon,
   LinkSimpleIcon,
   NewspaperIcon,
   SignOutIcon,
@@ -47,10 +47,10 @@ interface NavItem {
   readonly icon:
     | "home"
     | "schedules"
-    | "livestream"
     | "agenda"
     | "posts"
     | "photos"
+    | "media"
     | "banners"
     | "links"
     | "communities"
@@ -83,12 +83,6 @@ export function PanelShell({
       visible: can(user, "read", { type: "schedule" }),
     },
     {
-      href: "/painel/transmissao",
-      label: "Transmissão",
-      icon: "livestream",
-      visible: can(user, "read", { type: "livestream_override" }),
-    },
-    {
       href: "/painel/agenda",
       label: "Agenda",
       icon: "agenda",
@@ -111,6 +105,12 @@ export function PanelShell({
       visible:
         can(user, "read", { type: "album" }) ||
         (user.role === "coordinator" && user.pastoralIds.length > 0),
+    },
+    {
+      href: "/painel/midia",
+      label: "Mídia",
+      icon: "media",
+      visible: can(user, "read", { type: "media" }),
     },
     {
       href: "/painel/avisos",
@@ -222,13 +222,6 @@ export function PanelShell({
                     className="size-5"
                   />
                 )}
-                {item.icon === "livestream" && (
-                  <BroadcastIcon
-                    aria-hidden="true"
-                    weight="fill"
-                    className="size-5"
-                  />
-                )}
                 {item.icon === "agenda" && (
                   <CalendarBlankIcon
                     aria-hidden="true"
@@ -245,6 +238,13 @@ export function PanelShell({
                 )}
                 {item.icon === "photos" && (
                   <CameraIcon
+                    aria-hidden="true"
+                    weight="fill"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "media" && (
+                  <ImagesIcon
                     aria-hidden="true"
                     weight="fill"
                     className="size-5"

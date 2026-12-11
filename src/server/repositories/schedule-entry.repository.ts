@@ -140,6 +140,14 @@ export const scheduleEntryRepository = {
     return updated ? toScheduleEntryDto(updated) : null;
   },
 
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) {
+      return false;
+    }
+    const res = await ScheduleEntryModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
+
   async count(): Promise<number> {
     return ScheduleEntryModel.countDocuments().exec();
   },

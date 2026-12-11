@@ -9,7 +9,14 @@ export const googleProfileSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   emailVerified: z.boolean(),
   name: z.string().trim().min(1).max(120),
-  avatarUrl: z.string().trim().url().optional(),
+  avatarUrl: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v.startsWith("https://") || v.startsWith("http://"),
+      "URL inválida",
+    )
+    .optional(),
 });
 
 export type GoogleProfileInput = z.infer<typeof googleProfileSchema>;

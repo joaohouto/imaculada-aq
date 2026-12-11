@@ -231,21 +231,20 @@ export default async function PanelPostsPage() {
                   )}
 
                   {post.status === "draft" && (
-                    <ToastActionForm action={publishPostAction}>
-                      <input type="hidden" name="postId" value={post.id} />
-                      <Button type="submit" size="sm">
-                        Publicar
-                      </Button>
-                    </ToastActionForm>
-                  )}
-
-                  {post.status !== "archived" && (
-                    <ToastActionForm action={archivePostAction}>
-                      <input type="hidden" name="postId" value={post.id} />
-                      <Button type="submit" variant="destructive" size="sm">
-                        Arquivar
-                      </Button>
-                    </ToastActionForm>
+                    <>
+                      <ToastActionForm action={publishPostAction}>
+                        <input type="hidden" name="postId" value={post.id} />
+                        <Button type="submit" size="sm">
+                          Publicar
+                        </Button>
+                      </ToastActionForm>
+                      <ToastActionForm action={archivePostAction}>
+                        <input type="hidden" name="postId" value={post.id} />
+                        <Button type="submit" variant="destructive" size="sm">
+                          Arquivar
+                        </Button>
+                      </ToastActionForm>
+                    </>
                   )}
                 </div>
               </CardContent>

@@ -33,6 +33,7 @@ const INSTITUTIONAL_ROLES_BY_RESOURCE: Record<
   community: ["admin", "secretary"],
   clergy: ["admin", "secretary"],
   pastoral: ["admin", "secretary"],
+  media: ["admin", "secretary", "pascom"],
   audit_log: ["admin"],
 };
 

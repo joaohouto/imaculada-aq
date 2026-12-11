@@ -118,4 +118,12 @@ export const scheduleExceptionRepository = {
       .exec();
     return updated ? toScheduleExceptionDto(updated) : null;
   },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) {
+      return false;
+    }
+    const res = await ScheduleExceptionModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

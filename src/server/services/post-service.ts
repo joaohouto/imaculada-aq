@@ -330,6 +330,10 @@ export async function archivePost(
     );
   }
 
+  if (existing.status === "published") {
+    throw new ValidationError("Despublique a notícia antes de arquivá-la.");
+  }
+
   return withAudit(
     {
       actorId: actor.id,

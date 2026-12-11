@@ -185,6 +185,35 @@ export async function setScheduleEntryActive(
   );
 }
 
+export async function deleteScheduleEntry(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<ScheduleEntryDto> {
+  if (!actor || !can(actor, "archive", { type: "schedule" })) {
+    throw new ForbiddenError("Você não tem permissão para excluir horários.");
+  }
+
+  const existing = await scheduleEntryRepository.findById(id);
+  if (!existing) {
+    throw new NotFoundError("Horário não encontrado.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "schedule_entry",
+      getEntityId: () => existing.id,
+      getSummary: () =>
+        `Horário regular excluído (${existing.type}, dia ${existing.weekday}).`,
+    },
+    async () => {
+      await scheduleEntryRepository.deleteById(id);
+      return existing;
+    },
+  );
+}
+
 export async function createScheduleException(
   actor: PermissionUser | null | undefined,
   rawInput: unknown,
@@ -241,6 +270,36 @@ export async function setScheduleExceptionActive(
         throw new NotFoundError("Exceção de horário não encontrada.");
       }
       return updated;
+    },
+  );
+}
+
+export async function deleteScheduleException(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<ScheduleExceptionDto> {
+  if (!actor || !can(actor, "archive", { type: "schedule" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para excluir exceções de horário.",
+    );
+  }
+
+  const existing = await scheduleExceptionRepository.findById(id);
+  if (!existing) {
+    throw new NotFoundError("Exceção de horário não encontrada.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "schedule_exception",
+      getEntityId: () => existing.id,
+      getSummary: () => `Exceção "${existing.title}" excluída.`,
+    },
+    async () => {
+      await scheduleExceptionRepository.deleteById(id);
+      return existing;
     },
   );
 }

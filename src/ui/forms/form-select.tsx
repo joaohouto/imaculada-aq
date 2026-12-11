@@ -85,18 +85,22 @@ export function FormSelect({
         <SelectTrigger
           id={id}
           aria-label={ariaLabel}
-          className={`min-h-11 w-full rounded-[var(--radius-field)] border-[var(--color-borda)] bg-[var(--color-branco)] px-3 text-base text-[var(--color-tinta)] ${className}`}
+          className={`h-11 min-h-11 w-full rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 py-2 text-base text-[var(--color-tinta)] shadow-none hover:border-[var(--color-azul-mariano)]/60 focus-visible:border-[var(--color-azul-mariano)] focus-visible:ring-2 focus-visible:ring-[var(--color-azul-mariano)]/25 data-[size=default]:h-11 ${className}`}
         >
           <SelectValue placeholder={placeholder}>
             {currentOption ? currentOption.label : placeholder}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent className="z-50 max-h-72 bg-[var(--color-branco)]">
+        <SelectContent
+          alignItemWithTrigger={false}
+          sideOffset={6}
+          className="z-50 max-h-72 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-1 shadow-lg ring-0"
+        >
           {options.map((opt) => (
             <SelectItem
               key={opt.value === "" ? EMPTY_SENTINEL : opt.value}
               value={opt.value === "" ? EMPTY_SENTINEL : opt.value}
-              className="min-h-10 cursor-pointer text-sm"
+              className="min-h-10 cursor-pointer rounded-[6px] px-3 py-2 text-sm text-[var(--color-tinta)] focus:bg-[var(--color-pedra)] focus:text-[var(--color-azul-profundo)]"
             >
               {opt.label}
             </SelectItem>

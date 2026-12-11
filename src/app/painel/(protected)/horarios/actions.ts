@@ -7,8 +7,8 @@ import { connectDb } from "@/server/db/connect";
 import {
   createScheduleEntry,
   createScheduleException,
-  setScheduleEntryActive,
-  setScheduleExceptionActive,
+  deleteScheduleEntry,
+  deleteScheduleException,
   updateScheduleEntry,
 } from "@/server/services/schedule-service";
 import type { FormActionState } from "@/ui/forms/form-feedback";
@@ -96,7 +96,7 @@ export async function updateScheduleEntryAction(
   };
 }
 
-export async function toggleScheduleEntryAction(
+export async function deleteScheduleEntryAction(
   _prevState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
@@ -104,25 +104,21 @@ export async function toggleScheduleEntryAction(
   await connectDb();
 
   const id = String(formData.get("id") ?? "");
-  const active = String(formData.get("active") ?? "") === "true";
 
   try {
-    await setScheduleEntryActive(actor, id, active);
+    await deleteScheduleEntry(actor, id);
   } catch (error: unknown) {
     return {
       error:
         error instanceof AppError
           ? error.message
-          : "Não foi possível alterar o horário.",
+          : "Não foi possível excluir o horário.",
       submittedAt: Date.now(),
     };
   }
 
   revalidateSchedulePages();
-  return {
-    ok: active ? "Horário reativado." : "Horário arquivado.",
-    submittedAt: Date.now(),
-  };
+  return { ok: "Horário excluído com sucesso.", submittedAt: Date.now() };
 }
 
 export async function createScheduleExceptionAction(
@@ -193,7 +189,7 @@ export async function createScheduleExceptionAction(
   };
 }
 
-export async function toggleScheduleExceptionAction(
+export async function deleteScheduleExceptionAction(
   _prevState: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
@@ -201,23 +197,19 @@ export async function toggleScheduleExceptionAction(
   await connectDb();
 
   const id = String(formData.get("id") ?? "");
-  const active = String(formData.get("active") ?? "") === "true";
 
   try {
-    await setScheduleExceptionActive(actor, id, active);
+    await deleteScheduleException(actor, id);
   } catch (error: unknown) {
     return {
       error:
         error instanceof AppError
           ? error.message
-          : "Não foi possível alterar a exceção.",
+          : "Não foi possível excluir a exceção.",
       submittedAt: Date.now(),
     };
   }
 
   revalidateSchedulePages();
-  return {
-    ok: active ? "Exceção reativada." : "Exceção arquivada.",
-    submittedAt: Date.now(),
-  };
+  return { ok: "Exceção excluída com sucesso.", submittedAt: Date.now() };
 }

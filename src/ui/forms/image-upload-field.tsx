@@ -115,10 +115,31 @@ export function ImageUploadField({
       const uploaded = (await uploadRes.json()) as {
         secure_url?: string;
         public_id?: string;
+        bytes?: number;
+        width?: number;
+        height?: number;
       };
       const finalUrl = uploaded.secure_url ?? uploaded.public_id ?? "";
       if (!finalUrl) {
         throw new Error("Resposta de upload inválida.");
+      }
+
+      // Registra a imagem como entidade MediaAsset no banco para gestão e exclusão
+      if (uploaded.public_id && uploaded.secure_url) {
+        await fetch("/api/painel/media", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            publicId: uploaded.public_id,
+            url: uploaded.secure_url,
+            folder,
+            mimeType: file.type,
+            sizeBytes: uploaded.bytes ?? file.size,
+            originalFilename: file.name,
+            ...(uploaded.width ? { width: uploaded.width } : {}),
+            ...(uploaded.height ? { height: uploaded.height } : {}),
+          }),
+        }).catch(() => undefined);
       }
 
       setUrl(finalUrl);
