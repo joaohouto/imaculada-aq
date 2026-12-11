@@ -7,6 +7,7 @@ import {
   ClockIcon,
   GearIcon,
   HouseIcon,
+  NewspaperIcon,
   SignOutIcon,
   UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
@@ -40,6 +41,7 @@ interface NavItem {
     | "schedules"
     | "livestream"
     | "agenda"
+    | "posts"
     | "users"
     | "settings"
     | "audit";
@@ -78,6 +80,14 @@ export function PanelShell({
       icon: "agenda",
       visible:
         can(user, "read", { type: "event" }) ||
+        (user.role === "coordinator" && user.pastoralIds.length > 0),
+    },
+    {
+      href: "/painel/noticias",
+      label: "Notícias",
+      icon: "posts",
+      visible:
+        can(user, "read", { type: "post" }) ||
         (user.role === "coordinator" && user.pastoralIds.length > 0),
     },
     {
@@ -159,6 +169,13 @@ export function PanelShell({
                 )}
                 {item.icon === "agenda" && (
                   <CalendarBlankIcon
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-5"
+                  />
+                )}
+                {item.icon === "posts" && (
+                  <NewspaperIcon
                     aria-hidden="true"
                     weight="bold"
                     className="size-5"

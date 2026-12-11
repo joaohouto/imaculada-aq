@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRightIcon, HandHeartIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { loadMdxDocument } from "@/lib/mdx";
+import { listPublicPosts } from "@/server/services/post-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await loadMdxDocument("abinc.mdx");
@@ -11,7 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AbincPage() {
-  const doc = await loadMdxDocument("abinc.mdx");
+  const [doc, pinnedCampaigns] = await Promise.all([
+    loadMdxDocument("abinc.mdx"),
+    listPublicPosts({ category: "abinc", pinnedOnly: true, limit: 4 }),
+  ]);
 
   return (
     <MdxPageLayout
@@ -19,6 +34,52 @@ export default async function AbincPage() {
       subtitle={doc.frontmatter.subtitle}
       breadcrumbs={[{ label: "Início", href: "/" }, { label: "ABINC" }]}
     >
+      {pinnedCampaigns.length > 0 && (
+        <section
+          aria-labelledby="sec-campanhas-abinc"
+          className="mb-10 space-y-4 rounded-[var(--radius-card)] border-2 border-[var(--color-dourado)] bg-[var(--color-pedra)] p-6"
+        >
+          <h2
+            id="sec-campanhas-abinc"
+            className="flex items-center gap-2 font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+          >
+            <HandHeartIcon
+              aria-hidden="true"
+              weight="bold"
+              className="size-6 text-[var(--color-azul-mariano)]"
+            />
+            Campanhas em destaque
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {pinnedCampaigns.map((post) => (
+              <Card key={post.id} className="bg-[var(--color-branco)]">
+                <CardHeader>
+                  <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                    {post.title}
+                  </CardTitle>
+                  <CardDescription className="text-base text-[var(--color-tinta)]">
+                    {post.summary}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Link
+                    href={`/noticias/${post.slug}`}
+                    className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                  >
+                    Saiba como participar
+                    <ArrowRightIcon
+                      aria-hidden="true"
+                      weight="bold"
+                      className="size-4"
+                    />
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
+
       {doc.content}
     </MdxPageLayout>
   );

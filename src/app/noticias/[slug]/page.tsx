@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
+import { Badge } from "@/components/ui/badge";
+import type { PostCategory } from "@/domain/enums";
+import { buildArticleJsonLd } from "@/lib/seo";
+import { getPublicPostBySlug } from "@/server/services/post-service";
+import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+
+export const dynamic = "force-dynamic";
+
+const CATEGORY_LABELS: Record<PostCategory, string> = {
+  news: "Notícia",
+  notice: "Aviso",
+  abinc: "ABINC",
+  liturgy: "Liturgia",
+  other: "Outros",
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPublicPostBySlug(slug);
+  if (!post) {
+    return { title: "Notícia não encontrada" };
+  }
+  return {
+    title: post.title,
+    description: post.summary,
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.summary,
+      publishedTime: post.publishedAt?.toISOString(),
+    },
+  };
+}
+
+export default async function NoticiaDetailPage({
+  params,
+}: {
+  readonly params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = await getPublicPostBySlug(slug);
+
+  if (!post) {
+    notFound();
+  }
+
+  const jsonLd = buildArticleJsonLd(post);
+  const formattedDate = post.publishedAt
+    ? new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Campo_Grande",
+        dateStyle: "long",
+      }).format(post.publishedAt)
+    : null;
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <MdxPageLayout
+        title={post.title}
+        subtitle={post.summary}
+        breadcrumbs={[
+          { label: "Início", href: "/" },
+          { label: "Notícias", href: "/noticias" },
+          { label: post.title },
+        ]}
+      >
+        <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-[var(--color-tinta-suave)]">
+          <Badge variant="secondary">{CATEGORY_LABELS[post.category]}</Badge>
+          {formattedDate && (
+            <time dateTime={post.publishedAt?.toISOString()}>
+              Publicado em {formattedDate}
+            </time>
+          )}
+        </div>
+
+        {/* bodyHtml é obrigatoriamente sanitizado por sanitizePostHtml() na gravação */}
+        <div
+          className="max-w-[68ch] space-y-4 text-lg leading-relaxed text-[var(--color-tinta)] [&_a]:font-semibold [&_a]:text-[var(--color-azul-mariano)] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--color-dourado)] [&_blockquote]:pl-4 [&_h2]:mt-8 [&_h2]:font-[family-name:var(--font-title)] [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-[var(--color-azul-profundo)] [&_ul]:list-disc [&_ul]:pl-6"
+          dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
+        />
+
+        <div className="mt-10 border-t border-[var(--color-borda)] pt-6">
+          <Link
+            href="/noticias"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+          >
+            <ArrowLeftIcon
+              aria-hidden="true"
+              weight="bold"
+              className="size-4"
+            />
+            Voltar para todas as notícias
+          </Link>
+        </div>
+      </MdxPageLayout>
+    </>
+  );
+}

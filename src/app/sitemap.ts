@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/horarios",
     "/agenda",
+    "/noticias",
     "/transmissao",
     "/a-paroquia/historia",
     "/a-paroquia/matriz",

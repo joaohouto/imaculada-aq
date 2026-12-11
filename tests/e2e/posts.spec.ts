@@ -1,0 +1,139 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const ADMIN_PROFILE = {
+  sub: "e2e-sub-admin",
+  email: "admin.e2e@paroquia.org.br",
+  emailVerified: true,
+  name: "Admin E2E",
+};
+
+const PASTORAL_A = "507f1f77bcf86cd799439011";
+const PASTORAL_B = "507f1f77bcf86cd799439022";
+
+test.describe("Notícias, ABINC e IDOR (UC08, UC12, UC18)", () => {
+  test("UC08, UC12 e UC18: coordenador publica notícia da própria pastoral, outro coordenador sofre 403 por URL direta, despublicar retorna 404 e campanha ABINC fixada aparece em /abinc", async ({
+    browser,
+    baseURL,
+  }) => {
+    const suffix = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const coordAEmail = `coorda.${suffix}@paroquia.org.br`;
+    const coordBEmail = `coordb.${suffix}@paroquia.org.br`;
+
+    // 1. Admin convida Coordenador A (PASTORAL_A) e Coordenador B (PASTORAL_B)
+    const adminCtx = await browser.newContext({ baseURL });
+    const adminPage = await adminCtx.newPage();
+    expect(
+      (
+        await adminPage.request.post("/api/auth/e2e-login", {
+          data: ADMIN_PROFILE,
+        })
+      ).status(),
+    ).toBe(200);
+
+    await adminPage.goto("/painel/usuarios");
+    await adminPage.getByLabel("Nome").fill("Coord A");
+    await adminPage.getByLabel("E-mail Google").fill(coordAEmail);
+    await adminPage.locator("#invite-role").selectOption("coordinator");
+    await adminPage.locator("#invite-pastorals").fill(PASTORAL_A);
+    await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
+    await expect(adminPage.getByText(coordAEmail)).toBeVisible();
+
+    await adminPage.getByLabel("Nome").fill("Coord B");
+    await adminPage.getByLabel("E-mail Google").fill(coordBEmail);
+    await adminPage.locator("#invite-role").selectOption("coordinator");
+    await adminPage.locator("#invite-pastorals").fill(PASTORAL_B);
+    await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
+    await expect(adminPage.getByText(coordBEmail)).toBeVisible();
+
+    // 2. Coordenador A publica notícia ABINC fixada na própria pastoral (UC12)
+    const coordACtx = await browser.newContext({ baseURL });
+    const coordAPage = await coordACtx.newPage();
+    expect(
+      (
+        await coordAPage.request.post("/api/auth/e2e-login", {
+          data: {
+            sub: `sub-coorda-${suffix}`,
+            email: coordAEmail,
+            emailVerified: true,
+            name: "Coord A",
+          },
+        })
+      ).status(),
+    ).toBe(200);
+
+    const postTitle = `Campanha Agasalho ${suffix}`;
+    await coordAPage.goto("/painel/noticias");
+    await coordAPage.getByLabel("Título", { exact: true }).fill(postTitle);
+    await coordAPage
+      .getByLabel("Resumo curto")
+      .fill("Doação de agasalhos e cobertores na secretaria paroquial.");
+    await coordAPage.locator("#post-category").selectOption("abinc");
+    await coordAPage.locator("#post-pinned").check();
+    await coordAPage.getByRole("button", { name: "Publicar notícia" }).click();
+    await expect(
+      coordAPage.getByText("Notícia publicada com sucesso."),
+    ).toBeVisible();
+
+    // Captura URL de edição da notícia do Coordenador A
+    const editLink = coordAPage.getByRole("link", { name: postTitle });
+    const editHref = await editLink.getAttribute("href");
+    expect(editHref).toMatch(/^\/painel\/noticias\/[a-f0-9]{24}$/);
+
+    // 3. Coordenador B tenta acessar edição da notícia da pastoral A por URL direta -> 403 (/painel/proibido)
+    const coordBCtx = await browser.newContext({ baseURL });
+    const coordBPage = await coordBCtx.newPage();
+    expect(
+      (
+        await coordBPage.request.post("/api/auth/e2e-login", {
+          data: {
+            sub: `sub-coordb-${suffix}`,
+            email: coordBEmail,
+            emailVerified: true,
+            name: "Coord B",
+          },
+        })
+      ).status(),
+    ).toBe(200);
+
+    await coordBPage.goto(editHref!);
+    await expect(coordBPage).toHaveURL(/\/painel\/proibido/);
+
+    // 4. Público vê em /abinc (Campanhas em destaque) e em /noticias/[slug] (UC08 + E6-5)
+    await adminPage.goto("/abinc");
+    await expect(adminPage.getByText("Campanhas em destaque")).toBeVisible();
+    await expect(adminPage.getByText(postTitle)).toBeVisible();
+
+    await adminPage.goto("/noticias");
+    await adminPage
+      .getByRole("link", { name: "Ler notícia completa" })
+      .first()
+      .click();
+    await expect(
+      adminPage.getByRole("heading", { level: 1, name: postTitle }),
+    ).toBeVisible();
+    const publicPostUrl = adminPage.url();
+
+    const axePost = await new AxeBuilder({ page: adminPage }).analyze();
+    expect(
+      axePost.violations.filter(
+        (v) => v.impact === "serious" || v.impact === "critical",
+      ),
+    ).toEqual([]);
+
+    // 5. Coordenador A despublica (UC18) -> página pública retorna 404
+    await coordAPage.goto("/painel/noticias");
+    const postCard = coordAPage
+      .locator('[data-slot="card"]')
+      .filter({ hasText: postTitle });
+    await postCard.getByRole("button", { name: "Despublicar" }).click();
+    await expect(coordAPage.getByText("Notícia despublicada.")).toBeVisible();
+
+    const afterUnpublish = await adminPage.goto(publicPostUrl);
+    expect(afterUnpublish?.status()).toBe(404);
+
+    await adminCtx.close();
+    await coordACtx.close();
+    await coordBCtx.close();
+  });
+});

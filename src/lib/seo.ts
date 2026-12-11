@@ -2,6 +2,7 @@ import type {
   EventOccurrenceDto,
   EventSeriesDto,
 } from "@/server/schemas/event.schema";
+import type { PostDto } from "@/server/schemas/post.schema";
 import type { PublicSiteSettings } from "@/server/services/site-settings-service";
 
 export function getCanonicalSiteUrl(): string {
@@ -85,6 +86,27 @@ export function buildEventJsonLd(
         addressRegion: "MS",
         addressCountry: "BR",
       },
+    },
+  };
+}
+
+export function buildArticleJsonLd(
+  post: PostDto,
+  siteUrl: string = getCanonicalSiteUrl(),
+): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.summary,
+    url: `${siteUrl}/noticias/${post.slug}`,
+    ...(post.publishedAt
+      ? { datePublished: post.publishedAt.toISOString() }
+      : {}),
+    dateModified: post.updatedAt.toISOString(),
+    publisher: {
+      "@type": "Organization",
+      name: "Paróquia Nossa Senhora da Imaculada Conceição",
     },
   };
 }
