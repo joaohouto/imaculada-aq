@@ -121,6 +121,44 @@ export async function setBannerActive(
   );
 }
 
+export async function deleteBanner(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<BannerDto> {
+  if (!actor || !can(actor, "delete", { type: "banner" })) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir faixas de aviso definitivamente.",
+    );
+  }
+
+  const existing = await bannerRepository.findById(id);
+  if (!existing) throw new NotFoundError("Aviso não encontrado.");
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "banner",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Faixa de aviso excluída definitivamente: "${removed.text}".`,
+      getSnapshot: (removed) => ({
+        text: removed.text,
+        ...(removed.href ? { href: removed.href } : {}),
+        tone: removed.tone,
+        startDate: removed.startDate,
+        endDate: removed.endDate,
+        active: removed.active,
+      }),
+    },
+    async () => {
+      const deleted = await bannerRepository.deleteById(id);
+      if (!deleted) throw new NotFoundError("Aviso não encontrado.");
+      return existing;
+    },
+  );
+}
+
 export async function listPublicLinkItems(
   todayCivil: string = toParishCivilDate(new Date()),
 ): Promise<LinkItemDto[]> {
@@ -288,6 +326,47 @@ export async function setLinkItemActive(
       const updated = await linkItemRepository.setActive(id, active);
       if (!updated) throw new NotFoundError("Link não encontrado.");
       return updated;
+    },
+  );
+}
+
+export async function deleteLinkItem(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<LinkItemDto> {
+  if (!actor || !can(actor, "delete", { type: "link_item" })) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir links definitivamente.",
+    );
+  }
+
+  const existing = await linkItemRepository.findById(id);
+  if (!existing) throw new NotFoundError("Link não encontrado.");
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "link_item",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Botão do linktree excluído definitivamente: "${removed.label}".`,
+      getSnapshot: (removed) => ({
+        label: removed.label,
+        url: removed.url,
+        ...(removed.icon ? { icon: removed.icon } : {}),
+        ...(removed.imageUrl ? { imageUrl: removed.imageUrl } : {}),
+        imageLayout: removed.imageLayout,
+        order: removed.order,
+        ...(removed.startDate ? { startDate: removed.startDate } : {}),
+        ...(removed.endDate ? { endDate: removed.endDate } : {}),
+        active: removed.active,
+      }),
+    },
+    async () => {
+      const deleted = await linkItemRepository.deleteById(id);
+      if (!deleted) throw new NotFoundError("Link não encontrado.");
+      return existing;
     },
   );
 }

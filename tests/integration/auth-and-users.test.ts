@@ -10,6 +10,7 @@ import { authenticateGoogleProfile } from "@/server/auth/authenticate";
 import { userRepository } from "@/server/repositories/user.repository";
 import {
   deactivateUser,
+  deleteUser,
   inviteUser,
   listUsers,
   reactivateUser,
@@ -254,6 +255,58 @@ describe("Autenticação (ADR-0004) e gestão de usuários", () => {
       await expect(
         deactivateUser(admin, "507f1f77bcf86cd799439099"),
       ).rejects.toThrowError(NotFoundError);
+    });
+
+    it("R1-06 e R1-07: impede desativar, rebaixar ou excluir o último admin ativo e grava snapshot ao excluir", async () => {
+      const onlyAdmin = await userRepository.create({
+        email: "unico.admin@paroquia.org.br",
+        name: "Único Admin",
+        role: "admin",
+        pastoralIds: [],
+        status: "active",
+      });
+
+      const syntheticOtherAdmin = makeActor({
+        role: "admin",
+        status: "active",
+      });
+
+      // Mesmo que outro ator tente desativar, rebaixar ou excluir o último admin ativo no banco, é bloqueado
+      await expect(
+        deactivateUser(syntheticOtherAdmin, onlyAdmin.id),
+      ).rejects.toThrowError(ValidationError);
+
+      await expect(
+        updateUserAccess(syntheticOtherAdmin, onlyAdmin.id, {
+          role: "secretary",
+          pastoralIds: [],
+        }),
+      ).rejects.toThrowError(ValidationError);
+
+      await expect(
+        deleteUser(syntheticOtherAdmin, onlyAdmin.id),
+      ).rejects.toThrowError(ValidationError);
+
+      // Convida um usuário comum e exclui com snapshot no AuditLog
+      const tempUser = await inviteUser(onlyAdmin, {
+        email: "temp@paroquia.org.br",
+        name: "Temp",
+        role: "pascom",
+        pastoralIds: [],
+      });
+
+      const deleted = await deleteUser(onlyAdmin, tempUser.id);
+      expect(deleted.email).toBe("temp@paroquia.org.br");
+
+      const logs = await listAuditLogs(onlyAdmin, {
+        entityType: "user",
+        action: "delete",
+      });
+      expect(logs.total).toBe(1);
+      expect(logs.items[0]?.snapshot).toMatchObject({
+        email: "temp@paroquia.org.br",
+        role: "pascom",
+      });
     });
   });
 });

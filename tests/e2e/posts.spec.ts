@@ -9,9 +9,6 @@ const ADMIN_PROFILE = {
   name: "Admin E2E",
 };
 
-const PASTORAL_A = "507f1f77bcf86cd799439011";
-const PASTORAL_B = "507f1f77bcf86cd799439022";
-
 test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
   test("UC08, UC12 e UC18: coordenador publica notícia da própria pastoral, outro coordenador sofre 403 por URL direta, despublicar retorna 404 e campanha ABIMC fixada aparece em /abimc", async ({
     browser,
@@ -20,8 +17,10 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
     const suffix = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const coordAEmail = `coorda.${suffix}@paroquia.org.br`;
     const coordBEmail = `coordb.${suffix}@paroquia.org.br`;
+    const pastoralAName = `Pastoral A ${suffix}`;
+    const pastoralBName = `Pastoral B ${suffix}`;
 
-    // 1. Admin convida Coordenador A (PASTORAL_A) e Coordenador B (PASTORAL_B)
+    // 1. Admin entra e cria duas pastorais distintas para vincular aos coordenadores (R1-06)
     const adminCtx = await browser.newContext({ baseURL });
     const adminPage = await adminCtx.newPage();
     expect(
@@ -32,12 +31,24 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
       ).status(),
     ).toBe(200);
 
+    await adminPage.goto("/painel/pastorais");
+    await adminPage.getByRole("button", { name: "Nova pastoral" }).click();
+    await adminPage.getByLabel("Nome").fill(pastoralAName);
+    await adminPage.getByRole("button", { name: "Cadastrar pastoral" }).click();
+    await expect(adminPage.getByText(pastoralAName)).toBeVisible();
+
+    await adminPage.getByRole("button", { name: "Nova pastoral" }).click();
+    await adminPage.getByLabel("Nome").fill(pastoralBName);
+    await adminPage.getByRole("button", { name: "Cadastrar pastoral" }).click();
+    await expect(adminPage.getByText(pastoralBName)).toBeVisible();
+
+    // 2. Admin convida Coordenador A e Coordenador B selecionando pastorais pelo nome
     await adminPage.goto("/painel/usuarios");
     await adminPage.getByRole("button", { name: "Convidar pessoa" }).click();
     await adminPage.getByLabel("Nome").fill("Coord A");
     await adminPage.getByLabel("E-mail Google").fill(coordAEmail);
     await selectShadcnOption(adminPage, "#invite-role", "Coordenador");
-    await adminPage.locator("#invite-pastorals").fill(PASTORAL_A);
+    await adminPage.getByRole("dialog").getByLabel(pastoralAName).check();
     await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
     await expect(adminPage.getByText(coordAEmail)).toBeVisible();
 
@@ -45,7 +56,7 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
     await adminPage.getByLabel("Nome").fill("Coord B");
     await adminPage.getByLabel("E-mail Google").fill(coordBEmail);
     await selectShadcnOption(adminPage, "#invite-role", "Coordenador");
-    await adminPage.locator("#invite-pastorals").fill(PASTORAL_B);
+    await adminPage.getByRole("dialog").getByLabel(pastoralBName).check();
     await adminPage.getByRole("button", { name: "Convidar usuário" }).click();
     await expect(adminPage.getByText(coordBEmail)).toBeVisible();
 
@@ -135,6 +146,31 @@ test.describe("Notícias, ABIMC e IDOR (UC08, UC12, UC18)", () => {
 
     const afterUnpublish = await adminPage.goto(publicPostUrl);
     expect(afterUnpublish?.status()).toBe(404);
+
+    // 6. R1-08: Arquivar -> Mostrar arquivadas -> Restaurar -> Excluir definitivamente (admin)
+    await postCard.getByRole("button", { name: "Arquivar" }).click();
+    await expect(coordAPage.getByText("Notícia arquivada.")).toBeVisible();
+
+    await coordAPage
+      .getByRole("button", { name: /Mostrar arquivadas/i })
+      .click();
+    const archivedCard = coordAPage
+      .locator('[data-slot="card"]')
+      .filter({ hasText: postTitle });
+    await archivedCard.getByRole("button", { name: "Restaurar" }).click();
+    await expect(
+      coordAPage.getByText("Notícia restaurada como rascunho."),
+    ).toBeVisible();
+
+    await adminPage.goto("/painel/noticias");
+    const adminPostCard = adminPage
+      .locator('[data-slot="card"]')
+      .filter({ hasText: postTitle });
+    await adminPostCard.getByRole("button", { name: "Excluir" }).click();
+    await adminPage.getByRole("button", { name: "Confirmar exclusão" }).click();
+    await expect(
+      adminPage.getByText("Notícia excluída definitivamente."),
+    ).toBeVisible();
 
     await adminCtx.close();
     await coordACtx.close();

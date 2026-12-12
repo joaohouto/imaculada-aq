@@ -335,3 +335,159 @@ export async function seedConfirmedEventSeries(): Promise<number> {
 
   return eventSeedInFlight;
 }
+
+export async function setEventSeriesActive(
+  actor: PermissionUser | null | undefined,
+  seriesId: string,
+  active: boolean,
+): Promise<EventSeriesDto> {
+  const existing = await eventRepository.findSeriesById(seriesId);
+  if (!existing) throw new NotFoundError("Série de evento não encontrada.");
+
+  if (
+    !actor ||
+    !can(actor, "archive", { type: "event", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Você não tem permissão para alterar o estado desta série de evento.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: active ? "restore" : "archive",
+      entityType: "event_series",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Série de evento ${active ? "restaurada" : "arquivada"}: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await eventRepository.setSeriesActive(seriesId, active);
+      if (!updated) throw new NotFoundError("Série de evento não encontrada.");
+      return updated;
+    },
+  );
+}
+
+export async function deleteEventSeries(
+  actor: PermissionUser | null | undefined,
+  seriesId: string,
+): Promise<EventSeriesDto> {
+  const existing = await eventRepository.findSeriesById(seriesId);
+  if (!existing) throw new NotFoundError("Série de evento não encontrada.");
+
+  if (
+    !actor ||
+    !can(actor, "delete", { type: "event", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir séries de evento definitivamente.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "event_series",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Série de evento excluída definitivamente: ${removed.name}.`,
+      getSnapshot: (removed) => ({
+        name: removed.name,
+        slug: removed.slug,
+        category: removed.category,
+        description: removed.description,
+        ...(removed.typicalMonth ? { typicalMonth: removed.typicalMonth } : {}),
+        recurring: removed.recurring,
+        active: removed.active,
+      }),
+    },
+    async () => {
+      const deleted = await eventRepository.deleteSeriesById(seriesId);
+      if (!deleted) throw new NotFoundError("Série de evento não encontrada.");
+      return existing;
+    },
+  );
+}
+
+export async function setEventOccurrenceStatus(
+  actor: PermissionUser | null | undefined,
+  occurrenceId: string,
+  status: EventOccurrenceDto["status"],
+): Promise<EventOccurrenceDto> {
+  const existing = await eventRepository.findOccurrenceById(occurrenceId);
+  if (!existing) throw new NotFoundError("Edição de evento não encontrada.");
+
+  const series = await eventRepository.findSeriesById(existing.seriesId);
+  if (
+    !actor ||
+    !can(actor, "archive", { type: "event", pastoralId: series?.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Você não tem permissão para alterar esta edição de evento.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: status === "cancelled" ? "archive" : "restore",
+      entityType: "event_occurrence",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) =>
+        `Edição ${saved.year} de "${series?.name ?? saved.seriesId}" marcada como ${saved.status}.`,
+    },
+    async () => {
+      const updated = await eventRepository.updateOccurrenceStatus(
+        occurrenceId,
+        status,
+      );
+      if (!updated) throw new NotFoundError("Edição de evento não encontrada.");
+      return updated;
+    },
+  );
+}
+
+export async function deleteEventOccurrence(
+  actor: PermissionUser | null | undefined,
+  occurrenceId: string,
+): Promise<EventOccurrenceDto> {
+  const existing = await eventRepository.findOccurrenceById(occurrenceId);
+  if (!existing) throw new NotFoundError("Edição de evento não encontrada.");
+
+  const series = await eventRepository.findSeriesById(existing.seriesId);
+  if (
+    !actor ||
+    !can(actor, "delete", { type: "event", pastoralId: series?.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir edições de evento definitivamente.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "event_occurrence",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Edição ${removed.year} de "${series?.name ?? removed.seriesId}" excluída definitivamente.`,
+      getSnapshot: (removed) => ({
+        seriesId: removed.seriesId,
+        year: removed.year,
+        ...(removed.startDate ? { startDate: removed.startDate } : {}),
+        ...(removed.endDate ? { endDate: removed.endDate } : {}),
+        ...(removed.location ? { location: removed.location } : {}),
+        status: removed.status,
+      }),
+    },
+    async () => {
+      const deleted = await eventRepository.deleteOccurrenceById(occurrenceId);
+      if (!deleted) throw new NotFoundError("Edição de evento não encontrada.");
+      return existing;
+    },
+  );
+}

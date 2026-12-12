@@ -6,6 +6,7 @@ import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   createBanner,
+  deleteBanner,
   setBannerActive,
   updateBanner,
 } from "@/server/services/banner-link-service";
@@ -89,4 +90,31 @@ export async function toggleBannerActiveAction(
 
   revalidatePath("/");
   revalidatePath("/painel/avisos");
+}
+
+export async function deleteBannerAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteBanner(actor, String(formData.get("id") ?? ""));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir a faixa de aviso.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/painel/avisos");
+  return {
+    ok: "Faixa de aviso excluída definitivamente.",
+    submittedAt: Date.now(),
+  };
 }

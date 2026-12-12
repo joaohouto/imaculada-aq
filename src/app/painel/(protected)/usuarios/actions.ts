@@ -6,20 +6,26 @@ import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   deactivateUser,
+  deleteUser,
   inviteUser,
   reactivateUser,
   updateUserAccess,
 } from "@/server/services/user-service";
 import type { FormActionState } from "@/ui/forms/form-feedback";
 
-function parsePastoralIds(raw: FormDataEntryValue | null): string[] {
-  if (typeof raw !== "string") {
-    return [];
+function parsePastoralIds(formData: FormData): string[] {
+  const allValues = formData.getAll("pastoralIds");
+  const ids: string[] = [];
+  for (const raw of allValues) {
+    if (typeof raw !== "string") continue;
+    for (const part of raw.split(",")) {
+      const trimmed = part.trim();
+      if (trimmed.length > 0 && !ids.includes(trimmed)) {
+        ids.push(trimmed);
+      }
+    }
   }
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
+  return ids;
 }
 
 export async function inviteUserAction(
@@ -34,7 +40,7 @@ export async function inviteUserAction(
       email: String(formData.get("email") ?? ""),
       name: String(formData.get("name") ?? ""),
       role: String(formData.get("role") ?? ""),
-      pastoralIds: parsePastoralIds(formData.get("pastoralIds")),
+      pastoralIds: parsePastoralIds(formData),
     });
   } catch (error: unknown) {
     return {
@@ -62,7 +68,7 @@ export async function updateUserAccessAction(
   try {
     await updateUserAccess(actor, userId, {
       role: String(formData.get("role") ?? ""),
-      pastoralIds: parsePastoralIds(formData.get("pastoralIds")),
+      pastoralIds: parsePastoralIds(formData),
     });
   } catch (error: unknown) {
     return {
@@ -126,4 +132,32 @@ export async function reactivateUserAction(
 
   revalidatePath("/painel/usuarios");
   return { ok: "Usuário reativado com sucesso.", submittedAt: Date.now() };
+}
+
+export async function deleteUserAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  const userId = String(formData.get("userId") ?? "");
+
+  try {
+    await deleteUser(actor, userId);
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir o usuário.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/painel/usuarios");
+  return {
+    ok: "Usuário excluído definitivamente.",
+    submittedAt: Date.now(),
+  };
 }

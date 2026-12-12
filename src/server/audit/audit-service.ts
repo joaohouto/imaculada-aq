@@ -46,6 +46,7 @@ export interface WithAuditOptions<TResult> {
   readonly entityType: string;
   readonly getEntityId: (result: TResult) => string;
   readonly getSummary: (result: TResult) => string;
+  readonly getSnapshot?: (result: TResult) => Record<string, unknown>;
 }
 
 /**
@@ -58,12 +59,15 @@ export async function withAudit<TResult>(
 ): Promise<TResult> {
   const result = await operation();
 
+  const snapshot = options.getSnapshot?.(result);
+
   await recordAudit({
     ...(options.actorId !== undefined ? { actorId: options.actorId } : {}),
     action: options.action,
     entityType: options.entityType,
     entityId: options.getEntityId(result),
     summary: options.getSummary(result),
+    ...(snapshot !== undefined ? { snapshot } : {}),
   });
 
   return result;

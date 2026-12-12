@@ -8,6 +8,7 @@ import { CLERGY_ROLES, type ClergyRole } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelClergy } from "@/server/services/clergy-service";
+import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
@@ -17,6 +18,8 @@ import { UserAvatar } from "@/ui/user-avatar";
 import {
   createClergyAssignmentAction,
   createClergyMemberAction,
+  deleteClergyAssignmentAction,
+  deleteClergyMemberAction,
   updateClergyMemberAction,
 } from "./actions";
 
@@ -35,6 +38,7 @@ export default async function PanelClergyPage() {
 
   const data = await listPanelClergy(actor);
   const clergyById = new Map(data.clergy.map((c) => [c.id, c] as const));
+  const isAdmin = can(actor, "delete", { type: "clergy" });
 
   return (
     <section className="space-y-8">
@@ -160,26 +164,36 @@ export default async function PanelClergyPage() {
           {data.clergy.map((member) => (
             <Card key={member.id}>
               <CardContent className="space-y-4 pt-6">
-                <div className="flex items-center gap-3">
-                  <UserAvatar
-                    name={member.name}
-                    avatarUrl={
-                      member.photoPublicId?.startsWith("https://")
-                        ? member.photoPublicId
-                        : undefined
-                    }
-                    size="lg"
-                  />
-                  <div>
-                    <p className="text-lg font-semibold text-[var(--color-azul-profundo)]">
-                      {member.name}
-                    </p>
-                    {member.congregation && (
-                      <p className="text-sm text-[var(--color-tinta-suave)]">
-                        {member.congregation}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <UserAvatar
+                      name={member.name}
+                      avatarUrl={
+                        member.photoPublicId?.startsWith("https://")
+                          ? member.photoPublicId
+                          : undefined
+                      }
+                      size="lg"
+                    />
+                    <div>
+                      <p className="text-lg font-semibold text-[var(--color-azul-profundo)]">
+                        {member.name}
                       </p>
-                    )}
+                      {member.congregation && (
+                        <p className="text-sm text-[var(--color-tinta-suave)]">
+                          {member.congregation}
+                        </p>
+                      )}
+                    </div>
                   </div>
+                  {isAdmin && (
+                    <ConfirmDeleteDialog
+                      action={deleteClergyMemberAction}
+                      hiddenFields={{ clergyId: member.id }}
+                      entityLabel="membro do clero"
+                      itemLabel={member.name}
+                    />
+                  )}
                 </div>
 
                 <ToastActionForm
@@ -254,9 +268,19 @@ export default async function PanelClergyPage() {
                 <Badge variant="secondary">{ROLE_LABELS[a.role]}</Badge>
                 {!a.endDate && <Badge variant="default">Em exercício</Badge>}
               </div>
-              <span className="text-sm text-[var(--color-tinta-suave)]">
-                {a.startDate} até {a.endDate ?? "atual"}
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm text-[var(--color-tinta-suave)]">
+                  {a.startDate} até {a.endDate ?? "atual"}
+                </span>
+                {isAdmin && (
+                  <ConfirmDeleteDialog
+                    action={deleteClergyAssignmentAction}
+                    hiddenFields={{ assignmentId: a.id }}
+                    entityLabel="atribuição do clero"
+                    itemLabel={`${clergyById.get(a.clergyId)?.name ?? "Membro"} (${ROLE_LABELS[a.role]})`}
+                  />
+                )}
+              </div>
             </CardContent>
           </Card>
         ))}

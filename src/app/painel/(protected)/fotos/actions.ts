@@ -7,6 +7,8 @@ import { connectDb } from "@/server/db/connect";
 import {
   archiveAlbum,
   createAlbum,
+  deleteAlbum,
+  restoreAlbum,
   updateAlbum,
 } from "@/server/services/album-service";
 import type { FormActionState } from "@/ui/forms/form-feedback";
@@ -88,16 +90,74 @@ export async function updateAlbumAction(
   return { ok: "Álbum atualizado com sucesso.", submittedAt: Date.now() };
 }
 
-export async function archiveAlbumAction(formData: FormData): Promise<void> {
+export async function archiveAlbumAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
   const actor = await requireAuth();
   await connectDb();
 
   try {
     await archiveAlbum(actor, String(formData.get("albumId") ?? ""));
-  } catch {
-    return;
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível arquivar o álbum.",
+      submittedAt: Date.now(),
+    };
   }
 
   revalidatePath("/fotos");
   revalidatePath("/painel/fotos");
+  return { ok: "Álbum arquivado.", submittedAt: Date.now() };
+}
+
+export async function restoreAlbumAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await restoreAlbum(actor, String(formData.get("albumId") ?? ""));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível restaurar o álbum.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/fotos");
+  revalidatePath("/painel/fotos");
+  return { ok: "Álbum restaurado.", submittedAt: Date.now() };
+}
+
+export async function deleteAlbumAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteAlbum(actor, String(formData.get("albumId") ?? ""));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir o álbum.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/fotos");
+  revalidatePath("/painel/fotos");
+  return { ok: "Álbum excluído definitivamente.", submittedAt: Date.now() };
 }

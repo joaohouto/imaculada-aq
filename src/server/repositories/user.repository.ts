@@ -68,6 +68,13 @@ export const userRepository = {
     return UserModel.countDocuments({ role: "admin" }).exec();
   },
 
+  async countActiveAdmins(): Promise<number> {
+    return UserModel.countDocuments({
+      role: "admin",
+      status: "active",
+    }).exec();
+  },
+
   async create(input: CreateUserInput): Promise<UserDto> {
     try {
       const created = await UserModel.create({

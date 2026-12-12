@@ -12,12 +12,23 @@ import {
 
 function assertCanManageUsers(
   actor: PermissionUser | null | undefined,
-  action: "read" | "create" | "update" | "archive",
+  action: "read" | "create" | "update" | "archive" | "delete",
 ): asserts actor is PermissionUser {
   if (!can(actor, action, { type: "user" })) {
     throw new ForbiddenError(
       "Apenas administradores podem gerenciar usuários.",
     );
+  }
+}
+
+async function assertNotLastActiveAdmin(existing: UserDto): Promise<void> {
+  if (existing.role === "admin" && existing.status === "active") {
+    const activeAdmins = await userRepository.countActiveAdmins();
+    if (activeAdmins <= 1) {
+      throw new ValidationError(
+        "Não é possível desativar, rebaixar ou excluir o último administrador ativo.",
+      );
+    }
   }
 }
 
@@ -75,15 +86,26 @@ export async function updateUserAccess(
   }
 
   const updatePayload: UpdateUserInput = parsed.data;
-  if (
-    actor.id === userId &&
-    (updatePayload.status === "disabled" ||
-      (updatePayload.role !== undefined && updatePayload.role !== "admin"))
-  ) {
+  const isDemotingOrDisabling =
+    updatePayload.status === "disabled" ||
+    (updatePayload.role !== undefined && updatePayload.role !== "admin");
+
+  if (isDemotingOrDisabling) {
+    await assertNotLastActiveAdmin(existing);
+  }
+
+  if (actor.id === userId && isDemotingOrDisabling) {
     throw new ValidationError(
       "Você não pode desativar ou remover o papel de administrador da própria conta.",
     );
   }
+
+  const normalizedPayload: UpdateUserInput = {
+    ...updatePayload,
+    ...(updatePayload.role !== undefined && updatePayload.role !== "coordinator"
+      ? { pastoralIds: [] }
+      : {}),
+  };
 
   return withAudit(
     {
@@ -95,7 +117,7 @@ export async function updateUserAccess(
         `Usuário atualizado (${updated.role}, status ${updated.status}): ${updated.email}`,
     },
     async () => {
-      const updated = await userRepository.update(userId, updatePayload);
+      const updated = await userRepository.update(userId, normalizedPayload);
       if (!updated) {
         throw new NotFoundError("Usuário não encontrado.");
       }
@@ -110,13 +132,15 @@ export async function deactivateUser(
 ): Promise<UserDto> {
   assertCanManageUsers(actor, "archive");
 
-  if (actor.id === userId) {
-    throw new ValidationError("Você não pode desativar a própria conta.");
-  }
-
   const existing = await userRepository.findById(userId);
   if (!existing) {
     throw new NotFoundError("Usuário não encontrado.");
+  }
+
+  await assertNotLastActiveAdmin(existing);
+
+  if (actor.id === userId) {
+    throw new ValidationError("Você não pode desativar a própria conta.");
   }
 
   return withAudit(
@@ -169,6 +193,49 @@ export async function reactivateUser(
         throw new NotFoundError("Usuário não encontrado.");
       }
       return updated;
+    },
+  );
+}
+
+export async function deleteUser(
+  actor: PermissionUser | null | undefined,
+  userId: string,
+): Promise<UserDto> {
+  assertCanManageUsers(actor, "delete");
+
+  const existing = await userRepository.findById(userId);
+  if (!existing) {
+    throw new NotFoundError("Usuário não encontrado.");
+  }
+
+  await assertNotLastActiveAdmin(existing);
+
+  if (actor.id === userId) {
+    throw new ValidationError("Você não pode excluir a própria conta.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "user",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Usuário excluído definitivamente: ${removed.email}`,
+      getSnapshot: (removed) => ({
+        email: removed.email,
+        name: removed.name,
+        role: removed.role,
+        status: removed.status,
+        pastoralIds: removed.pastoralIds,
+      }),
+    },
+    async () => {
+      const deleted = await userRepository.deleteById(userId);
+      if (!deleted) {
+        throw new NotFoundError("Usuário não encontrado.");
+      }
+      return existing;
     },
   );
 }

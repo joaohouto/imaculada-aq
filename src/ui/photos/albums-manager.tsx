@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { AlbumProvider } from "@/domain/drive-url/validate-album-url";
 import type { AlbumDto } from "@/server/schemas/album.schema";
+import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import {
@@ -15,29 +17,50 @@ import {
   INITIAL_FORM_STATE,
   type FormActionState,
 } from "@/ui/forms/form-feedback";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
+
+const PROVIDER_LABELS: Record<AlbumProvider, string> = {
+  google_drive: "Google Drive",
+  google_photos: "Google Fotos",
+  onedrive: "OneDrive",
+};
+
+function formatBrDate(civilDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(civilDate);
+  if (!match) return civilDate;
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+type ServerFormAction = (
+  prevState: FormActionState,
+  formData: FormData,
+) => Promise<FormActionState>;
 
 interface AlbumsManagerProps {
   readonly albums: readonly AlbumDto[];
   readonly defaultDate: string;
-  readonly createAction: (
-    prevState: FormActionState,
-    formData: FormData,
-  ) => Promise<FormActionState>;
-  readonly updateAction: (
-    prevState: FormActionState,
-    formData: FormData,
-  ) => Promise<FormActionState>;
-  readonly archiveAction: (formData: FormData) => Promise<void>;
+  readonly isAdmin: boolean;
+  readonly createAction: ServerFormAction;
+  readonly updateAction: ServerFormAction;
+  readonly archiveAction: ServerFormAction;
+  readonly restoreAction: ServerFormAction;
+  readonly deleteAction: ServerFormAction;
 }
 
 function EditAlbumRow({
   album,
+  isAdmin,
   updateAction,
   archiveAction,
+  restoreAction,
+  deleteAction,
 }: {
   readonly album: AlbumDto;
-  readonly updateAction: AlbumsManagerProps["updateAction"];
-  readonly archiveAction: AlbumsManagerProps["archiveAction"];
+  readonly isAdmin: boolean;
+  readonly updateAction: ServerFormAction;
+  readonly archiveAction: ServerFormAction;
+  readonly restoreAction: ServerFormAction;
+  readonly deleteAction: ServerFormAction;
 }) {
   const [editing, setEditing] = React.useState(false);
   const [state, formAction, pending] = React.useActionState(
@@ -58,13 +81,15 @@ function EditAlbumRow({
               <span className="font-semibold text-[var(--color-azul-profundo)]">
                 {album.title}
               </span>
-              <Badge variant="secondary">{album.provider}</Badge>
+              <Badge variant="secondary">
+                {PROVIDER_LABELS[album.provider]}
+              </Badge>
               {album.status === "archived" && (
                 <Badge variant="destructive">Arquivado</Badge>
               )}
             </div>
             <p className="text-sm text-[var(--color-tinta-suave)]">
-              {album.date} · {album.driveUrl}
+              {formatBrDate(album.date)} · {album.driveUrl}
             </p>
           </div>
 
@@ -77,14 +102,18 @@ function EditAlbumRow({
             >
               {editing ? (
                 <>
-                  <XIcon aria-hidden="true" weight="light" className="size-4" />
+                  <XIcon
+                    aria-hidden="true"
+                    weight="regular"
+                    className="size-4"
+                  />
                   Cancelar
                 </>
               ) : (
                 <>
                   <PencilSimpleIcon
                     aria-hidden="true"
-                    weight="light"
+                    weight="regular"
                     className="size-4"
                   />
                   Editar
@@ -92,13 +121,29 @@ function EditAlbumRow({
               )}
             </Button>
 
-            {album.status !== "archived" && (
-              <form action={archiveAction}>
+            {album.status === "archived" ? (
+              <ToastActionForm action={restoreAction}>
                 <input type="hidden" name="albumId" value={album.id} />
-                <Button type="submit" size="sm" variant="destructive">
+                <Button type="submit" size="sm" variant="outline">
+                  Restaurar
+                </Button>
+              </ToastActionForm>
+            ) : (
+              <ToastActionForm action={archiveAction}>
+                <input type="hidden" name="albumId" value={album.id} />
+                <Button type="submit" size="sm" variant="outline">
                   Arquivar
                 </Button>
-              </form>
+              </ToastActionForm>
+            )}
+
+            {isAdmin && (
+              <ConfirmDeleteDialog
+                action={deleteAction}
+                hiddenFields={{ albumId: album.id }}
+                entityLabel="álbum"
+                itemLabel={album.title}
+              />
             )}
           </div>
         </div>
@@ -195,11 +240,15 @@ function EditAlbumRow({
 export function AlbumsManager({
   albums,
   defaultDate,
+  isAdmin,
   createAction,
   updateAction,
   archiveAction,
+  restoreAction,
+  deleteAction,
 }: AlbumsManagerProps) {
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [showArchived, setShowArchived] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [date, setDate] = React.useState(defaultDate);
   const [photographers, setPhotographers] = React.useState("");
@@ -222,12 +271,32 @@ export function AlbumsManager({
     INITIAL_FORM_STATE,
   );
 
+  const archivedCount = albums.filter((a) => a.status === "archived").length;
+  const visibleAlbums = showArchived
+    ? albums
+    : albums.filter((a) => a.status !== "archived");
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold">
-          Álbuns cadastrados ({albums.length})
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-2xl font-semibold">
+            Álbuns cadastrados ({visibleAlbums.length})
+          </h2>
+          {archivedCount > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowArchived((prev) => !prev)}
+            >
+              {showArchived
+                ? `Ocultar arquivados (${archivedCount})`
+                : `Mostrar arquivados (${archivedCount})`}
+            </Button>
+          )}
+        </div>
+
         <CreateDialog
           triggerLabel="Novo álbum"
           title="Cadastrar álbum de fotos"
@@ -331,12 +400,15 @@ export function AlbumsManager({
       </div>
 
       <div className="space-y-3">
-        {albums.map((album) => (
+        {visibleAlbums.map((album) => (
           <EditAlbumRow
             key={album.id}
             album={album}
+            isAdmin={isAdmin}
             updateAction={updateAction}
             archiveAction={archiveAction}
+            restoreAction={restoreAction}
+            deleteAction={deleteAction}
           />
         ))}
       </div>

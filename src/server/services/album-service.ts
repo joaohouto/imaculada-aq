@@ -192,3 +192,85 @@ export async function archiveAlbum(
     },
   );
 }
+
+export async function restoreAlbum(
+  actor: PermissionUser | null | undefined,
+  albumId: string,
+): Promise<AlbumDto> {
+  const existing = await albumRepository.findById(albumId);
+  if (!existing) {
+    throw new NotFoundError("Álbum não encontrado.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "archive", { type: "album", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Você não tem permissão para restaurar este álbum.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "restore",
+      entityType: "album",
+      getEntityId: (updated) => updated.id,
+      getSummary: (updated) => `Álbum restaurado: "${updated.title}".`,
+    },
+    async () => {
+      const updated = await albumRepository.setStatus(albumId, "published");
+      if (!updated) {
+        throw new NotFoundError("Álbum não encontrado.");
+      }
+      return updated;
+    },
+  );
+}
+
+export async function deleteAlbum(
+  actor: PermissionUser | null | undefined,
+  albumId: string,
+): Promise<AlbumDto> {
+  const existing = await albumRepository.findById(albumId);
+  if (!existing) {
+    throw new NotFoundError("Álbum não encontrado.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "delete", { type: "album", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir álbuns definitivamente.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "album",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Álbum excluído definitivamente: "${removed.title}".`,
+      getSnapshot: (removed) => ({
+        title: removed.title,
+        date: removed.date,
+        driveUrl: removed.driveUrl,
+        provider: removed.provider,
+        photographers: removed.photographers,
+        tags: removed.tags,
+        status: removed.status,
+      }),
+    },
+    async () => {
+      const deleted = await albumRepository.deleteById(albumId);
+      if (!deleted) {
+        throw new NotFoundError("Álbum não encontrado.");
+      }
+      return existing;
+    },
+  );
+}

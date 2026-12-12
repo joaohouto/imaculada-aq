@@ -114,7 +114,7 @@ export function PanelShell({
     },
     {
       href: "/painel/avisos",
-      label: "Avisos",
+      label: "Faixa de aviso",
       icon: "banners",
       visible: can(user, "read", { type: "banner" }),
     },

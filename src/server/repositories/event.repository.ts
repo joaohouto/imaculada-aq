@@ -196,4 +196,57 @@ export const eventRepository = {
       throw error;
     }
   },
+
+  async setSeriesActive(
+    id: string,
+    active: boolean,
+  ): Promise<EventSeriesDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const updated = await EventSeriesModel.findByIdAndUpdate(
+      id,
+      { $set: { active } },
+      { returnDocument: "after" },
+    )
+      .lean<EventSeriesDocument>()
+      .exec();
+    return updated ? toSeriesDto(updated) : null;
+  },
+
+  async deleteSeriesById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    await EventOccurrenceModel.deleteMany({
+      seriesId: new Types.ObjectId(id),
+    }).exec();
+    const res = await EventSeriesModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
+
+  async findOccurrenceById(id: string): Promise<EventOccurrenceDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const doc = await EventOccurrenceModel.findById(id)
+      .lean<EventOccurrenceDocument>()
+      .exec();
+    return doc ? toOccurrenceDto(doc) : null;
+  },
+
+  async updateOccurrenceStatus(
+    id: string,
+    status: EventOccurrenceDto["status"],
+  ): Promise<EventOccurrenceDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const updated = await EventOccurrenceModel.findByIdAndUpdate(
+      id,
+      { $set: { status } },
+      { returnDocument: "after", runValidators: true },
+    )
+      .lean<EventOccurrenceDocument>()
+      .exec();
+    return updated ? toOccurrenceDto(updated) : null;
+  },
+
+  async deleteOccurrenceById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await EventOccurrenceModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

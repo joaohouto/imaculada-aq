@@ -1,15 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  POST_CATEGORIES,
-  type ContentStatus,
-  type PostCategory,
-} from "@/domain/enums";
+import { POST_CATEGORIES, type PostCategory } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelPosts } from "@/server/services/post-service";
@@ -18,10 +11,13 @@ import { CreateDialog } from "@/ui/forms/create-dialog";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
+import { PostsList } from "@/ui/posts/posts-list";
 import {
   archivePostAction,
   createPostAction,
+  deletePostAction,
   publishPostAction,
+  restorePostAction,
   unpublishPostAction,
 } from "./actions";
 
@@ -33,12 +29,6 @@ const CATEGORY_LABELS: Record<PostCategory, string> = {
   abimc: "ABIMC",
   liturgy: "Liturgia",
   other: "Outros",
-};
-
-const STATUS_LABELS: Record<ContentStatus, string> = {
-  draft: "Rascunho",
-  published: "Publicado",
-  archived: "Arquivado",
 };
 
 export default async function PanelPostsPage() {
@@ -55,11 +45,12 @@ export default async function PanelPostsPage() {
   }
 
   const posts = await listPanelPosts(actor);
+  const isAdmin = can(actor, "delete", { type: "post" });
 
   return (
     <section className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Notícias e avisos</h1>
+        <h1 className="text-3xl font-semibold">Notícias</h1>
         <p className="max-w-[68ch] text-[var(--color-tinta-suave)]">
           Publicação direta com sanitização automática de HTML. Coordenadores
           gerenciam apenas notícias da própria pastoral.
@@ -168,74 +159,23 @@ export default async function PanelPostsPage() {
           </CreateDialog>
         </div>
 
-        <div className="space-y-3">
-          {posts.map((post) => (
-            <Card key={post.id}>
-              <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/painel/noticias/${post.id}`}
-                      className="text-lg font-semibold text-[var(--color-azul-profundo)] underline underline-offset-4"
-                    >
-                      {post.title}
-                    </Link>
-                    <Badge variant="secondary">
-                      {CATEGORY_LABELS[post.category]}
-                    </Badge>
-                    <Badge
-                      variant={
-                        post.status === "published" ? "default" : "outline"
-                      }
-                    >
-                      {STATUS_LABELS[post.status]}
-                    </Badge>
-                    {post.pinned && <Badge variant="outline">Fixada</Badge>}
-                  </div>
-                  <p className="text-sm text-[var(--color-tinta-suave)]">
-                    {post.summary}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {post.status === "published" && (
-                    <>
-                      <Link
-                        href={`/noticias/${post.slug}`}
-                        className="inline-flex min-h-11 items-center rounded-[var(--radius-field)] border border-[var(--color-borda)] px-3 text-sm font-semibold text-[var(--color-azul-mariano)] hover:bg-[var(--color-pedra)]"
-                      >
-                        Ver no site
-                      </Link>
-                      <ToastActionForm action={unpublishPostAction}>
-                        <input type="hidden" name="postId" value={post.id} />
-                        <Button type="submit" variant="outline" size="sm">
-                          Despublicar
-                        </Button>
-                      </ToastActionForm>
-                    </>
-                  )}
-
-                  {post.status === "draft" && (
-                    <>
-                      <ToastActionForm action={publishPostAction}>
-                        <input type="hidden" name="postId" value={post.id} />
-                        <Button type="submit" size="sm">
-                          Publicar
-                        </Button>
-                      </ToastActionForm>
-                      <ToastActionForm action={archivePostAction}>
-                        <input type="hidden" name="postId" value={post.id} />
-                        <Button type="submit" variant="destructive" size="sm">
-                          Arquivar
-                        </Button>
-                      </ToastActionForm>
-                    </>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <PostsList
+          posts={posts.map((p) => ({
+            id: p.id,
+            title: p.title,
+            slug: p.slug,
+            summary: p.summary,
+            category: p.category,
+            status: p.status,
+            pinned: p.pinned,
+          }))}
+          isAdmin={isAdmin}
+          publishAction={publishPostAction}
+          unpublishAction={unpublishPostAction}
+          archiveAction={archivePostAction}
+          restoreAction={restorePostAction}
+          deleteAction={deletePostAction}
+        />
       </div>
     </section>
   );

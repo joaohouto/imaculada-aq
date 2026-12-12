@@ -135,3 +135,122 @@ export async function updatePastoral(
     },
   );
 }
+
+export async function archivePastoral(
+  actor: PermissionUser | null | undefined,
+  pastoralId: string,
+): Promise<PastoralDto> {
+  const existing = await pastoralRepository.findById(pastoralId);
+  if (!existing) {
+    throw new NotFoundError("Pastoral não encontrada.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "archive", { type: "pastoral", pastoralId: existing.id })
+  ) {
+    throw new ForbiddenError(
+      "Você não tem permissão para arquivar esta pastoral.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "archive",
+      entityType: "pastoral",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Pastoral arquivada: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await pastoralRepository.update(pastoralId, {
+        active: false,
+      });
+      if (!updated) throw new NotFoundError("Pastoral não encontrada.");
+      return updated;
+    },
+  );
+}
+
+export async function restorePastoral(
+  actor: PermissionUser | null | undefined,
+  pastoralId: string,
+): Promise<PastoralDto> {
+  const existing = await pastoralRepository.findById(pastoralId);
+  if (!existing) {
+    throw new NotFoundError("Pastoral não encontrada.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "archive", { type: "pastoral", pastoralId: existing.id })
+  ) {
+    throw new ForbiddenError(
+      "Você não tem permissão para restaurar esta pastoral.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "restore",
+      entityType: "pastoral",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Pastoral restaurada: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await pastoralRepository.update(pastoralId, {
+        active: true,
+      });
+      if (!updated) throw new NotFoundError("Pastoral não encontrada.");
+      return updated;
+    },
+  );
+}
+
+export async function deletePastoral(
+  actor: PermissionUser | null | undefined,
+  pastoralId: string,
+): Promise<PastoralDto> {
+  const existing = await pastoralRepository.findById(pastoralId);
+  if (!existing) {
+    throw new NotFoundError("Pastoral não encontrada.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "delete", { type: "pastoral", pastoralId: existing.id })
+  ) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir pastorais definitivamente.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "pastoral",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Pastoral excluída definitivamente: ${removed.name}.`,
+      getSnapshot: (removed) => ({
+        name: removed.name,
+        slug: removed.slug,
+        kind: removed.kind,
+        description: removed.description,
+        ...(removed.photoUrl ? { photoUrl: removed.photoUrl } : {}),
+        ...(removed.publicContact
+          ? { publicContact: removed.publicContact }
+          : {}),
+        contactConsent: removed.contactConsent,
+        active: removed.active,
+      }),
+    },
+    async () => {
+      const deleted = await pastoralRepository.deleteById(pastoralId);
+      if (!deleted) throw new NotFoundError("Pastoral não encontrada.");
+      return existing;
+    },
+  );
+}

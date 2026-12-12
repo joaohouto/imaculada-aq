@@ -7,7 +7,9 @@ import { connectDb } from "@/server/db/connect";
 import {
   archivePost,
   createPost,
+  deletePost,
   publishPost,
+  restorePost,
   unpublishPost,
   updatePost,
 } from "@/server/services/post-service";
@@ -182,4 +184,62 @@ export async function archivePostAction(
 
   revalidatePostPages(slug);
   return { ok: "Notícia arquivada.", submittedAt: Date.now() };
+}
+
+export async function restorePostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+  const postId = String(formData.get("postId") ?? "");
+  let slug = "";
+
+  try {
+    const updated = await restorePost(actor, postId);
+    slug = updated.slug;
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível restaurar a notícia.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePostPages(slug);
+  return {
+    ok: "Notícia restaurada como rascunho.",
+    submittedAt: Date.now(),
+  };
+}
+
+export async function deletePostAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+  const postId = String(formData.get("postId") ?? "");
+  let slug = "";
+
+  try {
+    const removed = await deletePost(actor, postId);
+    slug = removed.slug;
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir a notícia.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePostPages(slug);
+  return {
+    ok: "Notícia excluída definitivamente.",
+    submittedAt: Date.now(),
+  };
 }

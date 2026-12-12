@@ -95,4 +95,10 @@ export const pastoralRepository = {
       .exec();
     return updated ? toPastoralDto(updated) : null;
   },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await PastoralModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

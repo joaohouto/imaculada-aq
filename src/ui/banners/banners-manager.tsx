@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BANNER_TONES } from "@/domain/enums";
 import type { BannerDto } from "@/server/schemas/banner-link.schema";
+import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import {
@@ -27,6 +28,7 @@ const TONE_LABELS = {
 interface BannersManagerProps {
   readonly banners: readonly BannerDto[];
   readonly defaultDate: string;
+  readonly isAdmin: boolean;
   readonly createAction: (
     prevState: FormActionState,
     formData: FormData,
@@ -36,16 +38,24 @@ interface BannersManagerProps {
     formData: FormData,
   ) => Promise<FormActionState>;
   readonly toggleActiveAction: (formData: FormData) => Promise<void>;
+  readonly deleteAction: (
+    prevState: FormActionState,
+    formData: FormData,
+  ) => Promise<FormActionState>;
 }
 
 function EditBannerRow({
   banner,
+  isAdmin,
   updateAction,
   toggleActiveAction,
+  deleteAction,
 }: {
   readonly banner: BannerDto;
+  readonly isAdmin: boolean;
   readonly updateAction: BannersManagerProps["updateAction"];
   readonly toggleActiveAction: BannersManagerProps["toggleActiveAction"];
+  readonly deleteAction: BannersManagerProps["deleteAction"];
 }) {
   const [editing, setEditing] = React.useState(false);
   const [state, formAction, pending] = React.useActionState(
@@ -110,14 +120,19 @@ function EditBannerRow({
                 name="active"
                 value={banner.active ? "false" : "true"}
               />
-              <Button
-                type="submit"
-                size="sm"
-                variant={banner.active ? "destructive" : "outline"}
-              >
-                {banner.active ? "Arquivar" : "Reativar"}
+              <Button type="submit" size="sm" variant="outline">
+                {banner.active ? "Arquivar" : "Restaurar"}
               </Button>
             </form>
+
+            {isAdmin && (
+              <ConfirmDeleteDialog
+                action={deleteAction}
+                hiddenFields={{ id: banner.id }}
+                entityLabel="faixa de aviso"
+                itemLabel={banner.text}
+              />
+            )}
           </div>
         </div>
 
@@ -214,11 +229,14 @@ function EditBannerRow({
 export function BannersManager({
   banners,
   defaultDate,
+  isAdmin,
   createAction,
   updateAction,
   toggleActiveAction,
+  deleteAction,
 }: BannersManagerProps) {
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [showArchived, setShowArchived] = React.useState(false);
   const [text, setText] = React.useState("");
   const [href, setHref] = React.useState("");
   const [tone, setTone] = React.useState("info");
@@ -239,12 +257,31 @@ export function BannersManager({
     INITIAL_FORM_STATE,
   );
 
+  const archivedCount = banners.filter((b) => !b.active).length;
+  const visibleBanners = showArchived
+    ? banners
+    : banners.filter((b) => b.active);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold">
-          Avisos cadastrados ({banners.length})
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-2xl font-semibold">
+            Faixas cadastradas ({visibleBanners.length})
+          </h2>
+          {archivedCount > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowArchived((prev) => !prev)}
+            >
+              {showArchived
+                ? `Ocultar arquivadas (${archivedCount})`
+                : `Mostrar arquivadas (${archivedCount})`}
+            </Button>
+          )}
+        </div>
         <CreateDialog
           triggerLabel="Novo aviso"
           title="Publicar aviso no topo do site"
@@ -330,12 +367,14 @@ export function BannersManager({
       </div>
 
       <div className="space-y-3">
-        {banners.map((banner) => (
+        {visibleBanners.map((banner) => (
           <EditBannerRow
             key={banner.id}
             banner={banner}
+            isAdmin={isAdmin}
             updateAction={updateAction}
             toggleActiveAction={toggleActiveAction}
+            deleteAction={deleteAction}
           />
         ))}
       </div>

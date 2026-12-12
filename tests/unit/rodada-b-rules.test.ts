@@ -4,6 +4,7 @@ import {
   formatIsoInstantLongPtBr,
   toParishBrDateFromIso,
 } from "@/domain/time/civil-date";
+import { extractCoordinatesFromGoogleMapsUrl } from "@/domain/validation/google-maps";
 import { isValidWhatsAppUrl } from "@/domain/validation/whatsapp";
 import { createLinkItemSchema } from "@/server/schemas/banner-link.schema";
 import { timeSlotInputSchema } from "@/server/schemas/schedule.schema";
@@ -86,5 +87,29 @@ describe("Rodada B — R1-03, R1-04 e R1-05", () => {
         url: "https://wa.me/",
       }).success,
     ).toBe(false);
+  });
+
+  it("R1-10: extrai coordenadas de links comuns do Google Maps sem acesso de rede", () => {
+    expect(
+      extractCoordinatesFromGoogleMapsUrl(
+        "https://www.google.com/maps/@-20.4712,-55.7871,17z",
+      ),
+    ).toEqual({ lat: -20.4712, lng: -55.7871 });
+
+    expect(
+      extractCoordinatesFromGoogleMapsUrl(
+        "https://www.google.com/maps/place/Igreja+Matriz/@-20.47,-55.78,17z/data=!3m1!1e3!4m5!3m4!1s0x0:0x0!8m2!3d-20.47125!4d-55.78715",
+      ),
+    ).toEqual({ lat: -20.47125, lng: -55.78715 });
+
+    expect(
+      extractCoordinatesFromGoogleMapsUrl(
+        "https://maps.google.com/?q=-20.4712,-55.7871",
+      ),
+    ).toEqual({ lat: -20.4712, lng: -55.7871 });
+
+    expect(
+      extractCoordinatesFromGoogleMapsUrl("https://example.com"),
+    ).toBeNull();
   });
 });

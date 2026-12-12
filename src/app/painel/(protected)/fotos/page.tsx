@@ -8,6 +8,8 @@ import { AlbumsManager } from "@/ui/photos/albums-manager";
 import {
   archiveAlbumAction,
   createAlbumAction,
+  deleteAlbumAction,
+  restoreAlbumAction,
   updateAlbumAction,
 } from "./actions";
 
@@ -24,6 +26,7 @@ export default async function PanelPhotosPage() {
 
   const albums = await listPanelAlbums(actor);
   const today = toParishCivilDate(new Date());
+  const isAdmin = can(actor, "delete", { type: "album" });
 
   return (
     <section className="space-y-8">
@@ -51,9 +54,12 @@ export default async function PanelPhotosPage() {
       <AlbumsManager
         albums={albums}
         defaultDate={today}
+        isAdmin={isAdmin}
         createAction={createAlbumAction}
         updateAction={updateAlbumAction}
         archiveAction={archiveAlbumAction}
+        restoreAction={restoreAlbumAction}
+        deleteAction={deleteAlbumAction}
       />
     </section>
   );

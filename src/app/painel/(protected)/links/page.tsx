@@ -5,6 +5,7 @@ import { listPanelLinkItems } from "@/server/services/banner-link-service";
 import { LinksManager } from "@/ui/links/links-manager";
 import {
   createLinkItemAction,
+  deleteLinkItemAction,
   reorderLinkItemsAction,
   toggleLinkItemActiveAction,
   updateLinkItemAction,
@@ -18,6 +19,7 @@ export default async function PanelLinksPage() {
   if (!can(actor, "read", { type: "link_item" })) redirect("/painel/proibido");
 
   const items = await listPanelLinkItems(actor);
+  const isAdmin = can(actor, "delete", { type: "link_item" });
 
   return (
     <section className="space-y-8">
@@ -31,10 +33,12 @@ export default async function PanelLinksPage() {
 
       <LinksManager
         items={items}
+        isAdmin={isAdmin}
         createAction={createLinkItemAction}
         updateAction={updateLinkItemAction}
         reorderAction={reorderLinkItemsAction}
         toggleActiveAction={toggleLinkItemActiveAction}
+        deleteAction={deleteLinkItemAction}
       />
     </section>
   );

@@ -2,197 +2,288 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { extractCoordinatesFromGoogleMapsUrl } from "@/domain/validation/google-maps";
 import type { CommunityDto } from "@/server/schemas/community.schema";
+import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
-import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import {
   FormFeedback,
   INITIAL_FORM_STATE,
   type FormActionState,
 } from "@/ui/forms/form-feedback";
+import { ImageUploadField } from "@/ui/forms/image-upload-field";
+import { ToastActionForm } from "@/ui/forms/toast-action-form";
+
+type ServerFormAction = (
+  prevState: FormActionState,
+  formData: FormData,
+) => Promise<FormActionState>;
 
 interface CommunitiesManagerProps {
   readonly communities: readonly CommunityDto[];
-  readonly createAction: (
-    prevState: FormActionState,
-    formData: FormData,
-  ) => Promise<FormActionState>;
-  readonly updateAction: (
-    prevState: FormActionState,
-    formData: FormData,
-  ) => Promise<FormActionState>;
+  readonly isAdmin: boolean;
+  readonly createAction: ServerFormAction;
+  readonly updateAction: ServerFormAction;
+  readonly archiveAction: ServerFormAction;
+  readonly restoreAction: ServerFormAction;
+  readonly deleteAction: ServerFormAction;
 }
 
-function EditCommunityRow({
+function CommunityFormFields({
+  prefix,
+  initial,
+  pending,
+  submitLabel,
+  state,
+}: {
+  readonly prefix: string;
+  readonly initial?: CommunityDto;
+  readonly pending: boolean;
+  readonly submitLabel: string;
+  readonly state: FormActionState;
+}) {
+  const [mapsUrl, setMapsUrl] = React.useState("");
+  const [geoLat, setGeoLat] = React.useState(
+    initial?.geo?.lat !== undefined ? String(initial.geo.lat) : "",
+  );
+  const [geoLng, setGeoLng] = React.useState(
+    initial?.geo?.lng !== undefined ? String(initial.geo.lng) : "",
+  );
+  const [mapsFeedback, setMapsFeedback] = React.useState<string | null>(null);
+
+  function handleMapsUrlChange(value: string) {
+    setMapsUrl(value);
+    if (!value.trim()) {
+      setMapsFeedback(null);
+      return;
+    }
+    const coords = extractCoordinatesFromGoogleMapsUrl(value);
+    if (coords) {
+      setGeoLat(String(coords.lat));
+      setGeoLng(String(coords.lng));
+      setMapsFeedback(
+        `Coordenadas extraídas: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`,
+      );
+    } else {
+      setMapsFeedback(
+        "Não foi possível extrair coordenadas deste link. Cole a URL completa do Google Maps ou preencha manualmente.",
+      );
+    }
+  }
+
+  return (
+    <>
+      {initial && (
+        <>
+          <input type="hidden" name="id" value={initial.id} />
+          <input
+            type="hidden"
+            name="active"
+            value={initial.active ? "true" : "false"}
+          />
+        </>
+      )}
+
+      <div className="sm:col-span-2">
+        <FormFeedback state={state} />
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${prefix}-name`}>Nome</Label>
+        <Input
+          id={`${prefix}-name`}
+          name="name"
+          required
+          defaultValue={initial?.name ?? ""}
+          placeholder="Ex.: Comunidade São José"
+          className="min-h-11 bg-[var(--color-branco)]"
+        />
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${prefix}-address`}>Endereço</Label>
+        <Input
+          id={`${prefix}-address`}
+          name="address"
+          defaultValue={initial?.address ?? ""}
+          placeholder="Rua, número, bairro — Aquidauana-MS"
+          className="min-h-11 bg-[var(--color-branco)]"
+        />
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${prefix}-maps`}>
+          Link do Google Maps (opcional — preenche latitude e longitude)
+        </Label>
+        <Input
+          id={`${prefix}-maps`}
+          name="mapsUrl"
+          type="url"
+          value={mapsUrl}
+          onChange={(e) => handleMapsUrlChange(e.target.value)}
+          placeholder="https://www.google.com/maps/@-20.4712,-55.7871,17z"
+          className="min-h-11 bg-[var(--color-branco)]"
+        />
+        {mapsFeedback && (
+          <p className="text-xs text-[var(--color-tinta-suave)]">
+            {mapsFeedback}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`${prefix}-lat`}>Latitude (opcional)</Label>
+        <Input
+          id={`${prefix}-lat`}
+          name="geoLat"
+          type="number"
+          step="any"
+          value={geoLat}
+          onChange={(e) => setGeoLat(e.target.value)}
+          className="min-h-11 bg-[var(--color-branco)]"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`${prefix}-lng`}>Longitude (opcional)</Label>
+        <Input
+          id={`${prefix}-lng`}
+          name="geoLng"
+          type="number"
+          step="any"
+          value={geoLng}
+          onChange={(e) => setGeoLng(e.target.value)}
+          className="min-h-11 bg-[var(--color-branco)]"
+        />
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${prefix}-phone`}>Telefone (opcional)</Label>
+        <Input
+          id={`${prefix}-phone`}
+          name="phone"
+          defaultValue={initial?.phone ?? ""}
+          placeholder="Ex.: (67) 3241-0000"
+          className="min-h-11 bg-[var(--color-branco)]"
+        />
+      </div>
+
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor={`${prefix}-notes`}>Observações (opcional)</Label>
+        <Textarea
+          id={`${prefix}-notes`}
+          name="notes"
+          rows={3}
+          defaultValue={initial?.notes ?? ""}
+          placeholder="Informações úteis sobre acesso, referência ou horários especiais."
+          className="bg-[var(--color-branco)]"
+        />
+      </div>
+
+      <div className="sm:col-span-2">
+        <ImageUploadField
+          id={`${prefix}-photo`}
+          name="photoUrl"
+          folder="institutional"
+          label="Foto da comunidade (opcional)"
+          defaultValue={initial?.photoUrl ?? ""}
+        />
+      </div>
+
+      <div className="sm:col-span-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Salvando..." : submitLabel}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function EditCommunityDialog({
   community,
   updateAction,
 }: {
   readonly community: CommunityDto;
-  readonly updateAction: CommunitiesManagerProps["updateAction"];
+  readonly updateAction: ServerFormAction;
 }) {
-  const [editing, setEditing] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
   const [state, formAction, pending] = React.useActionState(
     async (prev: FormActionState, formData: FormData) => {
       const res = await updateAction(prev, formData);
-      if (res.ok) setEditing(false);
+      if (res.ok) setOpen(false);
       return res;
     },
     INITIAL_FORM_STATE,
   );
 
   return (
-    <Card>
-      <CardContent className="space-y-4 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-semibold text-[var(--color-azul-profundo)]">
-              {community.name}
-            </p>
-            <p className="text-sm text-[var(--color-tinta-suave)]">
-              {community.address || "Endereço pendente"}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setEditing((v) => !v)}
-            >
-              {editing ? (
-                <>
-                  <XIcon aria-hidden="true" weight="light" className="size-4" />
-                  Cancelar
-                </>
-              ) : (
-                <>
-                  <PencilSimpleIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-4"
-                  />
-                  Editar
-                </>
-              )}
-            </Button>
-            <Link
-              href={`/comunidades/${community.slug}`}
-              className="font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
-            >
-              Ver página
-            </Link>
-          </div>
-        </div>
-
-        {!editing && state.ok && <FormFeedback state={state} />}
-
-        {editing && (
-          <form
-            action={formAction}
-            className="grid gap-4 border-t border-[var(--color-borda)] pt-4 sm:grid-cols-2"
-          >
-            <input type="hidden" name="id" value={community.id} />
-
-            <div className="sm:col-span-2">
-              <FormFeedback state={state} />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`edit-comm-name-${community.id}`}>Nome</Label>
-              <Input
-                id={`edit-comm-name-${community.id}`}
-                name="name"
-                required
-                defaultValue={community.name}
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`edit-comm-address-${community.id}`}>
-                Endereço
-              </Label>
-              <Input
-                id={`edit-comm-address-${community.id}`}
-                name="address"
-                defaultValue={community.address ?? ""}
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`edit-comm-lat-${community.id}`}>
-                Latitude (opcional)
-              </Label>
-              <Input
-                id={`edit-comm-lat-${community.id}`}
-                name="geoLat"
-                type="number"
-                step="any"
-                defaultValue={community.geo?.lat ?? ""}
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`edit-comm-lng-${community.id}`}>
-                Longitude (opcional)
-              </Label>
-              <Input
-                id={`edit-comm-lng-${community.id}`}
-                name="geoLng"
-                type="number"
-                step="any"
-                defaultValue={community.geo?.lng ?? ""}
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <ImageUploadField
-                id={`edit-comm-photo-${community.id}`}
-                name="photoUrl"
-                folder="institutional"
-                label="Foto da comunidade (opcional)"
-                defaultValue={community.photoUrl ?? ""}
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <Button type="submit" disabled={pending}>
-                {pending ? "Salvando..." : "Salvar alterações"}
-              </Button>
-            </div>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={<Button type="button" variant="outline" size="sm" />}
+      >
+        <PencilSimpleIcon
+          aria-hidden="true"
+          weight="regular"
+          className="size-4"
+        />
+        Editar
+      </DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Editar comunidade</DialogTitle>
+          <DialogDescription>
+            Atualize o endereço, coordenadas, telefone, observações ou foto de{" "}
+            {community.name}.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          key={`${community.id}-${open}`}
+          action={formAction}
+          className="grid gap-4 sm:grid-cols-2"
+        >
+          <CommunityFormFields
+            prefix={`edit-comm-${community.id}`}
+            initial={community}
+            pending={pending}
+            submitLabel="Salvar alterações"
+            state={state}
+          />
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 export function CommunitiesManager({
   communities,
+  isAdmin,
   createAction,
   updateAction,
+  archiveAction,
+  restoreAction,
+  deleteAction,
 }: CommunitiesManagerProps) {
   const [createOpen, setCreateOpen] = React.useState(false);
-  const [name, setName] = React.useState("");
-  const [address, setAddress] = React.useState("");
-  const [geoLat, setGeoLat] = React.useState("");
-  const [geoLng, setGeoLng] = React.useState("");
+  const [showArchived, setShowArchived] = React.useState(false);
   const [createState, createFormAction, createPending] = React.useActionState(
     async (prev: FormActionState, formData: FormData) => {
       const res = await createAction(prev, formData);
       if (res.ok) {
-        setName("");
-        setAddress("");
-        setGeoLat("");
-        setGeoLng("");
         setCreateOpen(false);
       }
       return res;
@@ -200,12 +291,32 @@ export function CommunitiesManager({
     INITIAL_FORM_STATE,
   );
 
+  const archivedCount = communities.filter((c) => !c.active).length;
+  const visibleCommunities = showArchived
+    ? communities
+    : communities.filter((c) => c.active);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold">
-          Comunidades cadastradas ({communities.length})
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-2xl font-semibold">
+            Comunidades cadastradas ({visibleCommunities.length})
+          </h2>
+          {archivedCount > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowArchived((prev) => !prev)}
+            >
+              {showArchived
+                ? `Ocultar arquivadas (${archivedCount})`
+                : `Mostrar arquivadas (${archivedCount})`}
+            </Button>
+          )}
+        </div>
+
         <CreateDialog
           triggerLabel="Nova comunidade"
           title="Cadastrar comunidade"
@@ -213,87 +324,80 @@ export function CommunitiesManager({
           open={createOpen}
           onOpenChange={setCreateOpen}
         >
-          <form action={createFormAction} className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <FormFeedback state={createState} />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="comm-name">Nome</Label>
-              <Input
-                id="comm-name"
-                name="name"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex.: Comunidade São José"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="comm-address">Endereço</Label>
-              <Input
-                id="comm-address"
-                name="address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Rua, número, bairro — Aquidauana-MS"
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="comm-lat">Latitude (opcional)</Label>
-              <Input
-                id="comm-lat"
-                name="geoLat"
-                type="number"
-                step="any"
-                value={geoLat}
-                onChange={(e) => setGeoLat(e.target.value)}
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="comm-lng">Longitude (opcional)</Label>
-              <Input
-                id="comm-lng"
-                name="geoLng"
-                type="number"
-                step="any"
-                value={geoLng}
-                onChange={(e) => setGeoLng(e.target.value)}
-                className="min-h-11 bg-[var(--color-branco)]"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <ImageUploadField
-                id="comm-photo"
-                name="photoUrl"
-                folder="institutional"
-                label="Foto da comunidade (opcional)"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <Button type="submit" disabled={createPending}>
-                {createPending ? "Salvando..." : "Salvar comunidade"}
-              </Button>
-            </div>
+          <form
+            key={String(createOpen)}
+            action={createFormAction}
+            className="grid gap-4 sm:grid-cols-2"
+          >
+            <CommunityFormFields
+              prefix="comm"
+              pending={createPending}
+              submitLabel="Salvar comunidade"
+              state={createState}
+            />
           </form>
         </CreateDialog>
       </div>
 
       <div className="space-y-3">
-        {communities.map((c) => (
-          <EditCommunityRow
-            key={c.id}
-            community={c}
-            updateAction={updateAction}
-          />
+        {visibleCommunities.map((c) => (
+          <Card key={c.id}>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-semibold text-[var(--color-azul-profundo)]">
+                    {c.name}
+                  </p>
+                  {!c.active && <Badge variant="destructive">Arquivada</Badge>}
+                </div>
+                <p className="text-sm text-[var(--color-tinta-suave)]">
+                  {c.address || "Endereço a confirmar"}
+                  {c.phone ? ` · ${c.phone}` : ""}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <EditCommunityDialog
+                  community={c}
+                  updateAction={updateAction}
+                />
+
+                {c.active ? (
+                  <ToastActionForm action={archiveAction}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <Button type="submit" variant="outline" size="sm">
+                      Arquivar
+                    </Button>
+                  </ToastActionForm>
+                ) : (
+                  <ToastActionForm action={restoreAction}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <Button type="submit" variant="outline" size="sm">
+                      Restaurar
+                    </Button>
+                  </ToastActionForm>
+                )}
+
+                {isAdmin && (
+                  <ConfirmDeleteDialog
+                    action={deleteAction}
+                    hiddenFields={{ id: c.id }}
+                    entityLabel="comunidade"
+                    itemLabel={c.name}
+                  />
+                )}
+
+                {c.active && (
+                  <Link
+                    href={`/comunidades/${c.slug}`}
+                    className="inline-flex min-h-9 items-center px-2 text-sm font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                  >
+                    Ver página
+                  </Link>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>

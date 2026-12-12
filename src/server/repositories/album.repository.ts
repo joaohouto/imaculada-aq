@@ -236,4 +236,10 @@ export const albumRepository = {
       .exec();
     return updated ? toAlbumDto(updated) : null;
   },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await AlbumModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

@@ -3,7 +3,13 @@ import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelCommunities } from "@/server/services/community-service";
 import { CommunitiesManager } from "@/ui/communities/communities-manager";
-import { saveCommunityAction, updateCommunityAction } from "./actions";
+import {
+  archiveCommunityAction,
+  deleteCommunityAction,
+  restoreCommunityAction,
+  saveCommunityAction,
+  updateCommunityAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +19,7 @@ export default async function PanelCommunitiesPage() {
   if (!can(actor, "read", { type: "community" })) redirect("/painel/proibido");
 
   const communities = await listPanelCommunities(actor);
+  const isAdmin = can(actor, "delete", { type: "community" });
 
   return (
     <section className="space-y-8">
@@ -26,8 +33,12 @@ export default async function PanelCommunitiesPage() {
 
       <CommunitiesManager
         communities={communities}
+        isAdmin={isAdmin}
         createAction={saveCommunityAction}
         updateAction={updateCommunityAction}
+        archiveAction={archiveCommunityAction}
+        restoreAction={restoreCommunityAction}
+        deleteAction={deleteCommunityAction}
       />
     </section>
   );

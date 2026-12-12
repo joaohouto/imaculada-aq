@@ -17,6 +17,7 @@ function toAuditLogDto(doc: AuditLogDocument): AuditLogDto {
     entityType: doc.entityType,
     entityId: doc.entityId,
     summary: doc.summary,
+    ...(doc.snapshot !== undefined ? { snapshot: doc.snapshot } : {}),
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
@@ -40,6 +41,7 @@ export const auditLogRepository = {
       entityType: input.entityType,
       entityId: input.entityId,
       summary: input.summary,
+      ...(input.snapshot !== undefined ? { snapshot: input.snapshot } : {}),
     });
     return toAuditLogDto(created.toObject());
   },

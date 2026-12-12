@@ -166,4 +166,10 @@ export const postRepository = {
       .exec();
     return updated ? toPostDto(updated) : null;
   },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await PostModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

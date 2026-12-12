@@ -23,6 +23,7 @@ import { can } from "@/domain/permissions/can";
 import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelAgendaBundle } from "@/server/services/event-service";
+import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
@@ -31,6 +32,10 @@ import {
   createEventOccurrenceAction,
   createEventSeriesAction,
   createNextYearOccurrenceAction,
+  deleteEventOccurrenceAction,
+  deleteEventSeriesAction,
+  setEventOccurrenceStatusAction,
+  setEventSeriesActiveAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +67,7 @@ export default async function PanelAgendaPage() {
 
   const bundle = await getPanelAgendaBundle(actor);
   const today = toParishCivilDate(new Date());
+  const isAdmin = can(actor, "delete", { type: "event" });
 
   return (
     <section className="space-y-8">
@@ -241,16 +247,46 @@ export default async function PanelAgendaPage() {
             return (
               <Card key={series.id}>
                 <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-xl">{series.name}</CardTitle>
-                    <Badge variant="secondary">
-                      {CATEGORY_LABELS[series.category]}
-                    </Badge>
-                    {series.typicalMonth && (
-                      <Badge variant="outline">
-                        Costuma ocorrer em {series.typicalMonth}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle className="text-xl">{series.name}</CardTitle>
+                      <Badge variant="secondary">
+                        {CATEGORY_LABELS[series.category]}
                       </Badge>
-                    )}
+                      {!series.active && (
+                        <Badge variant="destructive">Arquivada</Badge>
+                      )}
+                      {series.typicalMonth && (
+                        <Badge variant="outline">
+                          Costuma ocorrer em {series.typicalMonth}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ToastActionForm action={setEventSeriesActiveAction}>
+                        <input
+                          type="hidden"
+                          name="seriesId"
+                          value={series.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="active"
+                          value={series.active ? "false" : "true"}
+                        />
+                        <Button type="submit" variant="outline" size="sm">
+                          {series.active ? "Arquivar série" : "Restaurar série"}
+                        </Button>
+                      </ToastActionForm>
+                      {isAdmin && (
+                        <ConfirmDeleteDialog
+                          action={deleteEventSeriesAction}
+                          hiddenFields={{ seriesId: series.id }}
+                          entityLabel="série de evento"
+                          itemLabel={series.name}
+                        />
+                      )}
+                    </div>
                   </div>
                   {series.description && (
                     <CardDescription>{series.description}</CardDescription>
@@ -298,29 +334,70 @@ export default async function PanelAgendaPage() {
                             </p>
                           </div>
 
-                          {canCloneNext && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            {canCloneNext && (
+                              <ToastActionForm
+                                action={createNextYearOccurrenceAction}
+                              >
+                                <input
+                                  type="hidden"
+                                  name="seriesId"
+                                  value={series.id}
+                                />
+                                <input
+                                  type="hidden"
+                                  name="fromYear"
+                                  value={String(ed.year)}
+                                />
+                                <Button
+                                  type="submit"
+                                  variant="outline"
+                                  size="sm"
+                                >
+                                  <CopySimpleIcon
+                                    aria-hidden="true"
+                                    weight="regular"
+                                  />
+                                  Criar edição de {nextYear}
+                                </Button>
+                              </ToastActionForm>
+                            )}
+
                             <ToastActionForm
-                              action={createNextYearOccurrenceAction}
+                              action={setEventOccurrenceStatusAction}
                             >
                               <input
                                 type="hidden"
-                                name="seriesId"
-                                value={series.id}
+                                name="occurrenceId"
+                                value={ed.id}
                               />
                               <input
                                 type="hidden"
-                                name="fromYear"
-                                value={String(ed.year)}
+                                name="status"
+                                value={
+                                  ed.status === "cancelled"
+                                    ? ed.startDate
+                                      ? "confirmed"
+                                      : "to_confirm"
+                                    : "cancelled"
+                                }
                               />
                               <Button type="submit" variant="outline" size="sm">
-                                <CopySimpleIcon
-                                  aria-hidden="true"
-                                  weight="light"
-                                />
-                                Criar edição de {nextYear}
+                                {ed.status === "cancelled"
+                                  ? "Restaurar"
+                                  : "Cancelar edição"}
                               </Button>
                             </ToastActionForm>
-                          )}
+
+                            {isAdmin && (
+                              <ConfirmDeleteDialog
+                                action={deleteEventOccurrenceAction}
+                                hiddenFields={{ occurrenceId: ed.id }}
+                                entityLabel="edição de evento"
+                                itemLabel={`${series.name} (${ed.year})`}
+                              />
+                            )}
+                          </div>
                         </div>
                       );
                     })

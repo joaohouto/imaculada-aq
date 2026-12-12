@@ -135,3 +135,111 @@ export async function updateCommunity(
     },
   );
 }
+
+export async function archiveCommunity(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<CommunityDto> {
+  if (!actor || !can(actor, "archive", { type: "community" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para arquivar comunidades.",
+    );
+  }
+
+  const existing = await communityRepository.findById(id);
+  if (!existing) {
+    throw new NotFoundError("Comunidade não encontrada.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "archive",
+      entityType: "community",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Comunidade arquivada: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await communityRepository.updateById(id, {
+        active: false,
+      });
+      if (!updated) throw new NotFoundError("Comunidade não encontrada.");
+      return updated;
+    },
+  );
+}
+
+export async function restoreCommunity(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<CommunityDto> {
+  if (!actor || !can(actor, "archive", { type: "community" })) {
+    throw new ForbiddenError(
+      "Você não tem permissão para restaurar comunidades.",
+    );
+  }
+
+  const existing = await communityRepository.findById(id);
+  if (!existing) {
+    throw new NotFoundError("Comunidade não encontrada.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "restore",
+      entityType: "community",
+      getEntityId: (saved) => saved.id,
+      getSummary: (saved) => `Comunidade restaurada: ${saved.name}.`,
+    },
+    async () => {
+      const updated = await communityRepository.updateById(id, {
+        active: true,
+      });
+      if (!updated) throw new NotFoundError("Comunidade não encontrada.");
+      return updated;
+    },
+  );
+}
+
+export async function deleteCommunity(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<CommunityDto> {
+  if (!actor || !can(actor, "delete", { type: "community" })) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir comunidades definitivamente.",
+    );
+  }
+
+  const existing = await communityRepository.findById(id);
+  if (!existing) {
+    throw new NotFoundError("Comunidade não encontrada.");
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "community",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Comunidade excluída definitivamente: ${removed.name}.`,
+      getSnapshot: (removed) => ({
+        name: removed.name,
+        slug: removed.slug,
+        address: removed.address,
+        ...(removed.geo ? { geo: removed.geo } : {}),
+        ...(removed.phone ? { phone: removed.phone } : {}),
+        ...(removed.notes ? { notes: removed.notes } : {}),
+        ...(removed.photoUrl ? { photoUrl: removed.photoUrl } : {}),
+        active: removed.active,
+      }),
+    },
+    async () => {
+      const deleted = await communityRepository.deleteById(id);
+      if (!deleted) throw new NotFoundError("Comunidade não encontrada.");
+      return existing;
+    },
+  );
+}

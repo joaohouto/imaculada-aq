@@ -174,3 +174,77 @@ export async function createClergyAssignment(
     () => clergyRepository.createAssignment(parsed.data),
   );
 }
+
+export async function deleteClergyMember(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<ClergyDto> {
+  if (!actor || !can(actor, "delete", { type: "clergy" })) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir membros do clero definitivamente.",
+    );
+  }
+
+  const existing = await clergyRepository.findClergyById(id);
+  if (!existing) throw new NotFoundError("Membro do clero não encontrado.");
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "clergy",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Membro do clero excluído definitivamente: ${removed.name}.`,
+      getSnapshot: (removed) => ({
+        name: removed.name,
+        ...(removed.congregation ? { congregation: removed.congregation } : {}),
+        ...(removed.bio ? { bio: removed.bio } : {}),
+        ...(removed.photoPublicId
+          ? { photoPublicId: removed.photoPublicId }
+          : {}),
+      }),
+    },
+    async () => {
+      const deleted = await clergyRepository.deleteClergyById(id);
+      if (!deleted) throw new NotFoundError("Membro do clero não encontrado.");
+      return existing;
+    },
+  );
+}
+
+export async function deleteClergyAssignment(
+  actor: PermissionUser | null | undefined,
+  id: string,
+): Promise<ClergyAssignmentDto> {
+  if (!actor || !can(actor, "delete", { type: "clergy" })) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir atribuições do clero definitivamente.",
+    );
+  }
+
+  const existing = await clergyRepository.findAssignmentById(id);
+  if (!existing) throw new NotFoundError("Atribuição não encontrada.");
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "clergy_assignment",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Atribuição (${removed.role}) excluída definitivamente.`,
+      getSnapshot: (removed) => ({
+        clergyId: removed.clergyId,
+        role: removed.role,
+        startDate: removed.startDate,
+        ...(removed.endDate ? { endDate: removed.endDate } : {}),
+      }),
+    },
+    async () => {
+      const deleted = await clergyRepository.deleteAssignmentById(id);
+      if (!deleted) throw new NotFoundError("Atribuição não encontrada.");
+      return existing;
+    },
+  );
+}

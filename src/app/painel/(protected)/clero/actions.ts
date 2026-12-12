@@ -7,6 +7,8 @@ import { connectDb } from "@/server/db/connect";
 import {
   createClergyAssignment,
   createClergyMember,
+  deleteClergyAssignment,
+  deleteClergyMember,
   updateClergyMember,
 } from "@/server/services/clergy-service";
 import type { FormActionState } from "@/ui/forms/form-feedback";
@@ -104,6 +106,63 @@ export async function createClergyAssignmentAction(
   revalidatePath("/painel/clero");
   return {
     ok: "Atribuição registrada com sucesso.",
+    submittedAt: Date.now(),
+  };
+}
+
+export async function deleteClergyMemberAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteClergyMember(actor, String(formData.get("clergyId") ?? ""));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir o membro do clero.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/a-paroquia/paroco");
+  revalidatePath("/painel/clero");
+  return {
+    ok: "Membro do clero excluído definitivamente.",
+    submittedAt: Date.now(),
+  };
+}
+
+export async function deleteClergyAssignmentAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteClergyAssignment(
+      actor,
+      String(formData.get("assignmentId") ?? ""),
+    );
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir a atribuição.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/a-paroquia/paroco");
+  revalidatePath("/painel/clero");
+  return {
+    ok: "Atribuição excluída definitivamente.",
     submittedAt: Date.now(),
   };
 }

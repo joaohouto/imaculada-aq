@@ -353,3 +353,91 @@ export async function archivePost(
     },
   );
 }
+
+export async function restorePost(
+  actor: PermissionUser | null | undefined,
+  postId: string,
+): Promise<PostDto> {
+  const existing = await postRepository.findById(postId);
+  if (!existing) {
+    throw new NotFoundError("Notícia não encontrada.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "archive", { type: "post", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Você não tem permissão para restaurar esta notícia.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "restore",
+      entityType: "post",
+      getEntityId: (updated) => updated.id,
+      getSummary: (updated) =>
+        `Notícia restaurada como rascunho: "${updated.title}".`,
+    },
+    async () => {
+      const updated = await postRepository.update(postId, {
+        status: "draft",
+      });
+      if (!updated) {
+        throw new NotFoundError("Notícia não encontrada.");
+      }
+      return updated;
+    },
+  );
+}
+
+export async function deletePost(
+  actor: PermissionUser | null | undefined,
+  postId: string,
+): Promise<PostDto> {
+  const existing = await postRepository.findById(postId);
+  if (!existing) {
+    throw new NotFoundError("Notícia não encontrada.");
+  }
+
+  if (
+    !actor ||
+    !can(actor, "delete", { type: "post", pastoralId: existing.pastoralId })
+  ) {
+    throw new ForbiddenError(
+      "Apenas administradores podem excluir notícias definitivamente.",
+    );
+  }
+
+  return withAudit(
+    {
+      actorId: actor.id,
+      action: "delete",
+      entityType: "post",
+      getEntityId: (removed) => removed.id,
+      getSummary: (removed) =>
+        `Notícia excluída definitivamente: "${removed.title}".`,
+      getSnapshot: (removed) => ({
+        title: removed.title,
+        slug: removed.slug,
+        summary: removed.summary,
+        bodyHtml: removed.bodyHtml,
+        category: removed.category,
+        status: removed.status,
+        pinned: removed.pinned,
+        ...(removed.coverPublicId
+          ? { coverPublicId: removed.coverPublicId }
+          : {}),
+      }),
+    },
+    async () => {
+      const deleted = await postRepository.deleteById(postId);
+      if (!deleted) {
+        throw new NotFoundError("Notícia não encontrada.");
+      }
+      return existing;
+    },
+  );
+}

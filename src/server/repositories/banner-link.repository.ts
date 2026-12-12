@@ -97,6 +97,12 @@ export const bannerRepository = {
     return updated ? toBannerDto(updated) : null;
   },
 
+  async findById(id: string): Promise<BannerDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const doc = await BannerModel.findById(id).lean<BannerDocument>().exec();
+    return doc ? toBannerDto(doc) : null;
+  },
+
   async setActive(id: string, active: boolean): Promise<BannerDto | null> {
     if (!Types.ObjectId.isValid(id)) return null;
     const updated = await BannerModel.findByIdAndUpdate(
@@ -107,6 +113,12 @@ export const bannerRepository = {
       .lean<BannerDocument>()
       .exec();
     return updated ? toBannerDto(updated) : null;
+  },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await BannerModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
   },
 };
 
@@ -186,6 +198,14 @@ export const linkItemRepository = {
     );
   },
 
+  async findById(id: string): Promise<LinkItemDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const doc = await LinkItemModel.findById(id)
+      .lean<LinkItemDocument>()
+      .exec();
+    return doc ? toLinkItemDto(doc) : null;
+  },
+
   async setActive(id: string, active: boolean): Promise<LinkItemDto | null> {
     if (!Types.ObjectId.isValid(id)) return null;
     const updated = await LinkItemModel.findByIdAndUpdate(
@@ -196,5 +216,11 @@ export const linkItemRepository = {
       .lean<LinkItemDocument>()
       .exec();
     return updated ? toLinkItemDto(updated) : null;
+  },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await LinkItemModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
   },
 };

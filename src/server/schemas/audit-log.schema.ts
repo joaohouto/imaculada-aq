@@ -8,6 +8,7 @@ export const createAuditLogSchema = z.object({
   entityType: z.string().trim().min(1).max(60),
   entityId: z.string().trim().min(1).max(120),
   summary: z.string().trim().min(1).max(500),
+  snapshot: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type CreateAuditLogInput = z.infer<typeof createAuditLogSchema>;
@@ -36,6 +37,7 @@ export const auditLogDtoSchema = z.object({
   entityType: z.string(),
   entityId: z.string(),
   summary: z.string(),
+  snapshot: z.record(z.string(), z.unknown()).optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

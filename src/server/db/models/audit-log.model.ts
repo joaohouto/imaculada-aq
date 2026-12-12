@@ -8,6 +8,7 @@ export interface AuditLogDocument {
   entityType: string;
   entityId: string;
   summary: string;
+  snapshot?: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -37,6 +38,9 @@ const auditLogSchema = new Schema<AuditLogDocument>(
       type: String,
       required: true,
       trim: true,
+    },
+    snapshot: {
+      type: Schema.Types.Mixed,
     },
   },
   {

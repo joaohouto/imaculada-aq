@@ -18,6 +18,7 @@ import type {
   LinkImageLayout,
   LinkItemDto,
 } from "@/server/schemas/banner-link.schema";
+import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
 import {
@@ -38,6 +39,7 @@ const IMAGE_LAYOUT_OPTIONS = [
 
 interface LinksManagerProps {
   readonly items: readonly LinkItemDto[];
+  readonly isAdmin: boolean;
   readonly createAction: (
     prevState: FormActionState,
     formData: FormData,
@@ -48,12 +50,17 @@ interface LinksManagerProps {
   ) => Promise<FormActionState>;
   readonly reorderAction: (orderedIds: string[]) => Promise<FormActionState>;
   readonly toggleActiveAction: (formData: FormData) => Promise<void>;
+  readonly deleteAction: (
+    prevState: FormActionState,
+    formData: FormData,
+  ) => Promise<FormActionState>;
 }
 
 function EditLinkRow({
   item,
   index,
   total,
+  isAdmin,
   isDragging,
   isDragOver,
   onDragStart,
@@ -63,10 +70,12 @@ function EditLinkRow({
   onMove,
   updateAction,
   toggleActiveAction,
+  deleteAction,
 }: {
   readonly item: LinkItemDto;
   readonly index: number;
   readonly total: number;
+  readonly isAdmin: boolean;
   readonly isDragging: boolean;
   readonly isDragOver: boolean;
   readonly onDragStart: () => void;
@@ -76,6 +85,7 @@ function EditLinkRow({
   readonly onMove: (direction: -1 | 1) => void;
   readonly updateAction: LinksManagerProps["updateAction"];
   readonly toggleActiveAction: LinksManagerProps["toggleActiveAction"];
+  readonly deleteAction: LinksManagerProps["deleteAction"];
 }) {
   const [editing, setEditing] = React.useState(false);
   const [label, setLabel] = React.useState(item.label);
@@ -214,14 +224,19 @@ function EditLinkRow({
                 name="active"
                 value={item.active ? "false" : "true"}
               />
-              <Button
-                type="submit"
-                size="sm"
-                variant={item.active ? "destructive" : "outline"}
-              >
-                {item.active ? "Arquivar" : "Reativar"}
+              <Button type="submit" size="sm" variant="outline">
+                {item.active ? "Arquivar" : "Restaurar"}
               </Button>
             </form>
+
+            {isAdmin && (
+              <ConfirmDeleteDialog
+                action={deleteAction}
+                hiddenFields={{ id: item.id }}
+                entityLabel="botão do linktree"
+                itemLabel={item.label}
+              />
+            )}
           </div>
         </div>
 
@@ -350,10 +365,12 @@ function EditLinkRow({
 
 export function LinksManager({
   items,
+  isAdmin,
   createAction,
   updateAction,
   reorderAction,
   toggleActiveAction,
+  deleteAction,
 }: LinksManagerProps) {
   const [orderedItems, setOptimisticItems] = React.useOptimistic(
     items,
@@ -589,8 +606,10 @@ export function LinksManager({
               setDragOverId(null);
             }}
             onMove={(dir) => handleMove(idx, dir)}
+            isAdmin={isAdmin}
             updateAction={updateAction}
             toggleActiveAction={toggleActiveAction}
+            deleteAction={deleteAction}
           />
         ))}
       </div>

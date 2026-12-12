@@ -117,4 +117,27 @@ export const clergyRepository = {
     });
     return toAssignmentDto(created.toObject());
   },
+
+  async findAssignmentById(id: string): Promise<ClergyAssignmentDto | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const doc = await ClergyAssignmentModel.findById(id)
+      .lean<ClergyAssignmentDocument>()
+      .exec();
+    return doc ? toAssignmentDto(doc) : null;
+  },
+
+  async deleteClergyById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    await ClergyAssignmentModel.deleteMany({
+      clergyId: new Types.ObjectId(id),
+    }).exec();
+    const res = await ClergyModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
+
+  async deleteAssignmentById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await ClergyAssignmentModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

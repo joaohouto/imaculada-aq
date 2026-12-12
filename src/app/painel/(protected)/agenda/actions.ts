@@ -8,6 +8,10 @@ import {
   createEventOccurrence,
   createEventSeries,
   createNextYearOccurrence,
+  deleteEventOccurrence,
+  deleteEventSeries,
+  setEventOccurrenceStatus,
+  setEventSeriesActive,
 } from "@/server/services/event-service";
 import type { FormActionState } from "@/ui/forms/form-feedback";
 
@@ -117,4 +121,110 @@ export async function createNextYearOccurrenceAction(
     ok: `Edição de ${fromYear + 1} criada com status "a confirmar".`,
     submittedAt: Date.now(),
   };
+}
+
+export async function setEventSeriesActiveAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+  const seriesId = String(formData.get("seriesId") ?? "");
+  const active = String(formData.get("active") ?? "") === "true";
+
+  try {
+    await setEventSeriesActive(actor, seriesId, active);
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível alterar o estado da série.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidateAgendaPages();
+  return {
+    ok: active ? "Série restaurada." : "Série arquivada.",
+    submittedAt: Date.now(),
+  };
+}
+
+export async function deleteEventSeriesAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteEventSeries(actor, String(formData.get("seriesId") ?? ""));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir a série.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidateAgendaPages();
+  return { ok: "Série excluída definitivamente.", submittedAt: Date.now() };
+}
+
+export async function setEventOccurrenceStatusAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+  const occurrenceId = String(formData.get("occurrenceId") ?? "");
+  const status = String(formData.get("status") ?? "cancelled") as
+    "confirmed" | "to_confirm" | "cancelled";
+
+  try {
+    await setEventOccurrenceStatus(actor, occurrenceId, status);
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível alterar o estado da edição.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidateAgendaPages();
+  return {
+    ok: status === "cancelled" ? "Edição cancelada." : "Edição restaurada.",
+    submittedAt: Date.now(),
+  };
+}
+
+export async function deleteEventOccurrenceAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteEventOccurrence(
+      actor,
+      String(formData.get("occurrenceId") ?? ""),
+    );
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir a edição.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidateAgendaPages();
+  return { ok: "Edição excluída definitivamente.", submittedAt: Date.now() };
 }

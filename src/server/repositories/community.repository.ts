@@ -100,4 +100,10 @@ export const communityRepository = {
       .exec();
     return updated ? toCommunityDto(updated) : null;
   },
+
+  async deleteById(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const res = await CommunityModel.deleteOne({ _id: id }).exec();
+    return res.deletedCount === 1;
+  },
 };

@@ -6,6 +6,7 @@ import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   createLinkItem,
+  deleteLinkItem,
   reorderLinkItems,
   setLinkItemActive,
   updateLinkItem,
@@ -140,4 +141,31 @@ export async function toggleLinkItemActiveAction(
 
   revalidatePath("/links");
   revalidatePath("/painel/links");
+}
+
+export async function deleteLinkItemAction(
+  _prevState: FormActionState,
+  formData: FormData,
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await deleteLinkItem(actor, String(formData.get("id") ?? ""));
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível excluir o link.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/links");
+  revalidatePath("/painel/links");
+  return {
+    ok: "Link excluído definitivamente.",
+    submittedAt: Date.now(),
+  };
 }
