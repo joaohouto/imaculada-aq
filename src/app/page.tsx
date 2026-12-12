@@ -3,7 +3,6 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   BroadcastIcon,
-  CalendarBlankIcon,
   CameraIcon,
   CaretDownIcon,
   ChurchIcon,
@@ -153,7 +152,7 @@ export default async function HomePage({
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 pt-28 pb-20 sm:px-6">
-          <span className="font-[family-name:var(--font-accent)] text-4xl text-[var(--color-ouro-claro)] drop-shadow-[0_2px_10px_rgba(16,42,82,0.75)] sm:text-5xl">
+          <span className="font-[family-name:var(--font-accent)] text-4xl text-[var(--color-ouro-claro)] drop-shadow-[0_2px_10px_rgba(16,42,82,0.75)] sm:text-7xl">
             Venha rezar conosco
           </span>
           <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-3xl font-semibold uppercase tracking-wide text-[var(--color-branco)] drop-shadow-[0_2px_12px_rgba(16,42,82,0.5)] text-balance sm:text-5xl">

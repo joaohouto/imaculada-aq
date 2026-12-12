@@ -117,16 +117,16 @@ export default async function TransmissaoPage({
                 return (
                   <Card
                     key={video.videoId}
-                    className="flex flex-col justify-between transition-shadow duration-200 hover:shadow-md"
+                    className="transition-shadow duration-200 hover:shadow-md"
                   >
-                    <div>
-                      <a
-                        href={video.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Assistir no YouTube: ${video.title}`}
-                        className="group relative block aspect-video w-full overflow-hidden bg-[var(--color-azul-profundo)]"
-                      >
+                    <a
+                      href={video.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Assistir gravação no YouTube: ${video.title}`}
+                      className="group block h-full no-underline"
+                    >
+                      <div className="relative aspect-video w-full overflow-hidden bg-[var(--color-azul-profundo)]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={video.thumbnailUrl}
@@ -139,17 +139,17 @@ export default async function TransmissaoPage({
                           aria-hidden="true"
                           className="absolute inset-0 flex items-center justify-center bg-[var(--color-azul-profundo)]/20 transition-colors group-hover:bg-[var(--color-azul-profundo)]/35"
                         >
-                          <span className="flex size-12 items-center justify-center rounded-full bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md">
+                          <span className="flex size-12 items-center justify-center rounded-full bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
                             <PlayIcon
                               aria-hidden="true"
                               weight="fill"
-                              className="ml-0.5 size-5"
+                              className="size-5"
                             />
                           </span>
                         </span>
-                      </a>
+                      </div>
                       <CardHeader>
-                        <CardTitle className="text-lg text-[var(--color-azul-profundo)]">
+                        <CardTitle className="text-lg text-[var(--color-azul-profundo)] transition-colors group-hover:text-[var(--color-azul-mariano)]">
                           {video.title}
                         </CardTitle>
                         {publishedLabel && (
@@ -165,22 +165,7 @@ export default async function TransmissaoPage({
                           </CardDescription>
                         )}
                       </CardHeader>
-                    </div>
-                    <CardContent>
-                      <a
-                        href={video.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
-                      >
-                        <YoutubeLogoIcon
-                          aria-hidden="true"
-                          weight="light"
-                          className="size-5"
-                        />
-                        Assistir no YouTube
-                      </a>
-                    </CardContent>
+                    </a>
                   </Card>
                 );
               })}
