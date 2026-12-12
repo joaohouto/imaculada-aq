@@ -11,7 +11,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] py-5 text-sm text-[var(--color-tinta)] shadow-xs has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-4 *:[img:first-child]:rounded-t-[var(--radius-card)] *:[img:last-child]:rounded-b-[var(--radius-card)]",
+        "group/card flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] text-sm text-[var(--color-tinta)] shadow-xs",
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "flex flex-col gap-1.5 px-6 group-data-[size=sm]/card:px-4 [.border-b]:border-[var(--color-borda)] [.border-b]:pb-4",
+        "flex flex-col gap-1.5 px-6 pt-5 pb-3 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:pt-4 group-data-[size=sm]/card:pb-2.5 [.border-b]:border-[var(--color-borda)] [.border-b]:py-4 last:pb-5",
         className,
       )}
       {...props}
@@ -72,7 +72,10 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-6 group-data-[size=sm]/card:px-4", className)}
+      className={cn(
+        "px-6 py-5 group-data-[size=sm]/card:px-4 group-data-[size=sm]/card:py-4 [[data-slot=card-header]:not(.border-b)+&]:pt-0",
+        className,
+      )}
       {...props}
     />
   );

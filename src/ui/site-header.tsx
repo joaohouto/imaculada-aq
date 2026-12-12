@@ -16,15 +16,24 @@ export function SiteHeader() {
           href="/"
           className="inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] py-1 pr-2 text-left no-underline"
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/icon.svg"
+            alt=""
+            aria-hidden="true"
+            width={48}
+            height={43}
+            className="h-11 w-auto shrink-0 object-contain sm:h-12"
+          />
           <span className="flex flex-col">
-            <span className="text-sm text-[var(--color-tinta-suave)]">
-              Paróquia Nossa Senhora
+            <span className="text-[11px] leading-tight font-medium tracking-[0.06em] text-[var(--color-tinta-suave)] uppercase">
+              Paróquia Nossa Senhora da
             </span>
-            <span className="text-base font-semibold leading-1.1 tracking-thighter text-[var(--color-azul-profundo)] sm:text-lg">
+            <span className="font-heading text-base leading-tight font-semibold tracking-tight text-[var(--color-azul-profundo)] sm:text-lg">
               Imaculada Conceição
             </span>
-            <span className="text-sm text-[var(--color-tinta-suave)]">
-              Aquidauana/MS
+            <span className="text-xs leading-tight text-[var(--color-tinta-suave)]">
+              Aquidauana · MS
             </span>
           </span>
         </Link>
