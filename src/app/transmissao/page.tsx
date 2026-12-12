@@ -120,13 +120,13 @@ export default async function TransmissaoPage({
                           alt={video.title}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                          className="h-full w-full object-cover transition-transform duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                         />
                         <span
                           aria-hidden="true"
                           className="absolute inset-0 flex items-center justify-center bg-[var(--color-azul-profundo)]/20 transition-colors group-hover:bg-[var(--color-azul-profundo)]/35"
                         >
-                          <span className="flex size-12 items-center justify-center rounded-full bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+                          <span className="flex size-12 items-center justify-center rounded-full bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105">
                             <PlayIcon
                               aria-hidden="true"
                               weight="fill"

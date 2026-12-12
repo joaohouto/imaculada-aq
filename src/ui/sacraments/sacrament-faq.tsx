@@ -39,7 +39,7 @@ export function SacramentFaq({
                 <CaretDownIcon
                   aria-hidden="true"
                   weight="regular"
-                  className={`size-5 shrink-0 text-[var(--color-azul-mariano)] transition-transform duration-200 ${
+                  className={`size-5 shrink-0 text-[var(--color-azul-mariano)] transition-transform duration-150 ease-[var(--ease-out)] ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 />

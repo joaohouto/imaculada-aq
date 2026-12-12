@@ -25,7 +25,7 @@ export function SiteHeader() {
   return (
     <header
       data-surface={isTransparentHero ? "dark" : undefined}
-      className={`z-40 w-full transition-all duration-300 motion-reduce:transition-none ${
+      className={`z-40 w-full transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--ease-out)] ${
         isHome
           ? isTransparentHero
             ? "fixed inset-x-0 top-0 border-b border-transparent bg-gradient-to-b from-[var(--color-azul-profundo)]/70 via-[var(--color-azul-profundo)]/30 to-transparent"
@@ -52,7 +52,7 @@ export function SiteHeader() {
             width={48}
             height={48}
             sizes="48px"
-            className={`h-11 w-auto shrink-0 object-contain transition-all duration-300 motion-reduce:transition-none sm:h-12 ${
+            className={`h-11 w-auto shrink-0 object-contain transition-[filter,opacity] duration-200 ease-[var(--ease-out)] sm:h-12 ${
               isTransparentHero ? "brightness-0 invert" : ""
             }`}
           />

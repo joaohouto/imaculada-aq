@@ -112,7 +112,7 @@ function EditLinkRow({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      className={`transition-all ${
+      className={`transition-[border-color,background-color,opacity] duration-150 ${
         isDragging ? "opacity-50" : ""
       } ${isDragOver ? "ring-2 ring-[var(--color-azul-mariano)]" : ""}`}
     >

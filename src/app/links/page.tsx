@@ -118,7 +118,7 @@ export default async function LinksPage({
               item.imageUrl && item.imageLayout === "banner",
             );
             const classes =
-              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-azul-mariano)]/60 hover:bg-[var(--color-marfim)] hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] shadow-xs transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] hover:border-[var(--color-azul-mariano)]/60 hover:bg-[var(--color-marfim)] hover:shadow-md";
 
             const cardContent = (
               <>
@@ -128,7 +128,7 @@ export default async function LinksPage({
                     alt=""
                     width={720}
                     className="aspect-[16/9] w-full"
-                    imgClassName="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    imgClassName="transition-transform duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                   />
                 )}
                 <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3">
@@ -153,13 +153,13 @@ export default async function LinksPage({
                     <ArrowSquareOutIcon
                       aria-hidden="true"
                       weight="light"
-                      className="size-5 shrink-0 text-[var(--color-tinta-suave)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--color-azul-mariano)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                      className="size-5 shrink-0 text-[var(--color-tinta-suave)] transition-[color,transform] duration-150 ease-[var(--ease-out)] group-hover:text-[var(--color-azul-mariano)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5"
                     />
                   ) : (
                     <ArrowRightIcon
                       aria-hidden="true"
                       weight="light"
-                      className="size-5 shrink-0 text-[var(--color-tinta-suave)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-azul-mariano)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                      className="size-5 shrink-0 text-[var(--color-tinta-suave)] transition-[color,transform] duration-150 ease-[var(--ease-out)] group-hover:text-[var(--color-azul-mariano)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
                     />
                   )}
                 </div>

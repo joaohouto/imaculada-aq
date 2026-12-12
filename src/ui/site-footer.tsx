@@ -150,12 +150,12 @@ export function SiteFooter({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-ouro-claro)]/35 bg-[var(--color-branco)]/[0.06] px-4 py-2 text-sm font-semibold text-[var(--color-branco)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-ouro-claro)]/15 hover:text-[var(--color-ouro-claro)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      className="group inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-ouro-claro)]/35 bg-[var(--color-branco)]/[0.06] px-4 py-2 text-sm font-semibold text-[var(--color-branco)] transition-colors duration-150 hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-ouro-claro)]/15 hover:text-[var(--color-ouro-claro)]"
                     >
                       <Icon
                         aria-hidden="true"
                         weight="light"
-                        className="size-4 shrink-0 text-[var(--color-ouro-claro)] transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        className="size-4 shrink-0 text-[var(--color-ouro-claro)]"
                       />
                       <span>{label}</span>
                     </a>
@@ -228,7 +228,7 @@ export function SiteFooter({
               <li className="pt-2">
                 <Link
                   href="/painel"
-                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-field)] border border-[var(--color-ouro-claro)]/45 bg-[var(--color-branco)]/[0.04] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-ouro-claro)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-ouro-claro)]/15 hover:text-[var(--color-branco)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-field)] border border-[var(--color-ouro-claro)]/45 bg-[var(--color-branco)]/[0.04] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-ouro-claro)] transition-colors duration-150 hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-ouro-claro)]/15 hover:text-[var(--color-branco)]"
                 >
                   <LockKeyIcon
                     aria-hidden="true"

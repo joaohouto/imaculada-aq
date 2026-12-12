@@ -98,7 +98,7 @@ export function SiteNav({ inverted = false }: SiteNavProps) {
             A Paróquia
             <CaretDownIcon
               aria-hidden="true"
-              className={`size-4 transition-transform ${parishOpen ? "rotate-180" : ""}`}
+              className={`size-4 transition-transform duration-150 ease-[var(--ease-out)] ${parishOpen ? "rotate-180" : ""}`}
             />
           </button>
 

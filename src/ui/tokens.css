@@ -34,6 +34,11 @@
   --radius-field: 8px;
   --radius-pill: 999px;
 
+  /* Curvas de animação (Emil Kowalski — ease-out forte para UI) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Tipografia (preenchida via next/font em src/app/layout.tsx) */
   --font-title: var(--font-cinzel), Georgia, serif;
   --font-body: var(--font-nunito), system-ui, sans-serif;

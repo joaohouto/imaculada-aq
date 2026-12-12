@@ -118,7 +118,7 @@ export default async function SacramentosIndexPage() {
               <Link
                 key={data.slug}
                 href={`/sacramentos/${data.slug}`}
-                className="group flex min-h-28 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-azul-mariano)] hover:shadow-sm"
+                className="group flex min-h-28 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-5 transition-colors duration-150 hover:border-[var(--color-azul-mariano)] hover:bg-[var(--color-marfim)]"
               >
                 <div className="space-y-1.5">
                   <p className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)] group-hover:text-[var(--color-azul-mariano)]">
@@ -133,7 +133,7 @@ export default async function SacramentosIndexPage() {
                   <ArrowRightIcon
                     aria-hidden="true"
                     weight="regular"
-                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                    className="size-4 transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
                   />
                 </span>
               </Link>
