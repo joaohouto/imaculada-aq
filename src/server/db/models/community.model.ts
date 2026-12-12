@@ -11,6 +11,7 @@ export interface CommunityDocument {
   };
   phone?: string;
   photoPublicId?: string;
+  photoUrl?: string;
   notes?: string;
   active: boolean;
   createdAt: Date;
@@ -34,11 +35,19 @@ const communitySchema = new Schema<CommunityDocument>(
     },
     phone: { type: String, trim: true },
     photoPublicId: { type: String, trim: true },
+    photoUrl: { type: String, trim: true },
     notes: { type: String, trim: true },
     active: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
+
+if (
+  mongoose.models.Community &&
+  !mongoose.models.Community.schema.path("photoUrl")
+) {
+  mongoose.deleteModel("Community");
+}
 
 export const CommunityModel: Model<CommunityDocument> =
   (mongoose.models.Community as Model<CommunityDocument> | undefined) ??

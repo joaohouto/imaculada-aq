@@ -22,6 +22,7 @@ export async function createPastoralAction(
       name: String(formData.get("name") ?? ""),
       kind: String(formData.get("kind") ?? "pastoral"),
       description: String(formData.get("description") ?? ""),
+      photoUrl: String(formData.get("photoUrl") ?? ""),
       publicContact: String(formData.get("publicContact") ?? ""),
       contactConsent: formData.get("contactConsent") === "on",
       active: true,
@@ -54,6 +55,7 @@ export async function updatePastoralAction(
       name: String(formData.get("name") ?? ""),
       kind: String(formData.get("kind") ?? "pastoral"),
       description: String(formData.get("description") ?? ""),
+      photoUrl: String(formData.get("photoUrl") ?? ""),
       publicContact: String(formData.get("publicContact") ?? ""),
       contactConsent: formData.get("contactConsent") === "on",
     });

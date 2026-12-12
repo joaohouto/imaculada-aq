@@ -20,6 +20,7 @@ function toPastoralDto(doc: PastoralDocument): PastoralDto {
     ...(doc.photoPublicId !== undefined
       ? { photoPublicId: doc.photoPublicId }
       : {}),
+    ...(doc.photoUrl !== undefined ? { photoUrl: doc.photoUrl } : {}),
     ...(doc.publicContact !== undefined
       ? { publicContact: doc.publicContact }
       : {}),

@@ -12,6 +12,7 @@ import {
 import type { PastoralKind } from "@/domain/enums";
 import { listPublicPastorals } from "@/server/services/pastoral-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -58,19 +59,35 @@ export default async function PastoraisPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           {pastorals.map((item) => (
             <Card key={item.id} className="flex flex-col justify-between">
-              <CardHeader>
-                <div>
-                  <Badge variant="secondary">{KIND_LABELS[item.kind]}</Badge>
-                </div>
-                <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                  {item.name}
-                </CardTitle>
-                {item.description && (
-                  <CardDescription className="text-base text-[var(--color-tinta)]">
-                    {item.description}
-                  </CardDescription>
+              <div>
+                {item.photoUrl && (
+                  <Link
+                    href={`/pastorais/${item.slug}`}
+                    aria-label={`Abrir pastoral: ${item.name}`}
+                    className="block"
+                  >
+                    <OptimizedImage
+                      src={item.photoUrl}
+                      alt={item.name}
+                      width={700}
+                      className="aspect-[16/9] w-full"
+                    />
+                  </Link>
                 )}
-              </CardHeader>
+                <CardHeader>
+                  <div>
+                    <Badge variant="secondary">{KIND_LABELS[item.kind]}</Badge>
+                  </div>
+                  <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                    {item.name}
+                  </CardTitle>
+                  {item.description && (
+                    <CardDescription className="text-base text-[var(--color-tinta)]">
+                      {item.description}
+                    </CardDescription>
+                  )}
+                </CardHeader>
+              </div>
               <CardContent>
                 <Link
                   href={`/pastorais/${item.slug}`}

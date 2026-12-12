@@ -35,6 +35,7 @@ import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { ArchFrame } from "@/ui/arch-frame";
 import { LivestreamSection } from "@/ui/livestream/livestream-section";
+import { OptimizedImage } from "@/ui/optimized-image";
 import { ScheduleToday } from "@/ui/schedule/schedule-today";
 import { SiteBanner } from "@/ui/site-banner";
 
@@ -326,14 +327,31 @@ export default async function HomePage({
             <div className="grid gap-5 md:grid-cols-3">
               {latestPosts.map((post) => (
                 <Card key={post.id} className="flex flex-col justify-between">
-                  <CardHeader>
-                    <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                      {post.title}
-                    </CardTitle>
-                    <CardDescription className="text-base text-[var(--color-tinta)]">
-                      {post.summary}
-                    </CardDescription>
-                  </CardHeader>
+                  <div>
+                    {post.coverPublicId &&
+                      post.coverPublicId.startsWith("https://") && (
+                        <Link
+                          href={`/noticias/${post.slug}`}
+                          aria-label={`Abrir notícia: ${post.title}`}
+                          className="block"
+                        >
+                          <OptimizedImage
+                            src={post.coverPublicId}
+                            alt={post.title}
+                            width={700}
+                            className="aspect-[16/9] w-full"
+                          />
+                        </Link>
+                      )}
+                    <CardHeader>
+                      <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                        {post.title}
+                      </CardTitle>
+                      <CardDescription className="text-base text-[var(--color-tinta)]">
+                        {post.summary}
+                      </CardDescription>
+                    </CardHeader>
+                  </div>
                   <CardContent>
                     <Link
                       href={`/noticias/${post.slug}`}

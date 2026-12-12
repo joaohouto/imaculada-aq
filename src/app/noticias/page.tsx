@@ -12,6 +12,7 @@ import {
 import { POST_CATEGORIES, type PostCategory } from "@/domain/enums";
 import { listPublicPosts } from "@/server/services/post-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -107,24 +108,41 @@ export default async function NoticiasPage({
           <div className="grid gap-5 sm:grid-cols-2">
             {posts.map((post) => (
               <Card key={post.id} className="flex flex-col justify-between">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">
-                      {CATEGORY_LABELS[post.category]}
-                    </Badge>
-                    {post.publishedAt && (
-                      <span className="text-xs text-[var(--color-tinta-suave)]">
-                        {formatPublishedDate(post.publishedAt)}
-                      </span>
+                <div>
+                  {post.coverPublicId &&
+                    post.coverPublicId.startsWith("https://") && (
+                      <Link
+                        href={`/noticias/${post.slug}`}
+                        aria-label={`Abrir notícia: ${post.title}`}
+                        className="block"
+                      >
+                        <OptimizedImage
+                          src={post.coverPublicId}
+                          alt={post.title}
+                          width={800}
+                          className="aspect-[16/9] w-full"
+                        />
+                      </Link>
                     )}
-                  </div>
-                  <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                    {post.title}
-                  </CardTitle>
-                  <CardDescription className="text-base text-[var(--color-tinta)]">
-                    {post.summary}
-                  </CardDescription>
-                </CardHeader>
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary">
+                        {CATEGORY_LABELS[post.category]}
+                      </Badge>
+                      {post.publishedAt && (
+                        <span className="text-xs text-[var(--color-tinta-suave)]">
+                          {formatPublishedDate(post.publishedAt)}
+                        </span>
+                      )}
+                    </div>
+                    <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                      {post.title}
+                    </CardTitle>
+                    <CardDescription className="text-base text-[var(--color-tinta)]">
+                      {post.summary}
+                    </CardDescription>
+                  </CardHeader>
+                </div>
                 <CardContent>
                   <Link
                     href={`/noticias/${post.slug}`}

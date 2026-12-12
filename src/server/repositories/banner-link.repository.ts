@@ -33,6 +33,7 @@ function toLinkItemDto(doc: LinkItemDocument): LinkItemDto {
     url: doc.url,
     ...(doc.icon !== undefined ? { icon: doc.icon } : {}),
     ...(doc.imageUrl !== undefined ? { imageUrl: doc.imageUrl } : {}),
+    imageLayout: doc.imageLayout === "banner" ? "banner" : "icon",
     order: doc.order,
     ...(doc.startDate !== undefined ? { startDate: doc.startDate } : {}),
     ...(doc.endDate !== undefined ? { endDate: doc.endDate } : {}),
@@ -143,6 +144,7 @@ export const linkItemRepository = {
           url: input.url,
           ...(input.icon !== undefined ? { icon: input.icon } : {}),
           ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+          imageLayout: input.imageLayout,
           order: input.order,
           ...(input.startDate !== undefined
             ? { startDate: input.startDate }
@@ -169,6 +171,19 @@ export const linkItemRepository = {
       .lean<LinkItemDocument>()
       .exec();
     return updated ? toLinkItemDto(updated) : null;
+  },
+
+  async reorder(orderedIds: readonly string[]): Promise<void> {
+    const validIds = orderedIds.filter((id) => Types.ObjectId.isValid(id));
+    if (validIds.length === 0) return;
+    await LinkItemModel.bulkWrite(
+      validIds.map((id, index) => ({
+        updateOne: {
+          filter: { _id: new Types.ObjectId(id) },
+          update: { $set: { order: index } },
+        },
+      })),
+    );
   },
 
   async setActive(id: string, active: boolean): Promise<LinkItemDto | null> {

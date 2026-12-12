@@ -16,6 +16,15 @@ export const createCommunitySchema = z.object({
     .optional(),
   phone: z.string().trim().max(40).optional(),
   photoPublicId: z.string().trim().max(200).optional(),
+  photoUrl: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z
+      .string()
+      .trim()
+      .url("Informe uma URL de imagem válida.")
+      .max(500)
+      .optional(),
+  ),
   notes: z.string().trim().max(1000).optional(),
   active: z.boolean().default(true),
 });

@@ -3,12 +3,13 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   ArrowSquareOutIcon,
-  ChurchIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { isValidCivilDate, toParishCivilDate } from "@/domain/time/civil-date";
+import type { LinkImageLayout } from "@/server/schemas/banner-link.schema";
 import { listPublicLinkItems } from "@/server/services/banner-link-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { LinkIcon } from "@/ui/links/link-icon";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ interface DisplayLinkItem {
   readonly url: string;
   readonly icon?: string;
   readonly imageUrl?: string;
+  readonly imageLayout?: LinkImageLayout;
 }
 
 const DEFAULT_FALLBACK_LINKS: readonly DisplayLinkItem[] = [
@@ -85,8 +87,16 @@ export default async function LinksPage({
     <section className="mx-auto flex min-h-dvh max-w-lg flex-col justify-between gap-8 px-4 py-12 text-center sm:px-6">
       <div className="space-y-8">
         <header className="space-y-3">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full border-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-ouro-claro)]">
-            <ChurchIcon aria-hidden="true" weight="light" className="size-8" />
+          <div className="mx-auto flex size-24 items-end justify-center overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icon.svg"
+              alt=""
+              aria-hidden="true"
+              width={80}
+              height={71}
+              className="h-auto w-full object-contain"
+            />
           </div>
           <div className="space-y-1">
             <h1 className="font-[family-name:var(--font-title)] text-2xl font-semibold uppercase tracking-wide text-[var(--color-azul-profundo)] sm:text-3xl">
@@ -102,26 +112,53 @@ export default async function LinksPage({
           {items.map((item) => {
             const isExternal =
               item.url.startsWith("http://") || item.url.startsWith("https://");
+            const isBanner = Boolean(
+              item.imageUrl && item.imageLayout === "banner",
+            );
             const classes =
-              "group flex min-h-14 w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--color-azul-mariano)] bg-[var(--color-branco)] px-4 py-3 text-left text-base font-semibold text-[var(--color-azul-profundo)] transition-colors hover:bg-[var(--color-azul-mariano)] hover:text-[var(--color-branco)]";
+              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-azul-mariano)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] transition-colors hover:bg-[var(--color-azul-mariano)] hover:text-[var(--color-branco)]";
 
-            const leadingContent = (
-              <span className="flex items-center gap-3">
-                {item.imageUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
+            const cardContent = (
+              <>
+                {isBanner && item.imageUrl && (
+                  <OptimizedImage
                     src={item.imageUrl}
                     alt=""
-                    aria-hidden="true"
-                    className="size-10 shrink-0 rounded-[var(--radius-field)] object-cover"
+                    width={720}
+                    className="aspect-[16/9] w-full"
                   />
-                ) : item.icon ? (
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-field)] bg-[var(--color-pedra)] text-[var(--color-azul-mariano)] group-hover:bg-[var(--color-azul-profundo)] group-hover:text-[var(--color-ouro-claro)]">
-                    <LinkIcon name={item.icon} className="size-5" />
+                )}
+                <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3">
+                  <span className="flex items-center gap-3">
+                    {item.imageUrl && !isBanner ? (
+                      <OptimizedImage
+                        src={item.imageUrl}
+                        alt=""
+                        width={96}
+                        className="size-10 shrink-0 rounded-[var(--radius-field)]"
+                      />
+                    ) : item.icon ? (
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-field)] bg-[var(--color-pedra)] text-[var(--color-azul-mariano)] group-hover:bg-[var(--color-azul-profundo)] group-hover:text-[var(--color-ouro-claro)]">
+                        <LinkIcon name={item.icon} className="size-5" />
+                      </span>
+                    ) : null}
+                    <span>{item.label}</span>
                   </span>
-                ) : null}
-                <span>{item.label}</span>
-              </span>
+                  {isExternal ? (
+                    <ArrowSquareOutIcon
+                      aria-hidden="true"
+                      weight="light"
+                      className="size-5 shrink-0"
+                    />
+                  ) : (
+                    <ArrowRightIcon
+                      aria-hidden="true"
+                      weight="light"
+                      className="size-5 shrink-0"
+                    />
+                  )}
+                </div>
+              </>
             );
 
             if (isExternal) {
@@ -133,24 +170,14 @@ export default async function LinksPage({
                   rel="noopener noreferrer"
                   className={classes}
                 >
-                  {leadingContent}
-                  <ArrowSquareOutIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5 shrink-0"
-                  />
+                  {cardContent}
                 </a>
               );
             }
 
             return (
               <Link key={item.id} href={item.url} className={classes}>
-                {leadingContent}
-                <ArrowRightIcon
-                  aria-hidden="true"
-                  weight="light"
-                  className="size-5 shrink-0"
-                />
+                {cardContent}
               </Link>
             );
           })}

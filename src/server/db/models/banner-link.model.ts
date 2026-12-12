@@ -37,6 +37,7 @@ export interface LinkItemDocument {
   url: string;
   icon?: string;
   imageUrl?: string;
+  imageLayout?: "icon" | "banner";
   order: number;
   startDate?: string;
   endDate?: string;
@@ -51,6 +52,11 @@ const linkItemSchema = new Schema<LinkItemDocument>(
     url: { type: String, required: true, trim: true },
     icon: { type: String, trim: true },
     imageUrl: { type: String, trim: true },
+    imageLayout: {
+      type: String,
+      enum: ["icon", "banner"],
+      default: "icon",
+    },
     order: { type: Number, required: true, default: 0 },
     startDate: { type: String, trim: true },
     endDate: { type: String, trim: true },
@@ -63,7 +69,8 @@ linkItemSchema.index({ active: 1, order: 1 });
 
 if (
   mongoose.models.LinkItem &&
-  !mongoose.models.LinkItem.schema.path("imageUrl")
+  (!mongoose.models.LinkItem.schema.path("imageUrl") ||
+    !mongoose.models.LinkItem.schema.path("imageLayout"))
 ) {
   mongoose.deleteModel("LinkItem");
 }

@@ -85,40 +85,51 @@ export function SiteFooter({
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-1.5">
-              <p className="font-[family-name:var(--font-title)] text-lg font-semibold leading-snug text-[var(--color-branco)] text-balance">
-                {officialName}
-              </p>
-              <p className="text-sm font-medium text-[var(--color-ouro-claro)]">
-                Aquidauana-MS · Diocese de Jardim
-              </p>
-              <p className="text-sm text-[var(--color-branco)]/90">
-                Missionários Redentoristas (C.Ss.R.)
-              </p>
-              {(phone || cnpj) && (
-                <div className="space-y-1 pt-1 text-sm text-[var(--color-branco)]/90">
-                  {phone && (
-                    <p className="flex items-center gap-2">
-                      <PhoneIcon
-                        aria-hidden="true"
-                        weight="light"
-                        className="size-4 shrink-0 text-[var(--color-ouro-claro)]"
-                      />
-                      <a
-                        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                        className="underline-offset-4 hover:text-[var(--color-ouro-claro)] hover:underline"
-                      >
-                        {phone}
-                      </a>
-                    </p>
-                  )}
-                  {cnpj && (
-                    <p className="text-xs text-[var(--color-branco)]/80">
-                      CNPJ: {cnpj}
-                    </p>
-                  )}
-                </div>
-              )}
+            <div className="space-y-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icon.svg"
+                alt=""
+                aria-hidden="true"
+                width={72}
+                height={64}
+                className="h-16 w-auto object-contain brightness-0 invert opacity-65"
+              />
+              <div className="space-y-1.5">
+                <p className="font-[family-name:var(--font-title)] text-lg font-semibold leading-snug text-[var(--color-branco)] text-balance">
+                  {officialName}
+                </p>
+                <p className="text-sm font-medium text-[var(--color-ouro-claro)]">
+                  Aquidauana-MS · Diocese de Jardim
+                </p>
+                <p className="text-sm text-[var(--color-branco)]/90">
+                  Missionários Redentoristas (C.Ss.R.)
+                </p>
+                {(phone || cnpj) && (
+                  <div className="space-y-1 pt-1 text-sm text-[var(--color-branco)]/90">
+                    {phone && (
+                      <p className="flex items-center gap-2">
+                        <PhoneIcon
+                          aria-hidden="true"
+                          weight="light"
+                          className="size-4 shrink-0 text-[var(--color-ouro-claro)]"
+                        />
+                        <a
+                          href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                          className="underline-offset-4 hover:text-[var(--color-ouro-claro)] hover:underline"
+                        >
+                          {phone}
+                        </a>
+                      </p>
+                    )}
+                    {cnpj && (
+                      <p className="text-xs text-[var(--color-branco)]/80">
+                        CNPJ: {cnpj}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             {socialLinks.length > 0 && (
@@ -227,7 +238,24 @@ export function SiteFooter({
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-branco)]/15 pt-6 text-xs text-[var(--color-ouro-claro)]">
           <p>{officialName} · Aquidauana-MS</p>
-          <p>Mantido pela Pascom</p>
+          <p>Sempre sob a proteção de Jesus Cristo.</p>
+
+          <a
+            href="https://joaocouto.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Desenvolvido por joaocouto.com"
+            className="inline-flex min-h-8 items-center opacity-55 transition-opacity hover:opacity-90"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/joaocouto.svg"
+              alt="joaocouto.com"
+              width={121}
+              height={16}
+              className="h-3 w-auto shrink-0 object-contain brightness-0 invert"
+            />
+          </a>
         </div>
       </div>
     </footer>

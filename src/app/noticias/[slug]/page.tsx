@@ -7,6 +7,7 @@ import type { PostCategory } from "@/domain/enums";
 import { buildArticleJsonLd } from "@/lib/seo";
 import { getPublicPostBySlug } from "@/server/services/post-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -86,11 +87,12 @@ export default async function NoticiaDetailPage({
 
         {post.coverPublicId && post.coverPublicId.startsWith("https://") && (
           <figure className="mb-8 overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <OptimizedImage
               src={post.coverPublicId}
               alt={post.title}
-              className="max-h-[420px] w-full object-cover"
+              width={1200}
+              priority
+              className="aspect-[16/9] max-h-[420px] w-full"
             />
           </figure>
         )}

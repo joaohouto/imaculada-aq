@@ -6,6 +6,7 @@ import { requireAuth } from "@/server/auth/session";
 import { connectDb } from "@/server/db/connect";
 import {
   createLinkItem,
+  reorderLinkItems,
   setLinkItemActive,
   updateLinkItem,
   updateLinkItemOrder,
@@ -25,6 +26,7 @@ export async function createLinkItemAction(
       url: String(formData.get("url") ?? ""),
       icon: String(formData.get("icon") ?? ""),
       imageUrl: String(formData.get("imageUrl") ?? ""),
+      imageLayout: String(formData.get("imageLayout") ?? "icon"),
       order: Number(formData.get("order") ?? 0),
       startDate: String(formData.get("startDate") ?? ""),
       endDate: String(formData.get("endDate") ?? ""),
@@ -58,6 +60,7 @@ export async function updateLinkItemAction(
       url: String(formData.get("url") ?? ""),
       icon: String(formData.get("icon") ?? ""),
       imageUrl: String(formData.get("imageUrl") ?? ""),
+      imageLayout: String(formData.get("imageLayout") ?? "icon"),
       order: Number(formData.get("order") ?? 0),
       startDate: String(formData.get("startDate") ?? ""),
       endDate: String(formData.get("endDate") ?? ""),
@@ -95,6 +98,29 @@ export async function updateLinkItemOrderAction(
 
   revalidatePath("/links");
   revalidatePath("/painel/links");
+}
+
+export async function reorderLinkItemsAction(
+  orderedIds: string[],
+): Promise<FormActionState> {
+  const actor = await requireAuth();
+  await connectDb();
+
+  try {
+    await reorderLinkItems(actor, orderedIds);
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof AppError
+          ? error.message
+          : "Não foi possível salvar a nova ordem.",
+      submittedAt: Date.now(),
+    };
+  }
+
+  revalidatePath("/links");
+  revalidatePath("/painel/links");
+  return;
 }
 
 export async function toggleLinkItemActiveAction(

@@ -8,6 +8,7 @@ import { formatTimePtBr, toParishCivilDate } from "@/domain/time/civil-date";
 import { getPublicCommunityBySlug } from "@/server/services/community-service";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 import { ScheduleToday } from "@/ui/schedule/schedule-today";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +78,16 @@ export default async function ComunidadeDetailPage({
       ]}
     >
       <div className="space-y-8">
+        {community.photoUrl && (
+          <OptimizedImage
+            src={community.photoUrl}
+            alt={community.name}
+            width={1100}
+            priority
+            className="aspect-[16/9] w-full max-w-2xl rounded-[var(--radius-card)] border border-[var(--color-borda)]"
+          />
+        )}
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">

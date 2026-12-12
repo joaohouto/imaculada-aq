@@ -34,6 +34,7 @@ export async function saveCommunityAction(
       address: String(formData.get("address") ?? ""),
       ...(geo ? { geo } : {}),
       phone: String(formData.get("phone") ?? ""),
+      photoUrl: String(formData.get("photoUrl") ?? ""),
       notes: String(formData.get("notes") ?? ""),
       active: true,
     });
@@ -66,6 +67,7 @@ export async function updateCommunityAction(
       address: String(formData.get("address") ?? ""),
       ...(geo ? { geo } : {}),
       phone: String(formData.get("phone") ?? ""),
+      photoUrl: String(formData.get("photoUrl") ?? ""),
       notes: String(formData.get("notes") ?? ""),
       active: true,
     });

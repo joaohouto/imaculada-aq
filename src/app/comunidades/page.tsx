@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { listPublicCommunities } from "@/server/services/community-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -43,19 +44,35 @@ export default async function ComunidadesPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           {communities.map((community) => (
             <Card key={community.id} className="flex flex-col justify-between">
-              <CardHeader>
-                <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                  {community.name}
-                </CardTitle>
-                <CardDescription className="flex items-start gap-1.5 text-base text-[var(--color-tinta-suave)]">
-                  <MapPinIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="mt-1 size-4 shrink-0"
-                  />
-                  <span>{community.address || "Aquidauana-MS"}</span>
-                </CardDescription>
-              </CardHeader>
+              <div>
+                {community.photoUrl && (
+                  <Link
+                    href={`/comunidades/${community.slug}`}
+                    aria-label={`Abrir comunidade: ${community.name}`}
+                    className="block"
+                  >
+                    <OptimizedImage
+                      src={community.photoUrl}
+                      alt={community.name}
+                      width={700}
+                      className="aspect-[16/9] w-full"
+                    />
+                  </Link>
+                )}
+                <CardHeader>
+                  <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+                    {community.name}
+                  </CardTitle>
+                  <CardDescription className="flex items-start gap-1.5 text-base text-[var(--color-tinta-suave)]">
+                    <MapPinIcon
+                      aria-hidden="true"
+                      weight="light"
+                      className="mt-1 size-4 shrink-0"
+                    />
+                    <span>{community.address || "Aquidauana-MS"}</span>
+                  </CardDescription>
+                </CardHeader>
+              </div>
               <CardContent>
                 <Link
                   href={`/comunidades/${community.slug}`}

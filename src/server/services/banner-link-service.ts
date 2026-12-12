@@ -236,6 +236,36 @@ export async function updateLinkItemOrder(
   );
 }
 
+export async function reorderLinkItems(
+  actor: PermissionUser | null | undefined,
+  orderedIds: readonly string[],
+): Promise<void> {
+  if (!actor || !can(actor, "update", { type: "link_item" })) {
+    throw new ForbiddenError("Você não tem permissão para reordenar links.");
+  }
+
+  const cleanIds = orderedIds
+    .map((id) => String(id).trim())
+    .filter((id) => id.length > 0);
+
+  if (cleanIds.length === 0) return;
+
+  await withAudit(
+    {
+      actorId: actor.id,
+      action: "update",
+      entityType: "link_item",
+      getEntityId: () => cleanIds[0] ?? "reorder",
+      getSummary: () =>
+        `Ordem dos botões do linktree reorganizada (${cleanIds.length} itens).`,
+    },
+    async () => {
+      await linkItemRepository.reorder(cleanIds);
+      return true;
+    },
+  );
+}
+
 export async function setLinkItemActive(
   actor: PermissionUser | null | undefined,
   id: string,

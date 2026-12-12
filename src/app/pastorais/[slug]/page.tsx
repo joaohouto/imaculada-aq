@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PastoralKind } from "@/domain/enums";
 import { getPublicPastoralBySlug } from "@/server/services/pastoral-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,16 @@ export default async function PastoralDetailPage({
     >
       <div className="space-y-6">
         <Badge variant="secondary">{KIND_LABELS[pastoral.kind]}</Badge>
+
+        {pastoral.photoUrl && (
+          <OptimizedImage
+            src={pastoral.photoUrl}
+            alt={pastoral.name}
+            width={1100}
+            priority
+            className="aspect-[16/9] w-full max-w-2xl rounded-[var(--radius-card)] border border-[var(--color-borda)]"
+          />
+        )}
 
         {pastoral.description && (
           <p className="max-w-[68ch] text-lg leading-relaxed text-[var(--color-tinta)]">

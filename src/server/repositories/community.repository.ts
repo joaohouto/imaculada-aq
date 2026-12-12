@@ -22,6 +22,7 @@ function toCommunityDto(doc: CommunityDocument): CommunityDto {
     ...(doc.photoPublicId !== undefined
       ? { photoPublicId: doc.photoPublicId }
       : {}),
+    ...(doc.photoUrl !== undefined ? { photoUrl: doc.photoUrl } : {}),
     ...(doc.notes !== undefined ? { notes: doc.notes } : {}),
     active: doc.active,
     createdAt: doc.createdAt,
@@ -69,6 +70,7 @@ export const communityRepository = {
           geo: input.geo,
           phone: input.phone,
           photoPublicId: input.photoPublicId,
+          photoUrl: input.photoUrl,
           notes: input.notes,
           active: input.active,
         },

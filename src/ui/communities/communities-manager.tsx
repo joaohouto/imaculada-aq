@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CommunityDto } from "@/server/schemas/community.schema";
 import { CreateDialog } from "@/ui/forms/create-dialog";
+import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import {
   FormFeedback,
   INITIAL_FORM_STATE,
@@ -153,6 +154,16 @@ function EditCommunityRow({
             </div>
 
             <div className="sm:col-span-2">
+              <ImageUploadField
+                id={`edit-comm-photo-${community.id}`}
+                name="photoUrl"
+                folder="institutional"
+                label="Foto da comunidade (opcional)"
+                defaultValue={community.photoUrl ?? ""}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
               <Button type="submit" disabled={pending}>
                 {pending ? "Salvando..." : "Salvar alterações"}
               </Button>
@@ -255,6 +266,15 @@ export function CommunitiesManager({
                 value={geoLng}
                 onChange={(e) => setGeoLng(e.target.value)}
                 className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <ImageUploadField
+                id="comm-photo"
+                name="photoUrl"
+                folder="institutional"
+                label="Foto da comunidade (opcional)"
               />
             </div>
 

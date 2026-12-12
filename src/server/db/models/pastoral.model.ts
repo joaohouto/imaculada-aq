@@ -8,6 +8,7 @@ export interface PastoralDocument {
   kind: PastoralKind;
   description: string;
   photoPublicId?: string;
+  photoUrl?: string;
   publicContact?: string;
   contactConsent: boolean;
   active: boolean;
@@ -33,12 +34,20 @@ const pastoralSchema = new Schema<PastoralDocument>(
     },
     description: { type: String, default: "", trim: true },
     photoPublicId: { type: String, trim: true },
+    photoUrl: { type: String, trim: true },
     publicContact: { type: String, trim: true },
     contactConsent: { type: Boolean, default: false },
     active: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
+
+if (
+  mongoose.models.Pastoral &&
+  !mongoose.models.Pastoral.schema.path("photoUrl")
+) {
+  mongoose.deleteModel("Pastoral");
+}
 
 export const PastoralModel: Model<PastoralDocument> =
   (mongoose.models.Pastoral as Model<PastoralDocument> | undefined) ??

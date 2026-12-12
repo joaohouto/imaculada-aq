@@ -5,6 +5,7 @@ import { listPanelLinkItems } from "@/server/services/banner-link-service";
 import { LinksManager } from "@/ui/links/links-manager";
 import {
   createLinkItemAction,
+  reorderLinkItemsAction,
   toggleLinkItemActiveAction,
   updateLinkItemAction,
 } from "./actions";
@@ -32,6 +33,7 @@ export default async function PanelLinksPage() {
         items={items}
         createAction={createLinkItemAction}
         updateAction={updateLinkItemAction}
+        reorderAction={reorderLinkItemsAction}
         toggleActiveAction={toggleLinkItemActiveAction}
       />
     </section>

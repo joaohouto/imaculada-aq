@@ -11,6 +11,7 @@ import { getSessionUser } from "@/server/auth/session";
 import { listPanelPastorals } from "@/server/services/pastoral-service";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { FormSelect } from "@/ui/forms/form-select";
+import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
 import { createPastoralAction, updatePastoralAction } from "./actions";
 
@@ -91,6 +92,14 @@ export default async function PanelPastoralsPage() {
                     name="description"
                     placeholder="O que esta pastoral realiza na paróquia"
                     className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <ImageUploadField
+                    id="pastoral-photo"
+                    name="photoUrl"
+                    folder="institutional"
+                    label="Imagem da pastoral (opcional)"
                   />
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
@@ -174,6 +183,15 @@ export default async function PanelPastoralsPage() {
                     name="description"
                     defaultValue={item.description}
                     className="min-h-11 bg-[var(--color-branco)]"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <ImageUploadField
+                    id={`photo-${item.id}`}
+                    name="photoUrl"
+                    folder="institutional"
+                    label="Imagem da pastoral (opcional)"
+                    defaultValue={item.photoUrl ?? ""}
                   />
                 </div>
                 <div className="space-y-1 sm:col-span-2">

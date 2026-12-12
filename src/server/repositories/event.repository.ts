@@ -55,9 +55,9 @@ function toOccurrenceDto(doc: EventOccurrenceDocument): EventOccurrenceDto {
     ...(doc.endTime !== undefined ? { endTime: doc.endTime } : {}),
     ...(doc.location !== undefined ? { location: doc.location } : {}),
     status: doc.status,
-    program: doc.program.map((day) => ({
+    program: (doc.program ?? []).map((day) => ({
       dayLabel: day.dayLabel,
-      items: [...day.items],
+      items: [...(day.items ?? [])],
     })),
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,

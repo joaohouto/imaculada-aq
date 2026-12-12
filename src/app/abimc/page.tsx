@@ -15,6 +15,7 @@ import {
 import { loadMdxDocument } from "@/lib/mdx";
 import { listPublicPosts } from "@/server/services/post-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
+import { OptimizedImage } from "@/ui/optimized-image";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +58,21 @@ export default async function AbimcPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {pinnedCampaigns.map((post) => (
               <Card key={post.id} className="bg-[var(--color-branco)]">
+                {post.coverPublicId &&
+                  post.coverPublicId.startsWith("https://") && (
+                    <Link
+                      href={`/noticias/${post.slug}`}
+                      aria-label={`Abrir campanha: ${post.title}`}
+                      className="block"
+                    >
+                      <OptimizedImage
+                        src={post.coverPublicId}
+                        alt={post.title}
+                        width={700}
+                        className="aspect-[16/9] w-full"
+                      />
+                    </Link>
+                  )}
                 <CardHeader>
                   <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
                     {post.title}

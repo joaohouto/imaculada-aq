@@ -55,6 +55,9 @@ export interface BannerDto {
   readonly updatedAt: Date;
 }
 
+export const LINK_IMAGE_LAYOUTS = ["icon", "banner"] as const;
+export type LinkImageLayout = (typeof LINK_IMAGE_LAYOUTS)[number];
+
 export const createLinkItemSchema = z
   .object({
     label: z.string().trim().min(2, "Informe o rótulo do botão.").max(80),
@@ -85,6 +88,7 @@ export const createLinkItemSchema = z
         )
         .optional(),
     ),
+    imageLayout: z.enum(LINK_IMAGE_LAYOUTS).default("icon"),
     order: z.coerce.number().int().min(0).max(999).default(0),
     startDate: z.preprocess(
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
@@ -114,6 +118,7 @@ export interface LinkItemDto {
   readonly url: string;
   readonly icon?: string;
   readonly imageUrl?: string;
+  readonly imageLayout: LinkImageLayout;
   readonly order: number;
   readonly startDate?: string;
   readonly endDate?: string;
