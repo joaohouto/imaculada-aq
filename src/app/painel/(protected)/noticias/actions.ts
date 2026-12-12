@@ -19,6 +19,7 @@ function revalidatePostPages(slug?: string): void {
   revalidatePath("/");
   revalidatePath("/noticias");
   revalidatePath("/abimc");
+  revalidatePath("/sacramentos");
   revalidatePath("/painel/noticias");
   if (slug) {
     revalidatePath(`/noticias/${slug}`);
@@ -49,6 +50,8 @@ export async function createPostAction(
       coverPublicId: String(formData.get("coverPublicId") ?? ""),
       coverAlt: String(formData.get("coverAlt") ?? ""),
       category: String(formData.get("category") ?? "news"),
+      sacramentSlug: String(formData.get("sacramentSlug") ?? ""),
+      expiresAt: String(formData.get("expiresAt") ?? ""),
       ...(pastoralId ? { pastoralId } : {}),
       pinned: formData.get("pinned") === "on",
     });
@@ -92,6 +95,8 @@ export async function updatePostAction(
       coverPublicId: String(formData.get("coverPublicId") ?? ""),
       coverAlt: String(formData.get("coverAlt") ?? ""),
       category: String(formData.get("category") ?? "news"),
+      sacramentSlug: String(formData.get("sacramentSlug") ?? ""),
+      expiresAt: String(formData.get("expiresAt") ?? ""),
       pinned: formData.get("pinned") === "on",
     });
     slug = updated.slug;

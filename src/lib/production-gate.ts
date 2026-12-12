@@ -7,7 +7,11 @@ export interface ContentGateViolation {
   readonly match: string;
 }
 
-const GATE_PATTERNS = [/TODO\(conteudo\)/i, /<ContentPending\b/];
+const GATE_PATTERNS = [
+  /TODO\(conteudo\)/i,
+  /<ContentPending\b/,
+  /^status:\s*draft\s*$/i,
+];
 
 function walkFiles(dir: string, exts: readonly string[]): string[] {
   if (!fs.existsSync(dir)) return [];

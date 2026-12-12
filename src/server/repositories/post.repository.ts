@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import type { ContentStatus, PostCategory } from "@/domain/enums";
+import type { SacramentSlug } from "@/domain/sacraments/schema";
 import { ConflictError } from "@/lib/errors";
 import { PostModel, type PostDocument } from "@/server/db/models/post.model";
 import type { PostDto } from "@/server/schemas/post.schema";
@@ -16,6 +17,10 @@ function toPostDto(doc: PostDocument): PostDto {
       : {}),
     ...(doc.coverAlt !== undefined ? { coverAlt: doc.coverAlt } : {}),
     category: doc.category,
+    ...(doc.sacramentSlug !== undefined
+      ? { sacramentSlug: doc.sacramentSlug as SacramentSlug }
+      : {}),
+    ...(doc.expiresAt !== undefined ? { expiresAt: doc.expiresAt } : {}),
     ...(doc.pastoralId !== undefined
       ? { pastoralId: doc.pastoralId.toString() }
       : {}),
@@ -64,6 +69,9 @@ export const postRepository = {
   async listPublished(filter?: {
     readonly category?: PostCategory;
     readonly pinnedOnly?: boolean;
+    readonly sacramentSlug?: SacramentSlug;
+    readonly anySacrament?: boolean;
+    readonly activeOnDate?: string;
     readonly limit?: number;
   }): Promise<PostDto[]> {
     const query: Record<string, unknown> = { status: "published" };
@@ -72,6 +80,19 @@ export const postRepository = {
     }
     if (filter?.pinnedOnly) {
       query.pinned = true;
+    }
+    if (filter?.sacramentSlug) {
+      query.sacramentSlug = filter.sacramentSlug;
+    } else if (filter?.anySacrament) {
+      query.sacramentSlug = { $exists: true, $ne: null };
+    }
+    if (filter?.activeOnDate) {
+      query.$or = [
+        { expiresAt: { $exists: false } },
+        { expiresAt: null },
+        { expiresAt: "" },
+        { expiresAt: { $gte: filter.activeOnDate } },
+      ];
     }
 
     let cursor = PostModel.find(query).sort({ pinned: -1, publishedAt: -1 });
@@ -109,6 +130,8 @@ export const postRepository = {
     readonly coverPublicId?: string;
     readonly coverAlt?: string;
     readonly category: PostCategory;
+    readonly sacramentSlug?: SacramentSlug;
+    readonly expiresAt?: string;
     readonly pastoralId?: string;
     readonly authorId: string;
     readonly status: ContentStatus;
@@ -126,6 +149,12 @@ export const postRepository = {
           : {}),
         ...(input.coverAlt !== undefined ? { coverAlt: input.coverAlt } : {}),
         category: input.category,
+        ...(input.sacramentSlug !== undefined
+          ? { sacramentSlug: input.sacramentSlug }
+          : {}),
+        ...(input.expiresAt !== undefined
+          ? { expiresAt: input.expiresAt }
+          : {}),
         ...(input.pastoralId !== undefined
           ? { pastoralId: new Types.ObjectId(input.pastoralId) }
           : {}),
@@ -155,6 +184,8 @@ export const postRepository = {
       readonly coverPublicId?: string;
       readonly coverAlt?: string;
       readonly category: PostCategory;
+      readonly sacramentSlug?: SacramentSlug;
+      readonly expiresAt?: string;
       readonly status: ContentStatus;
       readonly publishedAt?: Date;
       readonly pinned: boolean;

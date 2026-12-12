@@ -165,7 +165,7 @@ export default async function HomePage({
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-4 px-4 pt-24 pb-12 sm:gap-6 sm:px-6 sm:pt-28 sm:pb-20">
-          <span className="font-[family-name:var(--font-accent)] text-4xl font-semibold text-[var(--color-ouro-claro)] [text-shadow:0_2px_14px_rgba(16,42,82,0.92)] sm:text-7xl">
+          <span className="font-[family-name:var(--font-accent)] text-4xl text-[var(--color-ouro-claro)] [text-shadow:0_2px_14px_rgba(16,42,82,0.92)] sm:text-7xl">
             Venha rezar conosco
           </span>
           <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-[1.75rem] leading-tight font-semibold uppercase tracking-[0.02em] text-[var(--color-branco)] drop-shadow-[0_2px_12px_rgba(16,42,82,0.5)] text-balance sm:text-5xl">

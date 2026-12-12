@@ -6,10 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { POST_CATEGORIES, type PostCategory } from "@/domain/enums";
+import { SACRAMENT_LABELS, SACRAMENT_SLUGS } from "@/domain/sacraments/schema";
 import { ForbiddenError, NotFoundError } from "@/lib/errors";
 import { getSessionUser } from "@/server/auth/session";
 import { getPanelPostById } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
+import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
@@ -115,6 +117,37 @@ export default async function EditPanelPostPage({
                   className="size-5 accent-[var(--color-azul-mariano)]"
                 />
                 <Label htmlFor="edit-pinned">Fixar em destaque</Label>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-sacrament">
+                  Ligar a um sacramento (opcional)
+                </Label>
+                <FormSelect
+                  id="edit-sacrament"
+                  name="sacramentSlug"
+                  defaultValue={post.sacramentSlug ?? ""}
+                  options={[
+                    { value: "", label: "Nenhum sacramento" },
+                    ...SACRAMENT_SLUGS.map((slug) => ({
+                      value: slug,
+                      label: SACRAMENT_LABELS[slug],
+                    })),
+                  ]}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-expires">
+                  Mostrar aviso até (opcional)
+                </Label>
+                <DatePicker
+                  id="edit-expires"
+                  name="expiresAt"
+                  defaultValue={post.expiresAt ?? ""}
+                />
               </div>
             </div>
 

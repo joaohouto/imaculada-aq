@@ -1,6 +1,8 @@
 import type { PostCategory } from "@/domain/enums";
 import { can, type PermissionUser } from "@/domain/permissions/can";
+import type { SacramentSlug } from "@/domain/sacraments/schema";
 import { resolveUniqueSlug } from "@/domain/slug/slugify";
+import { toParishCivilDate } from "@/domain/time/civil-date";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { withAudit } from "@/server/audit/audit-service";
 import { connectDb, isDbConnected } from "@/server/db/connect";
@@ -54,6 +56,41 @@ export async function listPublicPosts(filter?: {
       await connectDb();
     }
     return await postRepository.listPublished(filter);
+  } catch {
+    return [];
+  }
+}
+
+export async function listActiveSacramentNotices(
+  sacramentSlug: SacramentSlug,
+  todayCivil: string = toParishCivilDate(new Date()),
+  limit = 3,
+): Promise<PostDto[]> {
+  if (!isDbConnected() && !process.env.MONGODB_URI) return [];
+  try {
+    if (!isDbConnected()) await connectDb();
+    return await postRepository.listPublished({
+      sacramentSlug,
+      activeOnDate: todayCivil,
+      limit,
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function listAllActiveSacramentNotices(
+  todayCivil: string = toParishCivilDate(new Date()),
+  limit = 4,
+): Promise<PostDto[]> {
+  if (!isDbConnected() && !process.env.MONGODB_URI) return [];
+  try {
+    if (!isDbConnected()) await connectDb();
+    return await postRepository.listPublished({
+      anySacrament: true,
+      activeOnDate: todayCivil,
+      limit,
+    });
   } catch {
     return [];
   }
@@ -169,6 +206,12 @@ export async function createPost(
           ? { coverAlt: parsed.data.coverAlt }
           : {}),
         category: parsed.data.category,
+        ...(parsed.data.sacramentSlug !== undefined
+          ? { sacramentSlug: parsed.data.sacramentSlug }
+          : {}),
+        ...(parsed.data.expiresAt !== undefined
+          ? { expiresAt: parsed.data.expiresAt }
+          : {}),
         ...(parsed.data.pastoralId !== undefined
           ? { pastoralId: parsed.data.pastoralId }
           : {}),
@@ -213,6 +256,8 @@ export async function updatePost(
     coverPublicId?: string;
     coverAlt?: string;
     category?: PostCategory;
+    sacramentSlug?: SacramentSlug;
+    expiresAt?: string;
     pinned?: boolean;
   } = {};
   if (parsed.data.title !== undefined) {
@@ -249,6 +294,12 @@ export async function updatePost(
   }
   if (parsed.data.category !== undefined) {
     updatePayload.category = parsed.data.category;
+  }
+  if (parsed.data.sacramentSlug !== undefined) {
+    updatePayload.sacramentSlug = parsed.data.sacramentSlug;
+  }
+  if (parsed.data.expiresAt !== undefined) {
+    updatePayload.expiresAt = parsed.data.expiresAt;
   }
   if (parsed.data.pinned !== undefined) {
     updatePayload.pinned = parsed.data.pinned;

@@ -253,7 +253,6 @@ export function SiteFooter({
             href="https://joaocouto.com"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Desenvolvido por joaocouto.com"
             className="inline-flex min-h-8 items-center gap-2 opacity-65 transition-opacity hover:opacity-100"
           >
             <span className="text-[11px] text-[var(--color-branco)]/75">

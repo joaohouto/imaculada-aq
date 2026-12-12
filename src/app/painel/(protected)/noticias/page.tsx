@@ -4,10 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { POST_CATEGORIES, type PostCategory } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
+import { SACRAMENT_LABELS, SACRAMENT_SLUGS } from "@/domain/sacraments/schema";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelPosts } from "@/server/services/post-service";
 import { RichTextEditor } from "@/ui/editor/rich-text-editor";
 import { CreateDialog } from "@/ui/forms/create-dialog";
+import { DatePicker } from "@/ui/forms/date-picker";
 import { FormSelect } from "@/ui/forms/form-select";
 import { ImageUploadField } from "@/ui/forms/image-upload-field";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
@@ -121,6 +123,31 @@ export default async function PanelPostsPage() {
                   <Label htmlFor="post-pinned">
                     Fixar em destaque (ex.: campanhas da ABIMC)
                   </Label>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="post-sacrament">
+                    Ligar a um sacramento (opcional)
+                  </Label>
+                  <FormSelect
+                    id="post-sacrament"
+                    name="sacramentSlug"
+                    defaultValue=""
+                    options={[
+                      { value: "", label: "Nenhum sacramento" },
+                      ...SACRAMENT_SLUGS.map((slug) => ({
+                        value: slug,
+                        label: SACRAMENT_LABELS[slug],
+                      })),
+                    ]}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="post-expires">
+                    Mostrar aviso até (opcional)
+                  </Label>
+                  <DatePicker id="post-expires" name="expiresAt" />
                 </div>
 
                 <div className="space-y-3 sm:col-span-2">

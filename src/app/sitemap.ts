@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SACRAMENT_SLUGS } from "@/app/sacramentos/[slug]/page";
+import { SACRAMENT_SLUGS } from "@/domain/sacraments/schema";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
