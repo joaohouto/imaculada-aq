@@ -80,9 +80,14 @@ export function SiteFooter({
   return (
     <footer
       data-surface="dark"
-      className="mt-16 border-t-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-branco)]"
+      className="relative mt-16 overflow-hidden border-t-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-branco)]"
     >
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      {/* Textura sutil de fundo + brilho quente discreto no canto superior */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_15%_0%,rgba(242,213,138,0.08),transparent_70%),radial-gradient(rgba(242,213,138,0.09)_1px,transparent_1px)] [background-size:100%_100%,24px_24px]"
+      />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="space-y-2">
@@ -144,12 +149,12 @@ export function SiteFooter({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-ouro-claro)]/60 bg-[var(--color-branco)]/10 px-4 py-2 text-sm font-semibold text-[var(--color-branco)] transition-colors hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-azul-mariano)]"
+                      className="group inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-ouro-claro)]/35 bg-[var(--color-branco)]/[0.06] px-4 py-2 text-sm font-semibold text-[var(--color-branco)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-ouro-claro)]/15 hover:text-[var(--color-ouro-claro)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
                       <Icon
                         aria-hidden="true"
                         weight="light"
-                        className="size-4 shrink-0 text-[var(--color-ouro-claro)]"
+                        className="size-4 shrink-0 text-[var(--color-ouro-claro)] transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                       <span>{label}</span>
                     </a>
@@ -222,7 +227,7 @@ export function SiteFooter({
               <li className="pt-2">
                 <Link
                   href="/painel"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-field)] border border-[var(--color-ouro-claro)]/50 px-3 py-1.5 text-sm font-semibold text-[var(--color-ouro-claro)] transition-colors hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-branco)]/10"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-field)] border border-[var(--color-ouro-claro)]/45 bg-[var(--color-branco)]/[0.04] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-ouro-claro)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-ouro-claro)] hover:bg-[var(--color-ouro-claro)]/15 hover:text-[var(--color-branco)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <LockKeyIcon
                     aria-hidden="true"
