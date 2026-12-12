@@ -116,7 +116,7 @@ export default async function LinksPage({
               item.imageUrl && item.imageLayout === "banner",
             );
             const classes =
-              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-azul-mariano)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] transition-colors hover:bg-[var(--color-azul-mariano)] hover:text-[var(--color-branco)]";
+              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-azul-mariano)]/60 hover:bg-[var(--color-marfim)] hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
             const cardContent = (
               <>
@@ -126,6 +126,7 @@ export default async function LinksPage({
                     alt=""
                     width={720}
                     className="aspect-[16/9] w-full"
+                    imgClassName="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 )}
                 <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3">
@@ -138,23 +139,25 @@ export default async function LinksPage({
                         className="size-10 shrink-0 rounded-[var(--radius-field)]"
                       />
                     ) : item.icon ? (
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-field)] bg-[var(--color-pedra)] text-[var(--color-azul-mariano)] group-hover:bg-[var(--color-azul-profundo)] group-hover:text-[var(--color-ouro-claro)]">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-field)] bg-[var(--color-pedra)] text-[var(--color-azul-mariano)] transition-colors duration-200 group-hover:bg-[var(--color-azul-mariano)] group-hover:text-[var(--color-branco)]">
                         <LinkIcon name={item.icon} className="size-5" />
                       </span>
                     ) : null}
-                    <span>{item.label}</span>
+                    <span className="transition-colors duration-200 group-hover:text-[var(--color-azul-mariano)]">
+                      {item.label}
+                    </span>
                   </span>
                   {isExternal ? (
                     <ArrowSquareOutIcon
                       aria-hidden="true"
                       weight="light"
-                      className="size-5 shrink-0"
+                      className="size-5 shrink-0 text-[var(--color-tinta-suave)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--color-azul-mariano)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
                     />
                   ) : (
                     <ArrowRightIcon
                       aria-hidden="true"
                       weight="light"
-                      className="size-5 shrink-0"
+                      className="size-5 shrink-0 text-[var(--color-tinta-suave)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-azul-mariano)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                     />
                   )}
                 </div>
