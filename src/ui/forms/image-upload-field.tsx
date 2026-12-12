@@ -22,6 +22,7 @@ export interface ImageUploadFieldProps {
   readonly value?: string;
   readonly onValueChange?: (url: string) => void;
   readonly helperText?: string;
+  readonly allowManualUrl?: boolean;
 }
 
 const ACCEPTED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -45,6 +46,7 @@ export function ImageUploadField({
   value: controlledValue,
   onValueChange,
   helperText = "JPEG, PNG ou WebP (máx. 5 MB). Convertida automaticamente para WebP otimizado antes do envio.",
+  allowManualUrl = true,
 }: ImageUploadFieldProps) {
   const isControlled = controlledValue !== undefined;
   const [internalValue, setInternalValue] = React.useState(defaultValue);
@@ -176,18 +178,22 @@ export function ImageUploadField({
       <Label htmlFor={id}>{label}</Label>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          id={id}
-          name={name}
-          type="text"
-          value={currentUrl}
-          onChange={(e) => {
-            setError(null);
-            setUrl(e.target.value);
-          }}
-          placeholder="https://res.cloudinary.com/..."
-          className="min-h-11 flex-1 bg-[var(--color-branco)]"
-        />
+        {allowManualUrl ? (
+          <Input
+            id={id}
+            name={name}
+            type="text"
+            value={currentUrl}
+            onChange={(e) => {
+              setError(null);
+              setUrl(e.target.value);
+            }}
+            placeholder="https://res.cloudinary.com/..."
+            className="min-h-11 flex-1 bg-[var(--color-branco)]"
+          />
+        ) : (
+          <input id={id} type="hidden" name={name} value={currentUrl} />
+        )}
 
         <input
           ref={fileInputRef}

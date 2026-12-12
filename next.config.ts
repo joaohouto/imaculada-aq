@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
         headers: [
           ...securityHeaders,
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "frame-ancestors 'none'; img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
+          },
         ],
       },
     ];

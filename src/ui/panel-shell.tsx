@@ -110,7 +110,8 @@ export function PanelShell({
       href: "/painel/midia",
       label: "Mídia",
       icon: "media",
-      visible: can(user, "read", { type: "media" }),
+      visible:
+        can(user, "read", { type: "media" }) || user.role === "coordinator",
     },
     {
       href: "/painel/avisos",

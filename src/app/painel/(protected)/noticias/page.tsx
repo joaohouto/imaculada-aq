@@ -123,13 +123,26 @@ export default async function PanelPostsPage() {
                   </Label>
                 </div>
 
-                <div className="sm:col-span-2">
+                <div className="space-y-3 sm:col-span-2">
                   <ImageUploadField
                     id="post-cover"
                     name="coverPublicId"
-                    label="Foto de capa (opcional)"
+                    label="Foto de capa (opcional — somente por envio)"
                     folder="posts"
+                    allowManualUrl={false}
                   />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="post-cover-alt">
+                      Texto alternativo da capa (obrigatório quando houver foto)
+                    </Label>
+                    <Input
+                      id="post-cover-alt"
+                      name="coverAlt"
+                      maxLength={240}
+                      placeholder="Descreva a foto de capa para leitores de tela"
+                      className="min-h-11 bg-[var(--color-branco)]"
+                    />
+                  </div>
                 </div>
               </div>
 

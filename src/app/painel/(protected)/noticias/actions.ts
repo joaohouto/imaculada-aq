@@ -47,6 +47,7 @@ export async function createPostAction(
       summary: String(formData.get("summary") ?? ""),
       bodyHtml: String(formData.get("bodyHtml") ?? ""),
       coverPublicId: String(formData.get("coverPublicId") ?? ""),
+      coverAlt: String(formData.get("coverAlt") ?? ""),
       category: String(formData.get("category") ?? "news"),
       ...(pastoralId ? { pastoralId } : {}),
       pinned: formData.get("pinned") === "on",
@@ -89,6 +90,7 @@ export async function updatePostAction(
       summary: String(formData.get("summary") ?? ""),
       bodyHtml: String(formData.get("bodyHtml") ?? ""),
       coverPublicId: String(formData.get("coverPublicId") ?? ""),
+      coverAlt: String(formData.get("coverAlt") ?? ""),
       category: String(formData.get("category") ?? "news"),
       pinned: formData.get("pinned") === "on",
     });

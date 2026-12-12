@@ -10,15 +10,21 @@ import {
   type MediaAssetDto,
 } from "@/server/schemas/media.schema";
 
+function canAccessMedia(actor: PermissionUser | null | undefined): boolean {
+  if (!actor || actor.status !== "active") return false;
+  return can(actor, "read", { type: "media" }) || actor.role === "coordinator";
+}
+
 export async function listMediaAssets(
   actor: PermissionUser | null | undefined,
 ): Promise<MediaAssetDto[]> {
-  if (!can(actor, "read", { type: "media" })) {
+  if (!canAccessMedia(actor) || !actor) {
     throw new ForbiddenError(
       "Você não tem permissão para gerenciar arquivos de mídia.",
     );
   }
-  return mediaRepository.list(200);
+  const uploadedByScope = actor.role === "coordinator" ? actor.id : undefined;
+  return mediaRepository.list(200, uploadedByScope);
 }
 
 export async function listMediaAssetsWithUploaders(
@@ -26,19 +32,23 @@ export async function listMediaAssetsWithUploaders(
 ): Promise<{
   readonly assets: readonly MediaAssetDto[];
   readonly uploaderNames: Readonly<Record<string, string>>;
+  readonly totalBytes: number;
 }> {
-  if (!can(actor, "read", { type: "media" })) {
+  if (!canAccessMedia(actor) || !actor) {
     throw new ForbiddenError(
       "Você não tem permissão para gerenciar arquivos de mídia.",
     );
   }
+  const uploadedByScope = actor.role === "coordinator" ? actor.id : undefined;
   const [assets, users] = await Promise.all([
-    mediaRepository.list(200),
+    mediaRepository.list(200, uploadedByScope),
     userRepository.list(),
   ]);
+  const totalBytes = assets.reduce((sum, item) => sum + item.sizeBytes, 0);
   return {
     assets,
     uploaderNames: Object.fromEntries(users.map((u) => [u.id, u.name])),
+    totalBytes,
   };
 }
 
@@ -80,13 +90,30 @@ export async function deleteMediaAsset(
   actor: PermissionUser | null | undefined,
   id: string,
 ): Promise<MediaAssetDto> {
-  if (!actor || !can(actor, "archive", { type: "media" })) {
+  if (!actor || actor.status !== "active") {
+    throw new ForbiddenError("Você não tem permissão para excluir arquivos.");
+  }
+
+  const isInstitutional = can(actor, "archive", { type: "media" });
+  const isCoordinator = actor.role === "coordinator";
+  if (!isInstitutional && !isCoordinator) {
     throw new ForbiddenError("Você não tem permissão para excluir arquivos.");
   }
 
   const existing = await mediaRepository.findById(id);
   if (!existing) {
     throw new NotFoundError("Arquivo de mídia não encontrado.");
+  }
+
+  if (isCoordinator && !isInstitutional && existing.uploadedBy !== actor.id) {
+    throw new ForbiddenError("Você só pode excluir imagens enviadas por você.");
+  }
+
+  const usages = await mediaRepository.findUsages(existing);
+  if (usages.length > 0) {
+    throw new ValidationError(
+      `Esta imagem está em uso e não pode ser excluída. Em uso em: ${usages.join("; ")}.`,
+    );
   }
 
   // Remove do Cloudinary (best-effort quando credenciais reais estão configuradas)
@@ -116,6 +143,14 @@ export async function deleteMediaAsset(
       getEntityId: () => existing.id,
       getSummary: () =>
         `Arquivo de mídia excluído (${existing.folder}): ${existing.originalFilename ?? existing.publicId}.`,
+      getSnapshot: () => ({
+        publicId: existing.publicId,
+        url: existing.url,
+        folder: existing.folder,
+        mimeType: existing.mimeType,
+        sizeBytes: existing.sizeBytes,
+        uploadedBy: existing.uploadedBy,
+      }),
     },
     async () => {
       await mediaRepository.deleteById(id);

@@ -13,6 +13,7 @@ export interface PostDocument {
   summary: string;
   bodyHtml: string;
   coverPublicId?: string;
+  coverAlt?: string;
   category: PostCategory;
   pastoralId?: Types.ObjectId;
   authorId: Types.ObjectId;
@@ -36,6 +37,7 @@ const postSchema = new Schema<PostDocument>(
     summary: { type: String, required: true, trim: true },
     bodyHtml: { type: String, required: true },
     coverPublicId: { type: String, trim: true },
+    coverAlt: { type: String, trim: true },
     category: {
       type: String,
       enum: POST_CATEGORIES,

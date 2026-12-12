@@ -14,6 +14,7 @@ function toPostDto(doc: PostDocument): PostDto {
     ...(doc.coverPublicId !== undefined
       ? { coverPublicId: doc.coverPublicId }
       : {}),
+    ...(doc.coverAlt !== undefined ? { coverAlt: doc.coverAlt } : {}),
     category: doc.category,
     ...(doc.pastoralId !== undefined
       ? { pastoralId: doc.pastoralId.toString() }
@@ -106,6 +107,7 @@ export const postRepository = {
     readonly summary: string;
     readonly bodyHtml: string;
     readonly coverPublicId?: string;
+    readonly coverAlt?: string;
     readonly category: PostCategory;
     readonly pastoralId?: string;
     readonly authorId: string;
@@ -122,6 +124,7 @@ export const postRepository = {
         ...(input.coverPublicId !== undefined
           ? { coverPublicId: input.coverPublicId }
           : {}),
+        ...(input.coverAlt !== undefined ? { coverAlt: input.coverAlt } : {}),
         category: input.category,
         ...(input.pastoralId !== undefined
           ? { pastoralId: new Types.ObjectId(input.pastoralId) }
@@ -150,6 +153,7 @@ export const postRepository = {
       readonly summary: string;
       readonly bodyHtml: string;
       readonly coverPublicId?: string;
+      readonly coverAlt?: string;
       readonly category: PostCategory;
       readonly status: ContentStatus;
       readonly publishedAt?: Date;

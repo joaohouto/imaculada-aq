@@ -12,6 +12,35 @@ import {
   type PostDto,
 } from "@/server/schemas/post.schema";
 
+function hasImgWithoutAlt(html: string): boolean {
+  const imgTags = html.match(/<img\b[^>]*>/gi) ?? [];
+  for (const tag of imgTags) {
+    const altMatch = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    const altValue = (altMatch?.[1] ?? altMatch?.[2] ?? "").trim();
+    if (!altValue) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function assertPublishableAccessibility(post: {
+  readonly coverPublicId?: string;
+  readonly coverAlt?: string;
+  readonly bodyHtml: string;
+}): void {
+  if (post.coverPublicId && !post.coverAlt?.trim()) {
+    throw new ValidationError(
+      "Informe o texto alternativo (alt) da foto de capa antes de publicar.",
+    );
+  }
+  if (hasImgWithoutAlt(post.bodyHtml)) {
+    throw new ValidationError(
+      "Todas as imagens inseridas no texto devem possuir texto alternativo (alt).",
+    );
+  }
+}
+
 export async function listPublicPosts(filter?: {
   readonly category?: PostCategory;
   readonly pinnedOnly?: boolean;
@@ -136,6 +165,9 @@ export async function createPost(
         ...(parsed.data.coverPublicId !== undefined
           ? { coverPublicId: parsed.data.coverPublicId }
           : {}),
+        ...(parsed.data.coverAlt !== undefined
+          ? { coverAlt: parsed.data.coverAlt }
+          : {}),
         category: parsed.data.category,
         ...(parsed.data.pastoralId !== undefined
           ? { pastoralId: parsed.data.pastoralId }
@@ -179,6 +211,7 @@ export async function updatePost(
     summary?: string;
     bodyHtml?: string;
     coverPublicId?: string;
+    coverAlt?: string;
     category?: PostCategory;
     pinned?: boolean;
   } = {};
@@ -211,11 +244,22 @@ export async function updatePost(
   if (parsed.data.coverPublicId !== undefined) {
     updatePayload.coverPublicId = parsed.data.coverPublicId;
   }
+  if (parsed.data.coverAlt !== undefined) {
+    updatePayload.coverAlt = parsed.data.coverAlt;
+  }
   if (parsed.data.category !== undefined) {
     updatePayload.category = parsed.data.category;
   }
   if (parsed.data.pinned !== undefined) {
     updatePayload.pinned = parsed.data.pinned;
+  }
+
+  if (existing.status === "published") {
+    assertPublishableAccessibility({
+      coverPublicId: updatePayload.coverPublicId ?? existing.coverPublicId,
+      coverAlt: updatePayload.coverAlt ?? existing.coverAlt,
+      bodyHtml: updatePayload.bodyHtml ?? existing.bodyHtml,
+    });
   }
 
   return withAudit(
@@ -254,6 +298,8 @@ export async function publishPost(
       "Você não tem permissão para publicar esta notícia.",
     );
   }
+
+  assertPublishableAccessibility(existing);
 
   return withAudit(
     {

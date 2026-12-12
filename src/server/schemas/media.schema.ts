@@ -16,13 +16,14 @@ export const createMediaAssetSchema = z.object({
       "URL da imagem inválida.",
     ),
   folder: z.enum(ALLOWED_UPLOAD_FOLDERS).default("posts"),
-  mimeType: z.enum(ALLOWED_IMAGE_MIME_TYPES).default("image/jpeg"),
+  mimeType: z.enum(ALLOWED_IMAGE_MIME_TYPES, {
+    message: "Tipo de arquivo não permitido. Use JPEG, PNG ou WebP.",
+  }),
   sizeBytes: z
     .number()
     .int()
-    .nonnegative()
-    .max(MAX_IMAGE_SIZE_BYTES)
-    .default(0),
+    .positive("O tamanho do arquivo deve ser maior que zero.")
+    .max(MAX_IMAGE_SIZE_BYTES, "A imagem excede o tamanho máximo de 5 MB."),
   originalFilename: z.string().trim().max(200).optional(),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),

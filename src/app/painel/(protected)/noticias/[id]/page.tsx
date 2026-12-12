@@ -121,10 +121,25 @@ export default async function EditPanelPostPage({
             <ImageUploadField
               id="edit-cover"
               name="coverPublicId"
-              label="Foto de capa (opcional)"
+              label="Foto de capa (opcional — somente por envio)"
               folder="posts"
               defaultValue={post.coverPublicId ?? ""}
+              allowManualUrl={false}
             />
+
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-cover-alt">
+                Texto alternativo da capa (obrigatório quando houver foto)
+              </Label>
+              <Input
+                id="edit-cover-alt"
+                name="coverAlt"
+                maxLength={240}
+                defaultValue={post.coverAlt ?? ""}
+                placeholder="Descreva a foto de capa para leitores de tela"
+                className="min-h-11 bg-[var(--color-branco)]"
+              />
+            </div>
 
             <div className="space-y-1.5">
               <Label id="edit-body-label">Conteúdo</Label>
