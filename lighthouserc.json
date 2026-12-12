@@ -1,0 +1,32 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node scripts/lhci-webserver.mjs",
+      "startServerReadyPattern": "Ready in",
+      "startServerReadyTimeout": 30000,
+      "numberOfRuns": 2,
+      "url": [
+        "http://127.0.0.1:3200/",
+        "http://127.0.0.1:3200/horarios",
+        "http://127.0.0.1:3200/agenda",
+        "http://127.0.0.1:3200/noticias"
+      ],
+      "settings": {
+        "chromeFlags": "--no-sandbox --disable-gpu"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.85 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:best-practices": ["error", { "minScore": 0.9 }],
+        "categories:seo": ["error", { "minScore": 0.9 }],
+        "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}

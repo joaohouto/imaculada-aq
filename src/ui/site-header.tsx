@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,13 +45,13 @@ export function SiteHeader() {
           href="/"
           className="inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] py-1 pr-2 text-left no-underline"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/icon.svg"
+          <Image
+            src="/icon-mark.png"
             alt=""
             aria-hidden="true"
             width={48}
-            height={43}
+            height={48}
+            sizes="48px"
             className={`h-11 w-auto shrink-0 object-contain transition-all duration-300 motion-reduce:transition-none sm:h-12 ${
               isTransparentHero ? "brightness-0 invert" : ""
             }`}

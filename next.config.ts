@@ -9,6 +9,24 @@ const securityHeaders = [
   },
 ];
 
+const publicCsp = [
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com https://img.youtube.com",
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
+].join("; ");
+
+const panelCsp = [
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self' https://accounts.google.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
+  "connect-src 'self' https://api.cloudinary.com",
+].join("; ");
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: ["127.0.0.1"],
@@ -17,18 +35,18 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        headers: [
+          ...securityHeaders,
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: publicCsp },
+        ],
       },
       {
         source: "/painel/:path*",
         headers: [
           ...securityHeaders,
           { key: "X-Frame-Options", value: "DENY" },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "frame-ancestors 'none'; img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
-          },
+          { key: "Content-Security-Policy", value: panelCsp },
         ],
       },
     ];

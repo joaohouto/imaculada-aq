@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   FacebookLogoIcon,
@@ -91,13 +92,13 @@ export function SiteFooter({
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/icon.svg"
+              <Image
+                src="/icon-mark.png"
                 alt=""
                 aria-hidden="true"
-                width={72}
+                width={64}
                 height={64}
+                sizes="64px"
                 className="h-16 w-auto object-contain brightness-0 invert opacity-65"
               />
               <div className="space-y-1.5">

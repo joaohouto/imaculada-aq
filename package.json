@@ -19,6 +19,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "seed": "node scripts/seed.ts",
+    "backup": "node scripts/backup-db.ts",
+    "restore": "node scripts/restore-db.ts",
     "check:gate": "node scripts/check-production-gate.ts",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
   },

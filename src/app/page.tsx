@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -147,13 +148,15 @@ export default async function HomePage({
         data-surface="dark"
         className="relative flex min-h-[60svh] w-full items-center overflow-hidden bg-[var(--color-azul-profundo)] text-[var(--color-branco)] sm:min-h-[82svh] lg:min-h-[92svh]"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/foto-area.webp"
           alt=""
           aria-hidden="true"
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          quality={75}
+          className="object-cover object-center"
         />
         <div
           aria-hidden="true"

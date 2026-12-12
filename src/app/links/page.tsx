@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -88,13 +89,14 @@ export default async function LinksPage({
       <div className="space-y-8">
         <header className="space-y-3">
           <div className="mx-auto flex size-24 items-end justify-center overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/icon.svg"
+            <Image
+              src="/icon-mark.png"
               alt=""
               aria-hidden="true"
-              width={80}
-              height={71}
+              width={96}
+              height={96}
+              sizes="96px"
+              priority
               className="h-auto w-full object-contain"
             />
           </div>

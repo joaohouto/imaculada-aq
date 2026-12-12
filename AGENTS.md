@@ -65,6 +65,8 @@ Definidos na tarefa **E0-1** e mantidos atualizados aqui. O agente deve preenche
 | Testes unitários e de integração | `pnpm test` |
 | Testes end-to-end | `pnpm test:e2e` |
 | Build | `pnpm build` |
+| Backup e restauração | `pnpm backup` · `pnpm restore <arquivo.enc> --confirm-restore` |
+| Portão de produção (`TODO`/`draft`) | `pnpm check:gate` |
 | Tudo que o CI roda | `pnpm verify` |
 
 ## Como trabalhar uma tarefa

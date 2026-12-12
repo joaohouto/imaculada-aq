@@ -1,0 +1,49 @@
+name: Backup semanal do banco
+
+on:
+  schedule:
+    # Todo domingo às 06:00 UTC (02:00 em Aquidauana-MS)
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Exportar e criptografar MongoDB Atlas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Executar backup criptografado
+        env:
+          MONGODB_BACKUP_URI: ${{ secrets.MONGODB_BACKUP_URI }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          BACKUP_OUTPUT_DIR: backups
+        run: pnpm backup
+
+      - name: Armazenar artifact criptografado (retenção de 60 dias / >= 8 semanas)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mongodb-backup-encrypted-${{ github.run_number }}
+          path: backups/*.enc
+          retention-days: 60
+          if-no-files-found: error

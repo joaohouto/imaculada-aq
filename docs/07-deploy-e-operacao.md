@@ -15,6 +15,8 @@ Regra: **bancos distintos** por ambiente (usuários e senhas diferentes). O ambi
 | Variável | Uso |
 |---|---|
 | `MONGODB_URI` | String de conexão do Atlas (por ambiente) |
+| `MONGODB_BACKUP_URI` | String de conexão somente leitura do Atlas (usada pelo job semanal de backup) |
+| `BACKUP_ENCRYPTION_KEY` | Frase-chave (≥ 16 caracteres) para criptografia AES-256-GCM dos backups |
 | `AUTH_SECRET` (ou equivalente da biblioteca escolhida) | Segredo de sessão; diferente por ambiente |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth do Google (um cliente por ambiente, com URIs de redirecionamento corretas) |
 | `ADMIN_EMAILS` | E-mails que podem criar o primeiro admin (lista separada por vírgula) |
@@ -59,7 +61,7 @@ Branch principal protegida: PR obrigatório, CI verde, sem push direto. Deploy d
 ## Domínio e DNS
 
 - Registrar em `registro.br`. Preferir `.org.br` (entidade sem fins lucrativos, exige CNPJ); plano B `.com.br`. Nome com até 26 caracteres antes da extensão.
-- **Titular:** CNPJ da paróquia (ou da ABINC), **nunca** o CPF de um voluntário. A troca de titularidade exige carta com firma reconhecida, enviada pelo correio.
+- **Titular:** CNPJ da paróquia (ou da ABIMC), **nunca** o CPF de um voluntário. A troca de titularidade exige carta com firma reconhecida, enviada pelo correio.
 - E-mail de contato do registro: caixa institucional que mais de uma pessoa acompanha.
 - Apontar o DNS para a hospedagem (registros indicados pelo provedor), forçar HTTPS e redirecionar `www` para o domínio principal (ou o contrário, uma escolha só).
 - Se houver mais de um domínio, escolher o principal e redirecionar os demais com status permanente.
@@ -97,7 +99,7 @@ Branch principal protegida: PR obrigatório, CI verde, sem push direto. Deploy d
 | Suspeita de conta comprometida | Desativar o usuário, revisar o `AuditLog`, despublicar o que for suspeito, rotacionar segredos se necessário |
 | Atlas chegando no limite | Arquivar conteúdo antigo ou migrar para plano pago; avisar o admin técnico |
 | Cloudinary chegando no limite | Reduzir presets/imagens grandes; avaliar plano |
-| Transmissão não aparece | Conferir se há cancelamento marcado, o horário previsto e o canal; usar botão "Assistir no YouTube" |
+| Transmissão não aparece | Conferir o horário previsto de transmissão em `Painel → Horários` e o ID do canal em `Painel → Configurações`; usar botão "Assistir no YouTube" |
 
 ## Contas e responsáveis (preencher no go-live)
 

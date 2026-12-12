@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Nunito } from "next/font/google";
 import localFont from "next/font/local";
-import { Toaster } from "@/components/ui/sonner";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { SiteChrome } from "@/ui/site-chrome";
@@ -26,6 +25,7 @@ const nunito = Nunito({
 const theSignature = localFont({
   src: "../../public/Thesignature.ttf",
   display: "swap",
+  preload: false,
   variable: "--font-kaushan",
 });
 
@@ -74,7 +74,6 @@ export default async function RootLayout({
         >
           {children}
         </SiteChrome>
-        <Toaster richColors position="top-right" closeButton />
       </body>
     </html>
   );
