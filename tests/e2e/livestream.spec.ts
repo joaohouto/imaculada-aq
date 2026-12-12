@@ -17,7 +17,9 @@ test.describe("Transmissão ao vivo (UC02)", () => {
     await page.goto(
       `/transmissao?agora=${encodeURIComponent(DURING_SUNDAY_MASS)}`,
     );
-    await expect(page.getByText("No horário previsto")).toBeVisible();
+    await expect(
+      page.getByText("Transmissão prevista", { exact: true }),
+    ).toBeVisible();
     // Antes do clique, não existe iframe do YouTube
     await expect(page.locator("iframe")).toHaveCount(0);
 

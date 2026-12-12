@@ -1,9 +1,23 @@
 import { z } from "zod";
+import { isValidWhatsAppUrl } from "@/domain/validation/whatsapp";
 
 const optionalUrlSchema = z.preprocess(
   (value) =>
     typeof value === "string" && value.trim() === "" ? undefined : value,
   z.string().trim().url("Informe uma URL válida.").optional(),
+);
+
+const optionalWhatsAppUrlSchema = z.preprocess(
+  (value) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value,
+  z
+    .string()
+    .trim()
+    .refine(
+      isValidWhatsAppUrl,
+      "Informe um link válido do WhatsApp no formato https://wa.me/5567999999999 (12 a 13 dígitos).",
+    )
+    .optional(),
 );
 
 const optionalEmailSchema = z.preprocess(
@@ -24,7 +38,7 @@ export const siteSettingsUpdateSchema = z.object({
     .optional(),
   phone: z.string().trim().max(40).default(""),
   cnpj: z.string().trim().max(30).default(""),
-  whatsappUrl: optionalUrlSchema,
+  whatsappUrl: optionalWhatsAppUrlSchema,
   email: optionalEmailSchema,
   socials: z
     .object({

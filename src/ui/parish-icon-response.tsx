@@ -36,8 +36,7 @@ export function createParishIconResponse(
         margin: 0,
         overflow: "hidden",
         borderRadius: radius,
-        background:
-          "linear-gradient(180deg, #dce9f6 0%, #eef5fc 60%, #fdfcfa 100%)",
+        background: "#e3c16f",
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

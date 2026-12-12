@@ -6,6 +6,7 @@ import type {
 import {
   diffCivilDays,
   isDateInRange,
+  timeOfDayToMinutes,
   weekdayOfCivilDate,
 } from "@/domain/time/civil-date";
 
@@ -110,11 +111,15 @@ function matchesScope(
 }
 
 function sortSlots(slots: readonly TimeSlotDomain[]): TimeSlotDomain[] {
-  return [...slots].sort((a, b) => a.start.localeCompare(b.start));
+  return [...slots].sort(
+    (a, b) => timeOfDayToMinutes(a.start) - timeOfDayToMinutes(b.start),
+  );
 }
 
-function firstSlotStart(item: ResolvedScheduleItem): string {
-  return item.slots[0]?.start ?? "99:99";
+function firstSlotMinutes(item: ResolvedScheduleItem): number {
+  return item.slots[0]
+    ? timeOfDayToMinutes(item.slots[0].start)
+    : Number.MAX_SAFE_INTEGER;
 }
 
 /**
@@ -181,7 +186,5 @@ export function resolveSchedule(
     }
   }
 
-  return resolved.sort((a, b) =>
-    firstSlotStart(a).localeCompare(firstSlotStart(b)),
-  );
+  return resolved.sort((a, b) => firstSlotMinutes(a) - firstSlotMinutes(b));
 }

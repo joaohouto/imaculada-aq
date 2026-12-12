@@ -47,10 +47,6 @@ export type ScheduleTag = (typeof SCHEDULE_TAGS)[number];
 export const SCHEDULE_EXCEPTION_MODES = ["replace", "add", "cancel"] as const;
 export type ScheduleExceptionMode = (typeof SCHEDULE_EXCEPTION_MODES)[number];
 
-export const LIVESTREAM_OVERRIDE_STATUSES = ["cancelled"] as const;
-export type LivestreamOverrideStatus =
-  (typeof LIVESTREAM_OVERRIDE_STATUSES)[number];
-
 export const EVENT_CATEGORIES = ["parish", "pastoral", "diocesan"] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
@@ -91,7 +87,6 @@ export const PERMISSION_RESOURCES = [
   "user",
   "site_settings",
   "schedule",
-  "livestream_override",
   "banner",
   "link_item",
   "event",

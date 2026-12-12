@@ -20,9 +20,10 @@ export function LivestreamSection({
   youtubeChannelUrl,
 }: LivestreamSectionProps) {
   if (summary.status === "live") {
+    const formattedTime = formatTimePtBr(summary.slot.start);
     const label = summary.slot.label
-      ? `${summary.slot.label} (${formatTimePtBr(summary.slot.start)})`
-      : `Missa ao vivo (${formatTimePtBr(summary.slot.start)})`;
+      ? `${summary.slot.label} (${formattedTime})`
+      : `Transmissão prevista para as ${formattedTime}`;
 
     return (
       <Card className="border-2 border-[var(--color-azul-mariano)] bg-[var(--color-branco)]">
@@ -33,16 +34,28 @@ export function LivestreamSection({
               weight="light"
               className="size-5 text-[var(--color-azul-mariano)]"
             />
-            Transmissão ao vivo
-            <Badge variant="default">No horário previsto</Badge>
+            Transmissão prevista para as {formattedTime}
+            <Badge variant="default">Transmissão prevista</Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-5">
+        <CardContent className="space-y-4 pt-5">
           <LivestreamPlayerFacade
             channelId={youtubeChannelId}
             channelUrl={youtubeChannelUrl}
             title={label}
           />
+          <p className="text-sm text-[var(--color-tinta-suave)]">
+            Se a transmissão não começar, assista diretamente pelo{" "}
+            <a
+              href={youtubeChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+            >
+              YouTube da paróquia
+            </a>
+            .
+          </p>
         </CardContent>
       </Card>
     );
@@ -58,23 +71,9 @@ export function LivestreamSection({
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
-        {summary.status === "cancelled" ? (
-          <div
-            role="status"
-            className="rounded-[var(--radius-field)] border border-[var(--color-alerta)] bg-[var(--color-marfim)] p-4 text-base font-semibold text-[var(--color-alerta)]"
-          >
-            <p>Hoje não haverá transmissão.</p>
-            {summary.note && (
-              <p className="mt-1 font-normal text-[var(--color-tinta)]">
-                {summary.note}
-              </p>
-            )}
-          </div>
-        ) : (
-          <p className="text-base text-[var(--color-tinta)]">
-            No momento não há transmissão ao vivo em andamento.
-          </p>
-        )}
+        <p className="text-base text-[var(--color-tinta)]">
+          No momento não há transmissão prevista em andamento.
+        </p>
 
         {summary.next && (
           <p className="text-base text-[var(--color-azul-profundo)]">

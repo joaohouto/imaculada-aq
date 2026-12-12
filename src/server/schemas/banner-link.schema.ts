@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { BANNER_TONES } from "@/domain/enums";
+import {
+  isValidWhatsAppUrl,
+  isWhatsAppDomainUrl,
+} from "@/domain/validation/whatsapp";
 import { civilDateSchema } from "./schedule.schema";
 
 const safeHrefSchema = z.preprocess(
@@ -71,6 +75,10 @@ export const createLinkItemSchema = z
           val.startsWith("https://") ||
           val.startsWith("http://"),
         "A URL deve começar com /, https:// ou http://.",
+      )
+      .refine(
+        (val) => !isWhatsAppDomainUrl(val) || isValidWhatsAppUrl(val),
+        "Link do WhatsApp inválido. Use https://wa.me/ seguido de 12 a 13 dígitos.",
       ),
     icon: z.preprocess(
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),

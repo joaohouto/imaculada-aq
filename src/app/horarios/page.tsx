@@ -9,6 +9,7 @@ import {
   addDaysToCivilDate,
   formatTimePtBr,
   isValidCivilDate,
+  timeOfDayToMinutes,
   toParishCivilDate,
 } from "@/domain/time/civil-date";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
@@ -191,9 +192,25 @@ export default async function HorariosPage({
           </h2>
 
           {SCHEDULE_ENTRY_TYPES.map((type) => {
-            const entriesOfType = filteredEntries.filter(
-              (e) => e.type === type,
-            );
+            const entriesOfType = filteredEntries
+              .filter((e) => e.type === type)
+              .map((e) => ({
+                ...e,
+                slots: [...e.slots].sort(
+                  (a, b) =>
+                    timeOfDayToMinutes(a.start) - timeOfDayToMinutes(b.start),
+                ),
+              }))
+              .sort((a, b) => {
+                if (a.weekday !== b.weekday) return a.weekday - b.weekday;
+                const aMin = a.slots[0]
+                  ? timeOfDayToMinutes(a.slots[0].start)
+                  : Number.MAX_SAFE_INTEGER;
+                const bMin = b.slots[0]
+                  ? timeOfDayToMinutes(b.slots[0].start)
+                  : Number.MAX_SAFE_INTEGER;
+                return aMin - bMin;
+              });
             if (entriesOfType.length === 0) {
               return null;
             }

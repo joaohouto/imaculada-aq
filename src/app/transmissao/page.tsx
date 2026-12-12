@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PARISH_TIMEZONE } from "@/domain/time/civil-date";
+import { formatIsoInstantLongPtBr } from "@/domain/time/civil-date";
 import { fetchRecentYouTubeVideos } from "@/server/integrations/youtube/rss-reader";
 import { getPublicLivestreamContext } from "@/server/services/livestream-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
@@ -37,19 +37,6 @@ function resolveNowForPublic(agoraParam?: string): Date {
     }
   }
   return new Date();
-}
-
-function formatVideoPublishedDate(isoDate: string): string | null {
-  const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-  return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: PARISH_TIMEZONE,
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(parsed);
 }
 
 export default async function TransmissaoPage({
@@ -111,7 +98,7 @@ export default async function TransmissaoPage({
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {recentVideos.map((video) => {
-                const publishedLabel = formatVideoPublishedDate(
+                const publishedLabel = formatIsoInstantLongPtBr(
                   video.publishedAt,
                 );
                 return (

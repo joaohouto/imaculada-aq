@@ -24,7 +24,6 @@ const INSTITUTIONAL_ROLES_BY_RESOURCE: Record<
   user: ["admin"],
   site_settings: ["admin"],
   schedule: ["admin", "secretary", "liturgy"],
-  livestream_override: ["admin", "secretary", "liturgy", "pascom"],
   banner: ["admin", "secretary", "pascom"],
   link_item: ["admin", "pascom"],
   event: ["admin", "secretary", "liturgy"],

@@ -78,21 +78,6 @@ const EXPECTED_MATRIX: Record<
     pascom: [],
     coordinator: [],
   },
-  livestream_override: {
-    admin: [
-      "read",
-      "create",
-      "update",
-      "publish",
-      "unpublish",
-      "archive",
-      "delete",
-    ],
-    secretary: ["read", "create", "update", "publish", "unpublish", "archive"],
-    liturgy: ["read", "create", "update", "publish", "unpublish", "archive"],
-    pascom: ["read", "create", "update", "publish", "unpublish", "archive"],
-    coordinator: [],
-  },
   banner: {
     admin: [
       "read",

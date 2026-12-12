@@ -33,6 +33,51 @@ export function isValidTimeOfDay(time: string): boolean {
 }
 
 /**
+ * Converte HH:mm (ou H:mm legado) em minutos desde 00:00 para ordenação numérica.
+ */
+export function timeOfDayToMinutes(time: string): number {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
+  if (!match) {
+    return Number.MAX_SAFE_INTEGER;
+  }
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+/**
+ * Converte um instante ISO (ex.: published do RSS do YouTube) para data BR (dd/mm/aaaa)
+ * no fuso America/Campo_Grande.
+ */
+export function toParishBrDateFromIso(isoDate: string): string | null {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  const civil = toParishCivilDate(parsed);
+  const [y, m, d] = civil.split("-");
+  if (!y || !m || !d) return null;
+  return `${d}/${m}/${y}`;
+}
+
+export function formatIsoInstantLongPtBr(isoDate: string): string | null {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  const civil = toParishCivilDate(parsed);
+  const parts = parseCivilDateParts(civil);
+  if (!parts) return null;
+  const noonUtc = new Date(
+    Date.UTC(parts.year, parts.month - 1, parts.day, 12),
+  );
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(noonUtc);
+}
+
+/**
  * Retorna o dia da semana (0 = domingo .. 6 = sábado) de uma data civil YYYY-MM-DD,
  * de forma 100% independente do fuso da máquina.
  */

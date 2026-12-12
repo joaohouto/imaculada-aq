@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { timeOfDayToMinutes } from "@/domain/time/civil-date";
 import {
   ScheduleEntryModel,
   type ScheduleEntryDocument,
@@ -21,12 +22,15 @@ function toTimeSlotDto(slot: TimeSlotSubdocument): TimeSlotDto {
 }
 
 function toScheduleEntryDto(doc: ScheduleEntryDocument): ScheduleEntryDto {
+  const slots = doc.slots
+    .map(toTimeSlotDto)
+    .sort((a, b) => timeOfDayToMinutes(a.start) - timeOfDayToMinutes(b.start));
   return {
     id: doc._id.toString(),
     type: doc.type,
     weekday: doc.weekday,
     communityId: doc.communityId.toString(),
-    slots: doc.slots.map(toTimeSlotDto),
+    slots,
     tags: [...doc.tags],
     ...(doc.locationNote !== undefined
       ? { locationNote: doc.locationNote }
@@ -45,7 +49,13 @@ export const scheduleEntryRepository = {
       .sort({ type: 1, weekday: 1 })
       .lean<ScheduleEntryDocument[]>()
       .exec();
-    return docs.map(toScheduleEntryDto);
+    return docs.map(toScheduleEntryDto).sort((a, b) => {
+      if (a.type !== b.type) return a.type.localeCompare(b.type);
+      if (a.weekday !== b.weekday) return a.weekday - b.weekday;
+      const aMin = a.slots[0] ? timeOfDayToMinutes(a.slots[0].start) : 0;
+      const bMin = b.slots[0] ? timeOfDayToMinutes(b.slots[0].start) : 0;
+      return aMin - bMin;
+    });
   },
 
   async findById(id: string): Promise<ScheduleEntryDto | null> {
