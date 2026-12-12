@@ -376,6 +376,7 @@ export function LinksManager({
     async (prev: FormActionState, formData: FormData) => {
       const res = await createAction(prev, formData);
       if (res.ok) {
+        toast.success(res.ok, { id: `ok:${res.submittedAt ?? ""}:${res.ok}` });
         setLabel("");
         setUrl("");
         setIcon("");

@@ -195,3 +195,5 @@ E3 a E8 são independentes entre si depois de E1 (podem ser feitos em qualquer o
 3. Feed `.ics` por camada.
 4. Painel de acervo (links quebrados, eventos realizados sem álbum).
 5. Solicitação de visita para grupos (exige decisão de LGPD antes).
+6. **Vídeo aéreo em loop no Hero da Home:** substituir `/foto-area.webp` por `<video autoPlay muted loop playsInline poster="/foto-area.webp">` (WebM/MP4 sem áudio, otimizado < 5 MB), respeitando `prefers-reduced-motion` (exibir apenas o `poster` estático).
+7. **Galeria de fotos da Matriz e Tour 360º:** galeria institucional da Igreja Matriz e visualização interativa de panoramas equirretangulares (2:1) hospedados no Cloudinary (`f_auto,q_auto`). Renderização sob demanda via `next/dynamic` (`ssr: false`) com **fachada de clique para abrir** (mesmo padrão da transmissão ao vivo, sem pesar o carregamento inicial), usando visualizador leve open-source (ex.: **Photo Sphere Viewer** para tour com hotspots entre ambientes e giroscópio no celular, ou **Pannellum** para panoramas simples).

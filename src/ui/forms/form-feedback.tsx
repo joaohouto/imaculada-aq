@@ -31,9 +31,9 @@ export function FormFeedback({ state }: { readonly state: FormActionState }) {
     lastShownRef.current = key;
 
     if (state.error) {
-      toast.error(state.error);
+      toast.error(state.error, { id: key });
     } else if (state.ok) {
-      toast.success(state.ok);
+      toast.success(state.ok, { id: key });
     }
   }, [state.ok, state.error, state.submittedAt]);
 

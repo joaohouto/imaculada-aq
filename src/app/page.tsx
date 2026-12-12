@@ -4,6 +4,7 @@ import {
   BookOpenIcon,
   CalendarBlankIcon,
   CameraIcon,
+  CaretDownIcon,
   ChurchIcon,
   ClockIcon,
   HandHeartIcon,
@@ -33,7 +34,6 @@ import { getPublicLivestreamContext } from "@/server/services/livestream-service
 import { listPublicPosts } from "@/server/services/post-service";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
-import { ArchFrame } from "@/ui/arch-frame";
 import { LivestreamSection } from "@/ui/livestream/livestream-section";
 import { OptimizedImage } from "@/ui/optimized-image";
 import { ScheduleToday } from "@/ui/schedule/schedule-today";
@@ -129,61 +129,74 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      {/* Hero em tela cheia (foto aérea até o vídeo em loop ficar pronto) */}
+      <section
+        data-surface="dark"
+        className="relative flex min-h-dvh w-full items-center overflow-hidden bg-[var(--color-azul-profundo)] text-[var(--color-branco)]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/foto-area.webp"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/75 via-[var(--color-azul-profundo)]/55 to-[var(--color-azul-profundo)]/85"
+        />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 pt-28 pb-20 sm:px-6">
+          <span className="font-[family-name:var(--font-accent)] text-3xl text-[var(--color-ouro-claro)] sm:text-4xl">
+            Venha rezar conosco
+          </span>
+          <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-3xl font-semibold uppercase tracking-wide text-[var(--color-branco)] text-balance sm:text-5xl">
+            {settings.officialName}
+          </h1>
+          <p className="max-w-[60ch] text-lg leading-relaxed text-[var(--color-branco)]/95 sm:text-xl">
+            Aquidauana-MS · Diocese de Jardim. Confira os horários de missas,
+            confissões e secretaria, acompanhe a transmissão ao vivo e participe
+            da vida comunitária.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              href="/horarios"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-branco)] px-6 py-3 text-base font-semibold text-[var(--color-azul-profundo)] transition-colors hover:bg-[var(--color-ouro-claro)]"
+            >
+              <ClockIcon aria-hidden="true" weight="light" className="size-5" />
+              Ver todos os horários
+            </Link>
+            <Link
+              href="/transmissao"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-branco)]/80 bg-[var(--color-azul-profundo)]/45 px-6 py-3 text-base font-semibold text-[var(--color-branco)] backdrop-blur-xs transition-colors hover:bg-[var(--color-branco)]/15"
+            >
+              <CalendarBlankIcon
+                aria-hidden="true"
+                weight="light"
+                className="size-5"
+              />
+              Transmissão ao vivo
+            </Link>
+          </div>
+        </div>
+
+        <a
+          href="#hoje-na-paroquia"
+          aria-label="Rolar para horários de hoje"
+          className="absolute bottom-6 left-1/2 z-10 inline-flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--color-branco)]/40 bg-[var(--color-azul-profundo)]/40 text-[var(--color-branco)] backdrop-blur-xs transition-colors hover:bg-[var(--color-branco)]/20"
+        >
+          <CaretDownIcon aria-hidden="true" weight="light" className="size-5" />
+        </a>
+      </section>
+
       {/* 1. Aviso ativo no período */}
       <SiteBanner banners={banners} />
 
-      <div className="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6">
-        {/* Hero */}
-        <section className="grid items-center gap-10 md:grid-cols-12">
-          <div className="space-y-5 md:col-span-7">
-            <h1 className="text-3xl font-semibold uppercase tracking-wide sm:text-4xl">
-              {settings.officialName}
-            </h1>
-            <p className="max-w-[68ch] text-lg text-[var(--color-tinta)]">
-              Aquidauana-MS · Diocese de Jardim. Confira os horários de missas,
-              confissões e secretaria, acompanhe a transmissão ao vivo e
-              participe da vida comunitária.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/horarios"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-azul-mariano)] px-5 py-2.5 text-base font-semibold text-[var(--color-branco)] hover:bg-[var(--color-azul-profundo)]"
-              >
-                <ClockIcon
-                  aria-hidden="true"
-                  weight="light"
-                  className="size-5"
-                />
-                Ver todos os horários
-              </Link>
-              <Link
-                href="/transmissao"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-azul-mariano)] px-5 py-2.5 text-base font-semibold text-[var(--color-azul-mariano)] hover:bg-[var(--color-pedra)]"
-              >
-                <CalendarBlankIcon
-                  aria-hidden="true"
-                  weight="light"
-                  className="size-5"
-                />
-                Transmissão ao vivo
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex justify-center md:col-span-5">
-            <ArchFrame className="h-72 w-56 sm:h-80 sm:w-64">
-              <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--color-azul-profundo)] p-6 text-center text-[var(--color-branco)]">
-                <span className="font-[family-name:var(--font-accent)] text-2xl text-[var(--color-ouro-claro)]">
-                  Venha rezar conosco
-                </span>
-                <span className="mt-2 text-sm text-[var(--color-branco)]">
-                  Matriz de Aquidauana
-                </span>
-              </div>
-            </ArchFrame>
-          </div>
-        </section>
-
+      <div
+        id="hoje-na-paroquia"
+        className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6"
+      >
         {/* 2. Hoje + Transmissão */}
         <section
           aria-label="Horários de hoje e transmissão"

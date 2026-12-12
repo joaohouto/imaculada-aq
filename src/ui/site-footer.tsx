@@ -238,7 +238,6 @@ export function SiteFooter({
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-branco)]/15 pt-6 text-xs text-[var(--color-ouro-claro)]">
           <p>{officialName} · Aquidauana-MS</p>
-          <p>Sempre sob a proteção de Jesus Cristo.</p>
 
           <a
             href="https://joaocouto.com"
@@ -253,7 +252,7 @@ export function SiteFooter({
               alt="joaocouto.com"
               width={121}
               height={16}
-              className="h-3 w-auto shrink-0 object-contain brightness-0 invert"
+              className="h-3 w-auto shrink-0 object-contain brightness-0 invert opacity-65"
             />
           </a>
         </div>

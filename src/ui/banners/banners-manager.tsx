@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -227,6 +228,7 @@ export function BannersManager({
     async (prev: FormActionState, formData: FormData) => {
       const res = await createAction(prev, formData);
       if (res.ok) {
+        toast.success(res.ok, { id: `ok:${res.submittedAt ?? ""}:${res.ok}` });
         setText("");
         setHref("");
         setTone("info");

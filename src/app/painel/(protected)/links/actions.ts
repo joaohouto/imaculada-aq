@@ -120,7 +120,7 @@ export async function reorderLinkItemsAction(
 
   revalidatePath("/links");
   revalidatePath("/painel/links");
-  return;
+  return {};
 }
 
 export async function toggleLinkItemActiveAction(

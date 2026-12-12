@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  ArrowRightIcon,
-  ArrowSquareOutIcon,
-  CaretRightIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretRightIcon } from "@phosphor-icons/react";
 import type { LinkImageLayout } from "@/server/schemas/banner-link.schema";
 import { LinkIcon } from "@/ui/links/link-icon";
 

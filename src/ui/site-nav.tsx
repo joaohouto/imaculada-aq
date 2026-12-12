@@ -15,7 +15,11 @@ const PARISH_SUBITEMS = [
   { href: "/abimc", label: "ABIMC" },
 ] as const;
 
-export function SiteNav() {
+export interface SiteNavProps {
+  readonly inverted?: boolean;
+}
+
+export function SiteNav({ inverted = false }: SiteNavProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [parishOpen, setParishOpen] = useState(false);
@@ -47,9 +51,13 @@ export function SiteNav() {
 
   const linkClass = (href: string) =>
     `inline-flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold transition-colors ${
-      pathname === href
-        ? "bg-[var(--color-pedra)] text-[var(--color-azul-profundo)]"
-        : "text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+      inverted
+        ? pathname === href
+          ? "bg-[var(--color-branco)]/20 text-[var(--color-branco)]"
+          : "text-[var(--color-branco)] hover:bg-[var(--color-branco)]/15"
+        : pathname === href
+          ? "bg-[var(--color-pedra)] text-[var(--color-azul-profundo)]"
+          : "text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
     }`;
 
   return (
@@ -81,7 +89,11 @@ export function SiteNav() {
             aria-expanded={parishOpen}
             aria-controls="menu-a-paroquia"
             onClick={() => setParishOpen((prev) => !prev)}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold transition-colors ${
+              inverted
+                ? "text-[var(--color-branco)] hover:bg-[var(--color-branco)]/15"
+                : "text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+            }`}
           >
             A Paróquia
             <CaretDownIcon
@@ -121,7 +133,11 @@ export function SiteNav() {
         aria-controls="menu-movel"
         aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
         onClick={() => setMobileOpen((prev) => !prev)}
-        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-field)] border border-[var(--color-borda)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)] md:hidden"
+        className={`inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-field)] border transition-colors md:hidden ${
+          inverted
+            ? "border-[var(--color-branco)]/50 text-[var(--color-branco)] hover:bg-[var(--color-branco)]/15"
+            : "border-[var(--color-borda)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+        }`}
       >
         {mobileOpen ? (
           <XIcon aria-hidden="true" weight="light" className="size-6" />

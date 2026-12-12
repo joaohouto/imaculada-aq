@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { CalendarIcon, YoutubeLogoIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  CalendarIcon,
+  PlayIcon,
+  YoutubeLogoIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import {
   Card,
   CardContent,
@@ -111,24 +115,57 @@ export default async function TransmissaoPage({
                   video.publishedAt,
                 );
                 return (
-                  <Card key={video.videoId}>
-                    <CardHeader>
-                      <CardTitle className="text-lg text-[var(--color-azul-profundo)]">
-                        {video.title}
-                      </CardTitle>
-                      {publishedLabel && (
-                        <CardDescription className="flex items-center gap-1.5 text-sm text-[var(--color-tinta-suave)]">
-                          <CalendarIcon
-                            aria-hidden="true"
-                            weight="light"
-                            className="size-4 shrink-0 text-[var(--color-azul-mariano)]"
-                          />
-                          <time dateTime={video.publishedAt}>
-                            {publishedLabel}
-                          </time>
-                        </CardDescription>
-                      )}
-                    </CardHeader>
+                  <Card
+                    key={video.videoId}
+                    className="flex flex-col justify-between"
+                  >
+                    <div>
+                      <a
+                        href={video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Assistir no YouTube: ${video.title}`}
+                        className="group relative block aspect-video w-full overflow-hidden bg-[var(--color-azul-profundo)]"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={video.thumbnailUrl}
+                          alt={video.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 flex items-center justify-center bg-[var(--color-azul-profundo)]/20 transition-colors group-hover:bg-[var(--color-azul-profundo)]/35"
+                        >
+                          <span className="flex size-12 items-center justify-center rounded-full bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md">
+                            <PlayIcon
+                              aria-hidden="true"
+                              weight="fill"
+                              className="ml-0.5 size-5"
+                            />
+                          </span>
+                        </span>
+                      </a>
+                      <CardHeader>
+                        <CardTitle className="text-lg text-[var(--color-azul-profundo)]">
+                          {video.title}
+                        </CardTitle>
+                        {publishedLabel && (
+                          <CardDescription className="flex items-center gap-1.5 text-sm text-[var(--color-tinta-suave)]">
+                            <CalendarIcon
+                              aria-hidden="true"
+                              weight="light"
+                              className="size-4 shrink-0 text-[var(--color-azul-mariano)]"
+                            />
+                            <time dateTime={video.publishedAt}>
+                              {publishedLabel}
+                            </time>
+                          </CardDescription>
+                        )}
+                      </CardHeader>
+                    </div>
                     <CardContent>
                       <a
                         href={video.url}
