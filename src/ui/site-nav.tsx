@@ -50,14 +50,14 @@ export function SiteNav({ inverted = false }: SiteNavProps) {
   }, []);
 
   const linkClass = (href: string) =>
-    `inline-flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold transition-colors ${
+    `inline-flex min-h-11 items-center px-3 py-2 text-base font-semibold transition-colors ${
       inverted
         ? pathname === href
-          ? "bg-[var(--color-branco)]/20 text-[var(--color-branco)]"
-          : "text-[var(--color-branco)] hover:bg-[var(--color-branco)]/15"
+          ? "border-b-2 border-[var(--color-ouro-claro)] text-[var(--color-branco)]"
+          : "rounded-[var(--radius-field)] text-[var(--color-branco)]/90 hover:bg-[var(--color-branco)]/15 hover:text-[var(--color-branco)]"
         : pathname === href
-          ? "bg-[var(--color-pedra)] text-[var(--color-azul-profundo)]"
-          : "text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
+          ? "rounded-[var(--radius-field)] bg-[var(--color-pedra)] text-[var(--color-azul-profundo)]"
+          : "rounded-[var(--radius-field)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
     }`;
 
   return (

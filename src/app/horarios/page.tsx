@@ -226,7 +226,7 @@ export default async function HorariosPage({
                             </p>
                           )}
                         </div>
-                        <span className="font-bold text-[var(--color-tinta)]">
+                        <span className="font-bold tabular-nums text-[var(--color-tinta)]">
                           {entry.slots
                             .map((s) =>
                               s.end

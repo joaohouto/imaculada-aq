@@ -175,7 +175,7 @@ export default async function AgendaPage({
                     </CardTitle>
                     <CardDescription className="text-base text-[var(--color-tinta)]">
                       {occurrence.startDate ? (
-                        <span className="capitalize">
+                        <span className="inline-block first-letter:uppercase">
                           {formatCivilDateLongPtBr(occurrence.startDate)}
                           {occurrence.endDate &&
                           occurrence.endDate !== occurrence.startDate

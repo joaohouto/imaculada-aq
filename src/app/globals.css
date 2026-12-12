@@ -92,6 +92,25 @@
     font-size: 1.125rem; /* 18px conforme docs/01 */
     line-height: 1.6;
     min-height: 100dvh;
+    text-underline-offset: 4px;
+  }
+
+  ::selection {
+    background-color: color-mix(
+      in srgb,
+      var(--color-ouro-claro) 55%,
+      transparent
+    );
+    color: var(--color-azul-profundo);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-azul-mariano);
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
   }
 
   h1,

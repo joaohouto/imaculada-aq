@@ -79,7 +79,7 @@ export function LivestreamSection({
         {summary.next && (
           <p className="text-base text-[var(--color-azul-profundo)]">
             <strong>Próxima transmissão prevista:</strong>{" "}
-            <span className="capitalize">
+            <span className="inline-block first-letter:uppercase">
               {formatCivilDateLongPtBr(summary.next.date)}
             </span>
             , às {formatTimePtBr(summary.next.slot.start)}

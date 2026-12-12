@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   BookOpenIcon,
+  BroadcastIcon,
   CalendarBlankIcon,
   CameraIcon,
   CaretDownIcon,
@@ -144,14 +145,18 @@ export default async function HomePage({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/75 via-[var(--color-azul-profundo)]/55 to-[var(--color-azul-profundo)]/85"
+          className="absolute inset-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/75 via-[var(--color-azul-profundo)]/45 to-[var(--color-azul-profundo)]/85"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[var(--color-azul-profundo)]/70 via-[var(--color-azul-profundo)]/30 to-transparent"
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 pt-28 pb-20 sm:px-6">
-          <span className="font-[family-name:var(--font-accent)] text-3xl text-[var(--color-ouro-claro)] sm:text-4xl">
+          <span className="font-[family-name:var(--font-accent)] text-4xl text-[var(--color-ouro-claro)] drop-shadow-[0_2px_10px_rgba(16,42,82,0.75)] sm:text-5xl">
             Venha rezar conosco
           </span>
-          <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-3xl font-semibold uppercase tracking-wide text-[var(--color-branco)] text-balance sm:text-5xl">
+          <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-3xl font-semibold uppercase tracking-wide text-[var(--color-branco)] drop-shadow-[0_2px_12px_rgba(16,42,82,0.5)] text-balance sm:text-5xl">
             {settings.officialName}
           </h1>
           <p className="max-w-[60ch] text-lg leading-relaxed text-[var(--color-branco)]/95 sm:text-xl">
@@ -162,7 +167,7 @@ export default async function HomePage({
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/horarios"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-branco)] px-6 py-3 text-base font-semibold text-[var(--color-azul-profundo)] transition-colors hover:bg-[var(--color-ouro-claro)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-branco)] px-6 py-3 text-base font-semibold text-[var(--color-azul-profundo)] shadow-sm transition-colors hover:bg-[var(--color-ouro-claro)]"
             >
               <ClockIcon aria-hidden="true" weight="light" className="size-5" />
               Ver todos os horários
@@ -171,7 +176,7 @@ export default async function HomePage({
               href="/transmissao"
               className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-branco)]/80 bg-[var(--color-azul-profundo)]/45 px-6 py-3 text-base font-semibold text-[var(--color-branco)] backdrop-blur-xs transition-colors hover:bg-[var(--color-branco)]/15"
             >
-              <CalendarBlankIcon
+              <BroadcastIcon
                 aria-hidden="true"
                 weight="light"
                 className="size-5"
@@ -268,7 +273,7 @@ export default async function HomePage({
                       <CardTitle className="font-[family-name:var(--font-title)] text-lg text-[var(--color-azul-profundo)]">
                         {series.name} {occ.year}
                       </CardTitle>
-                      <CardDescription className="capitalize">
+                      <CardDescription className="first-letter:uppercase">
                         {occ.startDate
                           ? formatCivilDateLongPtBr(occ.startDate)
                           : "Data a confirmar"}

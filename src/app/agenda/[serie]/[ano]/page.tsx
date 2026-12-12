@@ -95,7 +95,7 @@ export default async function EventEditionPage({
                 />
                 <strong>Data:</strong>{" "}
                 {occurrence.startDate ? (
-                  <span className="capitalize">
+                  <span className="inline-block first-letter:uppercase">
                     {formatCivilDateLongPtBr(occurrence.startDate)}
                     {occurrence.endDate &&
                     occurrence.endDate !== occurrence.startDate

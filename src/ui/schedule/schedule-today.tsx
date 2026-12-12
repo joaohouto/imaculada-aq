@@ -38,7 +38,9 @@ export function ScheduleToday({
           <Heading className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl font-semibold text-[var(--color-azul-profundo)]">
             <ClockIcon aria-hidden="true" weight="light" className="size-5" />
             Hoje ·{" "}
-            <span className="capitalize">{formatCivilDateLongPtBr(date)}</span>
+            <span className="inline-block first-letter:uppercase">
+              {formatCivilDateLongPtBr(date)}
+            </span>
           </Heading>
         </CardTitle>
       </CardHeader>
@@ -87,7 +89,7 @@ export function ScheduleToday({
                   {item.slots.map((slot) => (
                     <span
                       key={slot.id}
-                      className="inline-flex items-center gap-1.5 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-marfim)] px-3 py-1.5 text-base font-bold text-[var(--color-azul-profundo)]"
+                      className="inline-flex items-center gap-1.5 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-marfim)] px-3 py-1.5 text-base font-bold tabular-nums text-[var(--color-azul-profundo)]"
                     >
                       {slot.end
                         ? `${formatTimePtBr(slot.start)} às ${formatTimePtBr(slot.end)}`

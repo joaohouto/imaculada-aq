@@ -141,7 +141,7 @@ export default async function FotosPage({
                     />
                     {album.title}
                   </CardTitle>
-                  <CardDescription className="capitalize text-[var(--color-tinta-suave)]">
+                  <CardDescription className="first-letter:uppercase text-[var(--color-tinta-suave)]">
                     {formatCivilDateLongPtBr(album.date)}
                     {album.photographers.length > 0
                       ? ` · Fotos: ${album.photographers.join(", ")}`

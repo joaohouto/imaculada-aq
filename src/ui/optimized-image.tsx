@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { getOptimizedImageUrls } from "@/lib/cloudinary-url";
 
 export interface OptimizedImageProps {
@@ -25,6 +25,13 @@ export function OptimizedImage({
   });
   const [loaded, setLoaded] = useState(!placeholderSrc);
 
+  // Garante revelação imediata quando a imagem já estava em cache antes da hidratação
+  const handleImgRef = useCallback((el: HTMLImageElement | null) => {
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, []);
+
   return (
     <div
       className={`relative overflow-hidden bg-[var(--color-pedra)] ${className}`}
@@ -43,6 +50,7 @@ export function OptimizedImage({
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={handleImgRef}
         src={deliverySrc}
         alt={alt}
         loading={priority ? "eager" : "lazy"}

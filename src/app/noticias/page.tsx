@@ -105,9 +105,12 @@ export default async function NoticiasPage({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid items-start gap-5 sm:grid-cols-2">
             {posts.map((post) => (
-              <Card key={post.id} className="flex flex-col justify-between">
+              <Card
+                key={post.id}
+                className="flex flex-col justify-between transition-shadow duration-200 hover:shadow-md"
+              >
                 <div>
                   {post.coverPublicId &&
                     post.coverPublicId.startsWith("https://") && (

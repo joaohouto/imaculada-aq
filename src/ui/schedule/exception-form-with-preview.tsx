@@ -316,7 +316,7 @@ export function ExceptionFormWithPreview({
                 key={day.date}
                 className="rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-3"
               >
-                <p className="font-semibold capitalize text-[var(--color-azul-profundo)]">
+                <p className="font-semibold first-letter:uppercase text-[var(--color-azul-profundo)]">
                   {day.label} ({day.date})
                 </p>
                 {day.items.length === 0 ? (

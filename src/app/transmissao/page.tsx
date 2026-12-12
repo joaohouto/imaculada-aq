@@ -117,7 +117,7 @@ export default async function TransmissaoPage({
                 return (
                   <Card
                     key={video.videoId}
-                    className="flex flex-col justify-between"
+                    className="flex flex-col justify-between transition-shadow duration-200 hover:shadow-md"
                   >
                     <div>
                       <a
