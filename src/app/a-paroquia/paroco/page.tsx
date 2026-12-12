@@ -86,9 +86,11 @@ export default async function ParocoPage() {
                   </CardHeader>
                   <CardContent className="space-y-2 text-base">
                     {clergy.bio && <p>{clergy.bio}</p>}
-                    <p className="text-sm text-[var(--color-tinta-suave)]">
-                      Desde {assignment.startDate.slice(0, 4)}
-                    </p>
+                    {assignment.startDate && (
+                      <p className="text-sm text-[var(--color-tinta-suave)]">
+                        Desde {assignment.startDate.slice(0, 4)}
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               ))}

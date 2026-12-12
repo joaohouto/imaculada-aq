@@ -242,22 +242,30 @@ export function SiteFooter({
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-branco)]/15 pt-6 text-xs text-[var(--color-ouro-claro)]">
-          <p>{officialName} · Aquidauana-MS</p>
+          <div className="space-y-1">
+            <p>{officialName} · Aquidauana-MS</p>
+            <p className="text-[var(--color-branco)]/75">
+              Comunicação e identidade visual: Pastoral da Comunicação (Pascom)
+            </p>
+          </div>
 
           <a
             href="https://joaocouto.com"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Desenvolvido por joaocouto.com"
-            className="inline-flex min-h-8 items-center opacity-55 transition-opacity hover:opacity-90"
+            className="inline-flex min-h-8 items-center gap-2 opacity-65 transition-opacity hover:opacity-100"
           >
+            <span className="text-[11px] text-[var(--color-branco)]/75">
+              Desenvolvimento:
+            </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/joaocouto.svg"
               alt="joaocouto.com"
               width={121}
               height={16}
-              className="h-3 w-auto shrink-0 object-contain brightness-0 invert opacity-65"
+              className="h-3 w-auto shrink-0 object-contain brightness-0 invert opacity-75"
             />
           </a>
         </div>

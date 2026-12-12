@@ -4,7 +4,10 @@ import { CalendarStarIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SCHEDULE_ENTRY_TYPES, type ScheduleEntryType } from "@/domain/enums";
-import { resolveSchedule } from "@/domain/schedule/resolve-schedule";
+import {
+  findNextScheduledDay,
+  resolveSchedule,
+} from "@/domain/schedule/resolve-schedule";
 import {
   addDaysToCivilDate,
   formatTimePtBr,
@@ -92,6 +95,10 @@ export default async function HorariosPage({
     filteredEntries,
     filteredExceptions,
   );
+  const nextScheduledDay =
+    todayItems.length === 0
+      ? findNextScheduledDay(today, filteredEntries, filteredExceptions)
+      : null;
 
   const highlightedExceptions = filteredExceptions.filter(
     (ex) => ex.endDate >= today && ex.startDate <= horizon14Days,
@@ -184,6 +191,7 @@ export default async function HorariosPage({
           date={today}
           items={todayItems}
           communityNames={communityNames}
+          nextDay={nextScheduledDay}
         />
 
         <div className="space-y-6">
@@ -211,7 +219,13 @@ export default async function HorariosPage({
                   : Number.MAX_SAFE_INTEGER;
                 return aMin - bMin;
               });
-            if (entriesOfType.length === 0) {
+            const showWhenEmpty =
+              !selectedCommunity &&
+              (type === "mass" ||
+                type === "confession" ||
+                type === "office" ||
+                type === "visit");
+            if (entriesOfType.length === 0 && !showWhenEmpty) {
               return null;
             }
 
@@ -223,38 +237,57 @@ export default async function HorariosPage({
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ul className="divide-y divide-[var(--color-borda)]">
-                    {entriesOfType.map((entry) => (
-                      <li
-                        key={entry.id}
-                        className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
-                      >
-                        <div>
-                          <span className="font-semibold text-[var(--color-azul-profundo)]">
-                            {WEEKDAY_LABELS[entry.weekday]}
-                          </span>
-                          <span className="ml-2 text-sm text-[var(--color-tinta-suave)]">
-                            ·{" "}
-                            {communityNames.get(entry.communityId) ?? "Matriz"}
-                          </span>
-                          {entry.note && (
-                            <p className="text-sm text-[var(--color-tinta-suave)]">
-                              {entry.note}
-                            </p>
-                          )}
-                        </div>
-                        <span className="font-bold tabular-nums text-[var(--color-tinta)]">
-                          {entry.slots
-                            .map((s) =>
-                              s.end
-                                ? `${formatTimePtBr(s.start)} às ${formatTimePtBr(s.end)}`
-                                : formatTimePtBr(s.start),
-                            )
-                            .join(" · ")}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  {entriesOfType.length === 0 ? (
+                    <p className="text-sm text-[var(--color-tinta-suave)]">
+                      Horários de {TYPE_TITLES[type].toLowerCase()} em
+                      confirmação junto à secretaria paroquial.
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-[var(--color-borda)]">
+                      {entriesOfType.map((entry) => {
+                        const hasAdorationTag = entry.tags.includes(
+                          "adoration_after_communion",
+                        );
+                        return (
+                          <li
+                            key={entry.id}
+                            className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                          >
+                            <div>
+                              <span className="font-semibold text-[var(--color-azul-profundo)]">
+                                {WEEKDAY_LABELS[entry.weekday]}
+                              </span>
+                              <span className="ml-2 text-sm text-[var(--color-tinta-suave)]">
+                                ·{" "}
+                                {communityNames.get(entry.communityId) ??
+                                  "Igreja Matriz"}
+                              </span>
+                              {hasAdorationTag && (
+                                <p className="text-sm text-[var(--color-tinta-suave)]">
+                                  Missa do Santíssimo, com adoração após a
+                                  comunhão
+                                </p>
+                              )}
+                              {entry.note && (
+                                <p className="text-sm text-[var(--color-tinta-suave)]">
+                                  {entry.note}
+                                </p>
+                              )}
+                            </div>
+                            <span className="font-bold tabular-nums text-[var(--color-tinta)]">
+                              {entry.slots
+                                .map((s) =>
+                                  s.end
+                                    ? `${formatTimePtBr(s.start)} às ${formatTimePtBr(s.end)}`
+                                    : formatTimePtBr(s.start),
+                                )
+                                .join(" · ")}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </CardContent>
               </Card>
             );

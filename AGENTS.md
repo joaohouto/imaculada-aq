@@ -31,8 +31,8 @@ Um site público (horários, agenda, notícias, fotos, transmissão, institucion
 5. **Lógica de domínio é função pura** em `src/domain/` (horários, transmissão, permissões, slug, validação de link do Drive). Sem I/O, sem relógio global: receba `now` como parâmetro. Essas funções têm a maior cobertura de testes do projeto.
 6. **Fuso e datas.** Fuso fixo `America/Campo_Grande`. Datas civis (dia sem hora) são strings `YYYY-MM-DD`; horários recorrentes são `HH:mm` local; só instantes reais (ex.: `publishedAt`) são `Date` em UTC.
 7. **HTML vem sanitizado.** O corpo de notícias é sanitizado com lista de tags permitidas na gravação. Nunca use `dangerouslySetInnerHTML` com conteúdo que não passou pelo sanitizador.
-8. **Dados pessoais mínimos (LGPD).** Não coletar nem guardar dados de menores, de beneficiários da ABINC ou de inscritos em sacramentos. Formulários que guardam dados estão **fora do escopo**.
-9. **Exclusão lógica.** Arquivar, não apagar. Exclusão definitiva só para `admin`, com registro no log de auditoria.
+8. **Dados pessoais mínimos (LGPD).** Não coletar nem guardar dados de menores, de beneficiários da ABIMC ou de inscritos em sacramentos. Formulários que guardam dados estão **fora do escopo**. Para a equipe do painel, armazenamos apenas nome, e-mail Google, `avatarUrl` (ADR-0013) e papel.
+9. **Exclusão lógica.** Arquivar, não apagar. Exclusão definitiva só para `admin`, com registro de instantâneo no `AuditLog`. **Exceção documentada (ADR-0009):** horários regulares e exceções de horário têm exclusão direta pelos papéis autorizados.
 10. **Toda alteração de conteúdo grava `AuditLog`.** Sem IP no log.
 11. **Servidor nunca acessa o link de álbum (Drive etc.).** Só valida o domínio e guarda a URL. Isso evita SSRF.
 12. **Acessibilidade é requisito, não polimento.** Contraste AA, foco visível, teclado, texto alternativo, `prefers-reduced-motion`.
@@ -43,6 +43,7 @@ PWA e service worker · lista de transmissão no WhatsApp · importação de ál
 
 ## Convenções
 
+- Interface construída com **shadcn/ui**, **Phosphor Icons** e toasts **Sonner** (ADR-0011). Cancelamento manual de transmissão foi removido (ADR-0010). Rota oficial da entidade beneficente: `/abimc` (com redirecionamento de `/abinc`).
 - Idioma: **código, nomes de variáveis, coleções e campos em inglês**; **interface, mensagens de erro, conteúdo e documentação em português do Brasil**. O glossário PT↔EN está em `docs/00-visao-geral.md`.
 - Gerenciador de pacotes: `pnpm`. Node na versão LTS vigente, fixada em `.nvmrc` e `engines`. Fixe versões exatas das dependências e registre no ADR quando uma escolha for relevante. Leia a documentação da versão instalada do Next.js antes de usar APIs de cache, `proxy`/`middleware` e Server Actions, que mudam entre versões.
 - TypeScript em modo `strict`, sem `any` implícito. ESLint e Prettier obrigatórios no CI.

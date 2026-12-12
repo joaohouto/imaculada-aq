@@ -4,6 +4,7 @@ import type {
   ScheduleTag,
 } from "@/domain/enums";
 import {
+  addDaysToCivilDate,
   diffCivilDays,
   isDateInRange,
   timeOfDayToMinutes,
@@ -187,4 +188,30 @@ export function resolveSchedule(
   }
 
   return resolved.sort((a, b) => firstSlotMinutes(a) - firstSlotMinutes(b));
+}
+
+export interface NextScheduledDay {
+  readonly date: string;
+  readonly offsetDays: number;
+  readonly items: readonly ResolvedScheduleItem[];
+}
+
+/**
+ * Encontra o próximo dia (até maxLookahead dias à frente) com ao menos uma
+ * celebração ou atendimento registrado, para exibição no cartão "Hoje" em dias vazios (R1-16).
+ */
+export function findNextScheduledDay(
+  today: string,
+  entries: readonly ScheduleEntryDomain[],
+  exceptions: readonly ScheduleExceptionDomain[],
+  maxLookahead = 7,
+): NextScheduledDay | null {
+  for (let offset = 1; offset <= maxLookahead; offset += 1) {
+    const candidateDate = addDaysToCivilDate(today, offset);
+    const resolved = resolveSchedule(candidateDate, entries, exceptions);
+    if (resolved.length > 0) {
+      return { date: candidateDate, offsetDays: offset, items: resolved };
+    }
+  }
+  return null;
 }

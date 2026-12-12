@@ -1,11 +1,18 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolveSchedule } from "@/domain/schedule/resolve-schedule";
+import {
+  findNextScheduledDay,
+  resolveSchedule,
+} from "@/domain/schedule/resolve-schedule";
 import {
   formatIsoInstantLongPtBr,
   toParishBrDateFromIso,
 } from "@/domain/time/civil-date";
 import { extractCoordinatesFromGoogleMapsUrl } from "@/domain/validation/google-maps";
 import { isValidWhatsAppUrl } from "@/domain/validation/whatsapp";
+import { assertNoPublicContentTodos } from "@/lib/production-gate";
 import { createLinkItemSchema } from "@/server/schemas/banner-link.schema";
 import { timeSlotInputSchema } from "@/server/schemas/schedule.schema";
 import { siteSettingsUpdateSchema } from "@/server/schemas/site-settings.schema";
@@ -111,5 +118,53 @@ describe("Rodada B — R1-03, R1-04 e R1-05", () => {
     expect(
       extractCoordinatesFromGoogleMapsUrl("https://example.com"),
     ).toBeNull();
+  });
+
+  it("R1-16: encontra o próximo dia com horários quando hoje não tem celebrações", () => {
+    const entries = [
+      {
+        id: "dom-1",
+        type: "mass" as const,
+        weekday: 0,
+        communityId: "matriz",
+        slots: [
+          { id: "s1", start: "08:30", broadcastPlanned: false },
+          { id: "s2", start: "19:30", broadcastPlanned: true },
+        ],
+        tags: [],
+        active: true,
+      },
+    ];
+    // 2026-12-12 é sábado; próximo dia com missa é domingo 2026-12-13 (offset 1)
+    const next = findNextScheduledDay("2026-12-12", entries, []);
+    expect(next?.date).toBe("2026-12-13");
+    expect(next?.offsetDays).toBe(1);
+    expect(next?.items[0]?.slots.map((s) => s.start)).toEqual([
+      "08:30",
+      "19:30",
+    ]);
+  });
+
+  it("R1-18: portão de produção falha se houver TODO(conteudo) ou ContentPending em rota pública", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gate-test-"));
+    try {
+      const contentDir = path.join(tmpDir, "src/content");
+      fs.mkdirSync(contentDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(contentDir, "teste.mdx"),
+        "# Teste\n\nTODO(conteudo): confirmar horário.\n",
+      );
+      expect(() => assertNoPublicContentTodos(tmpDir)).toThrowError(
+        /Portão de produção falhou/,
+      );
+
+      fs.writeFileSync(
+        path.join(contentDir, "teste.mdx"),
+        "# Teste\n\nConteúdo revisado e aprovado.\n",
+      );
+      expect(() => assertNoPublicContentTodos(tmpDir)).not.toThrow();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

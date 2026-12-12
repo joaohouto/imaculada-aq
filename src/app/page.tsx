@@ -21,7 +21,10 @@ import {
   deriveOccurrenceDisplayStatus,
   findSeriesWithoutFutureEdition,
 } from "@/domain/events/event-state";
-import { resolveSchedule } from "@/domain/schedule/resolve-schedule";
+import {
+  findNextScheduledDay,
+  resolveSchedule,
+} from "@/domain/schedule/resolve-schedule";
 import {
   formatCivilDateLongPtBr,
   isValidCivilDate,
@@ -99,6 +102,14 @@ export default async function HomePage({
     scheduleBundle.entries,
     scheduleBundle.exceptions,
   );
+  const nextScheduledDay =
+    todayItems.length === 0
+      ? findNextScheduledDay(
+          today,
+          scheduleBundle.entries,
+          scheduleBundle.exceptions,
+        )
+      : null;
 
   // Próximos eventos (3 a 4), completando com séries anuais "data a confirmar"
   const seriesById = new Map(
@@ -129,10 +140,10 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero em tela cheia (foto aérea até o vídeo em loop ficar pronto) */}
+      {/* Hero responsivo: ~60% da altura no celular para trazer "Hoje" acima da dobra (R1-16) */}
       <section
         data-surface="dark"
-        className="relative flex min-h-dvh w-full items-center overflow-hidden bg-[var(--color-azul-profundo)] text-[var(--color-branco)]"
+        className="relative flex min-h-[60svh] w-full items-center overflow-hidden bg-[var(--color-azul-profundo)] text-[var(--color-branco)] sm:min-h-[82svh] lg:min-h-[92svh]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -148,27 +159,31 @@ export default async function HomePage({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[var(--color-azul-profundo)]/70 via-[var(--color-azul-profundo)]/30 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[var(--color-azul-profundo)]/75 via-[var(--color-azul-profundo)]/35 to-transparent"
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 pt-28 pb-20 sm:px-6">
-          <span className="font-[family-name:var(--font-accent)] text-4xl text-[var(--color-ouro-claro)] drop-shadow-[0_2px_10px_rgba(16,42,82,0.75)] sm:text-7xl">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-4 px-4 pt-24 pb-12 sm:gap-6 sm:px-6 sm:pt-28 sm:pb-20">
+          <span className="font-[family-name:var(--font-accent)] text-4xl font-semibold text-[var(--color-ouro-claro)] [text-shadow:0_2px_14px_rgba(16,42,82,0.92)] sm:text-7xl">
             Venha rezar conosco
           </span>
-          <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-3xl font-semibold uppercase tracking-wide text-[var(--color-branco)] drop-shadow-[0_2px_12px_rgba(16,42,82,0.5)] text-balance sm:text-5xl">
+          <h1 className="max-w-3xl font-[family-name:var(--font-title)] text-[1.75rem] leading-tight font-semibold uppercase tracking-[0.02em] text-[var(--color-branco)] drop-shadow-[0_2px_12px_rgba(16,42,82,0.5)] text-balance sm:text-5xl">
             {settings.officialName}
           </h1>
-          <p className="max-w-[60ch] text-lg leading-relaxed text-[var(--color-branco)]/95 sm:text-xl">
+          <p className="max-w-[60ch] text-base leading-relaxed text-[var(--color-branco)]/95 sm:text-xl">
             Aquidauana-MS · Diocese de Jardim. Confira os horários de missas,
             confissões e secretaria, acompanhe a transmissão ao vivo e participe
             da vida comunitária.
           </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap gap-3 pt-1 sm:pt-2">
             <Link
               href="/horarios"
               className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-branco)] px-6 py-3 text-base font-semibold text-[var(--color-azul-profundo)] shadow-sm transition-colors hover:bg-[var(--color-ouro-claro)]"
             >
-              <ClockIcon aria-hidden="true" weight="light" className="size-5" />
+              <ClockIcon
+                aria-hidden="true"
+                weight="regular"
+                className="size-5"
+              />
               Ver todos os horários
             </Link>
             <Link
@@ -177,7 +192,7 @@ export default async function HomePage({
             >
               <BroadcastIcon
                 aria-hidden="true"
-                weight="light"
+                weight="regular"
                 className="size-5"
               />
               Transmissão ao vivo
@@ -188,9 +203,13 @@ export default async function HomePage({
         <a
           href="#hoje-na-paroquia"
           aria-label="Rolar para horários de hoje"
-          className="absolute bottom-6 left-1/2 z-10 inline-flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--color-branco)]/40 bg-[var(--color-azul-profundo)]/40 text-[var(--color-branco)] backdrop-blur-xs transition-colors hover:bg-[var(--color-branco)]/20"
+          className="absolute bottom-6 left-1/2 z-10 hidden size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--color-branco)]/40 bg-[var(--color-azul-profundo)]/40 text-[var(--color-branco)] backdrop-blur-xs transition-colors hover:bg-[var(--color-branco)]/20 sm:inline-flex"
         >
-          <CaretDownIcon aria-hidden="true" weight="light" className="size-5" />
+          <CaretDownIcon
+            aria-hidden="true"
+            weight="regular"
+            className="size-5"
+          />
         </a>
       </section>
 
@@ -211,6 +230,7 @@ export default async function HomePage({
               date={today}
               items={todayItems}
               communityNames={communityNames}
+              nextDay={nextScheduledDay}
             />
           </div>
           <div className="lg:col-span-5">
@@ -345,21 +365,26 @@ export default async function HomePage({
               {latestPosts.map((post) => (
                 <Card key={post.id} className="flex flex-col justify-between">
                   <div>
-                    {post.coverPublicId &&
-                      post.coverPublicId.startsWith("https://") && (
-                        <Link
-                          href={`/noticias/${post.slug}`}
-                          aria-label={`Abrir notícia: ${post.title}`}
-                          className="block"
-                        >
-                          <OptimizedImage
-                            src={post.coverPublicId}
-                            alt={post.title}
-                            width={700}
-                            className="aspect-[16/9] w-full"
-                          />
-                        </Link>
-                      )}
+                    <Link
+                      href={`/noticias/${post.slug}`}
+                      aria-label={`Abrir notícia: ${post.title}`}
+                      className="block"
+                    >
+                      <OptimizedImage
+                        src={
+                          post.coverPublicId &&
+                          post.coverPublicId.startsWith("https://")
+                            ? post.coverPublicId
+                            : "/foto-area.webp"
+                        }
+                        alt={
+                          post.coverAlt ??
+                          `Foto ilustrativa da notícia: ${post.title}`
+                        }
+                        width={700}
+                        className="aspect-[16/9] w-full"
+                      />
+                    </Link>
                     <CardHeader>
                       <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
                         {post.title}

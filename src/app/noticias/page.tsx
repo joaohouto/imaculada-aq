@@ -112,21 +112,26 @@ export default async function NoticiasPage({
                 className="flex flex-col justify-between transition-shadow duration-200 hover:shadow-md"
               >
                 <div>
-                  {post.coverPublicId &&
-                    post.coverPublicId.startsWith("https://") && (
-                      <Link
-                        href={`/noticias/${post.slug}`}
-                        aria-label={`Abrir notícia: ${post.title}`}
-                        className="block"
-                      >
-                        <OptimizedImage
-                          src={post.coverPublicId}
-                          alt={post.title}
-                          width={800}
-                          className="aspect-[16/9] w-full"
-                        />
-                      </Link>
-                    )}
+                  <Link
+                    href={`/noticias/${post.slug}`}
+                    aria-label={`Abrir notícia: ${post.title}`}
+                    className="block"
+                  >
+                    <OptimizedImage
+                      src={
+                        post.coverPublicId &&
+                        post.coverPublicId.startsWith("https://")
+                          ? post.coverPublicId
+                          : "/foto-area.webp"
+                      }
+                      alt={
+                        post.coverAlt ??
+                        `Foto ilustrativa da notícia: ${post.title}`
+                      }
+                      width={800}
+                      className="aspect-[16/9] w-full"
+                    />
+                  </Link>
                   <CardHeader>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">

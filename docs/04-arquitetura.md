@@ -165,3 +165,20 @@ Metadados por página, `sitemap.xml`, `robots.txt` (bloqueando `/painel`), JSON-
 
 - Endpoint `/api/health` (verifica conexão com o banco, sem expor detalhes).
 - Alertas de uso no Atlas e no Cloudinary (ver `docs/07`).
+
+## Interface, mídia e decisões da Rodada B
+
+- **Stack de UI (ADR-0011):** shadcn/ui (`@base-ui/react`), Phosphor Icons (`@phosphor-icons/react`) e Sonner (`duration={6000}`, botão de fechar e `aria-live`). Formulários de criação e edição no painel utilizam `Dialog` acessível.
+- **Mídia e otimização (ADR-0012):** imagens são registradas como `MediaAsset`, otimizadas para WebP no navegador como conveniência e validadas obrigatoriamente no servidor (MIME permitido e tamanho máximo de 5 MB). `OptimizedImage` aplica lazy loading e blur LQIP via Cloudinary.
+- **Avatar Google (ADR-0013):** `User.avatarUrl` é exibido no painel com origem `https://lh3.googleusercontent.com` liberada na CSP e fallback automático para iniciais.
+- **Portão de produção (`scripts/check-production-gate.ts`):** impede publicação em produção enquanto houver `TODO(conteudo)` ou `<ContentPending />` em rotas públicas.
+
+## Regras para Hero com vídeo em loop (Fase 2 — R1-20)
+
+Antes de qualquer implementação futura de vídeo no hero da página inicial, aplicam-se obrigatoriamente:
+
+1. **Estado inicial sempre em imagem estática:** a foto aérea (`/foto-area.webp`) é renderizada imediatamente como `poster`/camada base, preservando o orçamento de LCP.
+2. **`prefers-reduced-motion`:** quando o visitante prefere movimento reduzido, o vídeo **não é carregado nem reproduzido** (exibe-se apenas a foto estática).
+3. **Economia de dados e conexão lenta:** não carregar vídeo quando `navigator.connection?.saveData === true` ou `effectiveType` for `slow-2g`, `2g` ou `3g`.
+4. **Controles obrigatórios:** vídeo sempre mudo (`muted`), `playsInline`, sem áudio, e com **botão visível e acessível de pausar/retomar** a reprodução.
+5. **Orçamento de peso:** arquivo otimizado (WebM/MP4 curto e comprimido) carregado de forma adiada após a hidratação, sem bloquear a thread principal.

@@ -14,13 +14,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
+      duration={6000}
+      closeButton
+      containerAriaLabel="Notificações"
       className="toaster group"
       icons={{
-        success: <CheckCircleIcon weight="light" className="size-4" />,
-        info: <InfoIcon weight="light" className="size-4" />,
-        warning: <WarningIcon weight="light" className="size-4" />,
-        error: <XCircleIcon weight="light" className="size-4" />,
-        loading: <SpinnerIcon weight="light" className="size-4 animate-spin" />,
+        success: <CheckCircleIcon weight="regular" className="size-4" />,
+        info: <InfoIcon weight="regular" className="size-4" />,
+        warning: <WarningIcon weight="regular" className="size-4" />,
+        error: <XCircleIcon weight="regular" className="size-4" />,
+        loading: (
+          <SpinnerIcon weight="regular" className="size-4 animate-spin" />
+        ),
       }}
       style={
         {

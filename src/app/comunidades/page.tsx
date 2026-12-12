@@ -69,7 +69,7 @@ export default async function ComunidadesPage() {
                       weight="light"
                       className="mt-1 size-4 shrink-0"
                     />
-                    <span>{community.address || "Aquidauana-MS"}</span>
+                    <span>{community.address || "Endereço a confirmar"}</span>
                   </CardDescription>
                 </CardHeader>
               </div>

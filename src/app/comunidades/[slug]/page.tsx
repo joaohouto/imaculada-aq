@@ -70,7 +70,7 @@ export default async function ComunidadeDetailPage({
   return (
     <MdxPageLayout
       title={community.name}
-      subtitle={community.address || "Aquidauana-MS"}
+      subtitle={community.address || "Endereço a confirmar"}
       breadcrumbs={[
         { label: "Início", href: "/" },
         { label: "Comunidades", href: "/comunidades" },
@@ -100,7 +100,7 @@ export default async function ComunidadeDetailPage({
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-base">
-            <p>{community.address || "Endereço em confirmação."}</p>
+            <p>{community.address || "Endereço a confirmar."}</p>
             {mapUrl && (
               <a
                 href={mapUrl}
