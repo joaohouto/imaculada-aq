@@ -37,10 +37,6 @@ Um site público (horários, agenda, notícias, fotos, transmissão, institucion
 11. **Servidor nunca acessa o link de álbum (Drive etc.).** Só valida o domínio e guarda a URL. Isso evita SSRF.
 12. **Acessibilidade é requisito, não polimento.** Contraste AA, foco visível, teclado, texto alternativo, `prefers-reduced-motion`.
 
-## Fora do escopo (não implementar, não "adiantar")
-
-PWA e service worker · lista de transmissão no WhatsApp · importação de álbuns por planilha · pagamento ou oferta online · loja da camisa · formulários que guardam dados pessoais · página própria de álbum (o card leva direto ao Drive) · aprovação de notícias · versões em outros idiomas · calendário litúrgico calculado e tema por tempo litúrgico (**fase 2**, só documentado).
-
 ## Convenções
 
 - Interface construída com **shadcn/ui**, **Phosphor Icons** e toasts **Sonner** (ADR-0011). Cancelamento manual de transmissão foi removido (ADR-0010). Rota oficial da entidade beneficente: `/abimc` (com redirecionamento de `/abinc`).
