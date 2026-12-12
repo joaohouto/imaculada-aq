@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EVENT_CATEGORIES, type EventCategory } from "@/domain/enums";
+import type { CalendarEventItem } from "@/domain/events/calendar-month";
 import {
   deriveOccurrenceDisplayStatus,
   findSeriesWithoutFutureEdition,
@@ -22,6 +23,7 @@ import {
   toParishCivilDate,
 } from "@/domain/time/civil-date";
 import { getPublicAgendaBundle } from "@/server/services/event-service";
+import { ParishCalendar } from "@/ui/agenda/parish-calendar";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
 
 export const dynamic = "force-dynamic";
@@ -91,6 +93,28 @@ export default async function AgendaPage({
     today,
   );
 
+  const calendarEvents: CalendarEventItem[] = enrichedOccurrences
+    .filter(
+      (
+        item,
+      ): item is typeof item & {
+        occurrence: { startDate: string };
+      } => Boolean(item.occurrence.startDate),
+    )
+    .map(({ series, occurrence, displayStatus }) => ({
+      id: occurrence.id,
+      seriesName: series.name,
+      seriesSlug: series.slug,
+      year: occurrence.year,
+      category: series.category,
+      startDate: occurrence.startDate,
+      ...(occurrence.endDate ? { endDate: occurrence.endDate } : {}),
+      ...(occurrence.startTime ? { startTime: occurrence.startTime } : {}),
+      ...(occurrence.endTime ? { endTime: occurrence.endTime } : {}),
+      ...(occurrence.location ? { location: occurrence.location } : {}),
+      displayStatus,
+    }));
+
   return (
     <MdxPageLayout
       title="Agenda Paroquial"
@@ -126,6 +150,8 @@ export default async function AgendaPage({
             </Link>
           ))}
         </nav>
+
+        <ParishCalendar today={today} events={calendarEvents} />
 
         <section aria-labelledby="sec-proximos" className="space-y-4">
           <h2
