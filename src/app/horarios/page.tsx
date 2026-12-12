@@ -4,6 +4,7 @@ import { CalendarStarIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SCHEDULE_ENTRY_TYPES, type ScheduleEntryType } from "@/domain/enums";
+import { getLiturgicalDay } from "@/domain/liturgy/resolve";
 import {
   findNextScheduledDay,
   resolveSchedule,
@@ -95,6 +96,7 @@ export default async function HorariosPage({
     filteredEntries,
     filteredExceptions,
   );
+  const liturgicalToday = getLiturgicalDay(today);
   const nextScheduledDay =
     todayItems.length === 0
       ? findNextScheduledDay(today, filteredEntries, filteredExceptions)
@@ -192,6 +194,7 @@ export default async function HorariosPage({
           items={todayItems}
           communityNames={communityNames}
           nextDay={nextScheduledDay}
+          liturgicalDay={liturgicalToday}
         />
 
         <div className="space-y-6">

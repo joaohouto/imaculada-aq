@@ -21,6 +21,7 @@ import {
   deriveOccurrenceDisplayStatus,
   findSeriesWithoutFutureEdition,
 } from "@/domain/events/event-state";
+import { getLiturgicalDay } from "@/domain/liturgy/resolve";
 import {
   findNextScheduledDay,
   resolveSchedule,
@@ -102,6 +103,7 @@ export default async function HomePage({
     scheduleBundle.entries,
     scheduleBundle.exceptions,
   );
+  const liturgicalToday = getLiturgicalDay(today);
   const nextScheduledDay =
     todayItems.length === 0
       ? findNextScheduledDay(
@@ -231,6 +233,7 @@ export default async function HomePage({
               items={todayItems}
               communityNames={communityNames}
               nextDay={nextScheduledDay}
+              liturgicalDay={liturgicalToday}
             />
           </div>
           <div className="lg:col-span-5">

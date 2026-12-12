@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LITURGICAL_CALENDAR_VERSION } from "@/domain/liturgy/types";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { getSiteSettingsForAdmin } from "@/server/services/site-settings-service";
@@ -252,6 +253,22 @@ export default async function PanelSettingsPage() {
               <Button type="submit">Salvar configurações</Button>
             </div>
           </ToastActionForm>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            Base do Calendário Litúrgico
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm text-[var(--color-tinta-suave)]">
+          Versão publicada:{" "}
+          <strong className="font-semibold text-[var(--color-azul-profundo)]">
+            {LITURGICAL_CALENDAR_VERSION}
+          </strong>{" "}
+          (somente celebrações conferidas pela equipe de liturgia aparecem no
+          site).
         </CardContent>
       </Card>
     </section>

@@ -2,6 +2,7 @@ import { BroadcastIcon, ClockIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ScheduleEntryType } from "@/domain/enums";
+import type { LiturgicalDay } from "@/domain/liturgy/types";
 import type {
   NextScheduledDay,
   ResolvedScheduleItem,
@@ -10,6 +11,7 @@ import {
   formatCivilDateLongPtBr,
   formatTimePtBr,
 } from "@/domain/time/civil-date";
+import { LiturgicalColorBadge } from "@/ui/liturgy/liturgical-color-badge";
 
 const TYPE_LABELS: Record<ScheduleEntryType, string> = {
   mass: "Missa",
@@ -34,6 +36,7 @@ export interface ScheduleTodayProps {
   readonly items: readonly ResolvedScheduleItem[];
   readonly communityNames: ReadonlyMap<string, string>;
   readonly nextDay?: NextScheduledDay | null;
+  readonly liturgicalDay?: LiturgicalDay;
   readonly headingLevel?: "h2" | "h3";
 }
 
@@ -42,6 +45,7 @@ export function ScheduleToday({
   items,
   communityNames,
   nextDay,
+  liturgicalDay,
   headingLevel = "h2",
 }: ScheduleTodayProps) {
   const Heading = headingLevel;
@@ -58,6 +62,12 @@ export function ScheduleToday({
             </span>
           </Heading>
         </CardTitle>
+        {liturgicalDay && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-[var(--color-tinta)]">
+            <span className="font-medium">{liturgicalDay.summaryLabel}</span>
+            <LiturgicalColorBadge color={liturgicalDay.color} size="xs" />
+          </div>
+        )}
       </CardHeader>
 
       <CardContent className="pt-5">
