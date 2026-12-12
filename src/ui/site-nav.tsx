@@ -105,7 +105,7 @@ export function SiteNav({ inverted = false }: SiteNavProps) {
           {parishOpen && (
             <div
               id="menu-a-paroquia"
-              className="absolute right-0 z-40 mt-2 w-60 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-2 shadow-lg"
+              className="menu-popover-enter absolute right-0 z-40 mt-2 w-60 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-2 shadow-lg"
             >
               {PARISH_SUBITEMS.map((item) => (
                 <Link
@@ -151,7 +151,7 @@ export function SiteNav({ inverted = false }: SiteNavProps) {
         <nav
           id="menu-movel"
           aria-label="Menu móvel"
-          className="fixed inset-x-0 top-[77px] z-40 border-b border-[var(--color-borda)] bg-[var(--color-marfim)] px-4 py-4 shadow-md md:hidden"
+          className="mobile-menu-enter fixed inset-x-0 top-[77px] z-40 border-b border-[var(--color-borda)] bg-[var(--color-marfim)] px-4 py-4 shadow-md md:hidden"
         >
           <ul className="flex flex-col gap-1">
             <li>

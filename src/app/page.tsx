@@ -182,7 +182,7 @@ export default async function HomePage({
           <div className="flex flex-wrap gap-3 pt-1 sm:pt-2">
             <Link
               href="/horarios"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-branco)] px-6 py-3 text-base font-semibold text-[var(--color-azul-profundo)] shadow-sm transition-colors hover:bg-[var(--color-ouro-claro)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-branco)] px-6 py-3 text-base font-semibold text-[var(--color-azul-profundo)] shadow-sm transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] hover:bg-[var(--color-ouro-claro)]"
             >
               <ClockIcon
                 aria-hidden="true"
@@ -193,7 +193,7 @@ export default async function HomePage({
             </Link>
             <Link
               href="/transmissao"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-branco)]/80 bg-[var(--color-azul-profundo)]/45 px-6 py-3 text-base font-semibold text-[var(--color-branco)] backdrop-blur-xs transition-colors hover:bg-[var(--color-branco)]/15"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-branco)]/80 bg-[var(--color-azul-profundo)]/45 px-6 py-3 text-base font-semibold text-[var(--color-branco)] backdrop-blur-xs transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] hover:bg-[var(--color-branco)]/15"
             >
               <BroadcastIcon
                 aria-hidden="true"

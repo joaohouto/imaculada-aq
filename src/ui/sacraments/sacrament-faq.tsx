@@ -49,10 +49,19 @@ export function SacramentFaq({
               id={panelId}
               role="region"
               aria-labelledby={buttonId}
-              hidden={!isOpen}
-              className="px-5 pb-4 text-base leading-relaxed text-[var(--color-tinta)]"
+              aria-hidden={!isOpen}
+              inert={!isOpen || undefined}
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[var(--ease-out)] ${
+                isOpen
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
             >
-              {item.a}
+              <div className="overflow-hidden">
+                <div className="px-5 pb-4 text-base leading-relaxed text-[var(--color-tinta)]">
+                  {item.a}
+                </div>
+              </div>
             </div>
           </div>
         );
