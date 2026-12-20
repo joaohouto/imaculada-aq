@@ -55,6 +55,31 @@ describe("YouTube live detector", () => {
     });
   });
 
+  it("extrai videoId mesmo quando /channel/<ID>/live traz playabilityStatus OK + isLive sem isLiveNow", () => {
+    const channelLiveHtml = `<!doctype html>
+<html>
+  <head>
+    <link rel="canonical" href="https://www.youtube.com/watch?v=JXGXeC9w-mM" />
+    <meta name="title" content="4º Domingo do advento" />
+  </head>
+  <body>
+    <script>
+      var ytInitialPlayerResponse = {
+        "playabilityStatus": {"status": "OK"},
+        "videoDetails": {"videoId": "JXGXeC9w-mM", "isLive": true}
+      };
+    </script>
+  </body>
+</html>`;
+
+    expect(parseYouTubeLivePageHtml(channelLiveHtml)).toEqual({
+      videoId: "JXGXeC9w-mM",
+      title: "4º Domingo do advento",
+      url: "https://www.youtube.com/watch?v=JXGXeC9w-mM",
+      thumbnailUrl: "https://i.ytimg.com/vi/JXGXeC9w-mM/hqdefault.jpg",
+    });
+  });
+
   it("retorna null para transmissão agendada/offline ou HTML sem live ativa", () => {
     expect(parseYouTubeLivePageHtml(OFFLINE_SCHEDULED_HTML)).toBeNull();
     expect(parseYouTubeLivePageHtml("")).toBeNull();

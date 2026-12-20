@@ -63,8 +63,9 @@ function extractLiveTitle(html: string): string {
 
 /**
  * Analisa o HTML retornado por `https://www.youtube.com/channel/<ID>/live` e retorna
- * o vídeo somente quando há uma transmissão efetivamente ao vivo no momento
- * (`"isLiveNow":true` e não `"LIVE_STREAM_OFFLINE"`).
+ * o vídeo somente quando há uma transmissão efetivamente ao vivo no momento:
+ * - não está em `"LIVE_STREAM_OFFLINE"` nem `"isLiveNow":false`;
+ * - possui `"isLiveNow":true` OU (`"playabilityStatus":{"status":"OK"` + `"isLive":true`).
  *
  * Função pura: nunca lança exceção; valida o resultado com Zod.
  */
@@ -84,8 +85,16 @@ export function parseYouTubeLivePageHtml(
     return null;
   }
 
-  const isLiveNow = /"isLiveNow"\s*:\s*true/.test(html);
-  if (!isLiveNow) {
+  if (/"isLiveNow"\s*:\s*false/.test(html)) {
+    return null;
+  }
+
+  const hasIsLiveNowTrue = /"isLiveNow"\s*:\s*true/.test(html);
+  const hasPlayableOkAndIsLive =
+    /"playabilityStatus"\s*:\s*\{\s*"status"\s*:\s*"OK"/.test(html) &&
+    /"isLive"\s*:\s*true/.test(html);
+
+  if (!hasIsLiveNowTrue && !hasPlayableOkAndIsLive) {
     return null;
   }
 
