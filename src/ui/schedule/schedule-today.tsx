@@ -9,7 +9,8 @@ import type {
 } from "@/domain/schedule/resolve-schedule";
 import {
   formatCivilDateLongPtBr,
-  formatTimePtBr,
+  formatTimeRangePtBr,
+  formatTimeSlotsPtBr,
 } from "@/domain/time/civil-date";
 import { LiturgicalColorBadge } from "@/ui/liturgy/liturgical-color-badge";
 
@@ -97,13 +98,7 @@ export function ScheduleToday({
                         : ""}
                       :{" "}
                       <span className="font-bold tabular-nums text-[var(--color-azul-profundo)]">
-                        {item.slots
-                          .map((s) =>
-                            s.end
-                              ? `${formatTimePtBr(s.start)} às ${formatTimePtBr(s.end)}`
-                              : formatTimePtBr(s.start),
-                          )
-                          .join(" e ")}
+                        {formatTimeSlotsPtBr(item.slots)}
                       </span>
                     </li>
                   ))}
@@ -153,9 +148,7 @@ export function ScheduleToday({
                         key={slot.id}
                         className="inline-flex items-center gap-1.5 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-marfim)] px-3 py-1.5 text-base font-bold tabular-nums text-[var(--color-azul-profundo)]"
                       >
-                        {slot.end
-                          ? `${formatTimePtBr(slot.start)} às ${formatTimePtBr(slot.end)}`
-                          : formatTimePtBr(slot.start)}
+                        {formatTimeRangePtBr(slot.start, slot.end)}
                         {label && (
                           <span className="font-normal text-[var(--color-tinta-suave)]">
                             ({label})

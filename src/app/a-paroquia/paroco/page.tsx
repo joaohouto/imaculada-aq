@@ -64,7 +64,7 @@ export default async function ParocoPage() {
                           <img
                             src={clergy.photoPublicId}
                             alt={`Foto de ${clergy.name}`}
-                            className="size-16 shrink-0 rounded-full border-2 border-[var(--color-dourado)] object-cover"
+                            className="size-16 shrink-0 rounded-none border-2 border-[var(--color-dourado)] object-cover"
                           />
                         )}
                       <div className="space-y-2">

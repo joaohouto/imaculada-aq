@@ -25,7 +25,7 @@ import {
 } from "@/domain/events/calendar-month";
 import {
   formatCivilDateLongPtBr,
-  formatTimePtBr,
+  formatTimeRangePtBr,
 } from "@/domain/time/civil-date";
 
 const WEEKDAY_SHORT = [
@@ -208,7 +208,7 @@ export function ParishCalendar({ today, events }: ParishCalendarProps) {
                     }`}
                   >
                     <span
-                      className={`inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
+                      className={`inline-flex size-7 items-center justify-center rounded-none text-sm font-semibold tabular-nums ${
                         isToday
                           ? "bg-[var(--color-azul-profundo)] text-[var(--color-branco)] ring-2 ring-[var(--color-dourado)]"
                           : cell.inCurrentMonth
@@ -226,7 +226,7 @@ export function ParishCalendar({ today, events }: ParishCalendarProps) {
                           <span
                             key={ev.id}
                             aria-hidden="true"
-                            className={`size-1.5 rounded-full ${CATEGORY_DOT_CLASS[ev.category]}`}
+                            className={`size-1.5 rounded-none ${CATEGORY_DOT_CLASS[ev.category]}`}
                           />
                         ))}
                       </div>
@@ -263,7 +263,7 @@ export function ParishCalendar({ today, events }: ParishCalendarProps) {
                 <span key={cat} className="inline-flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
-                    className={`size-2.5 rounded-full ${CATEGORY_DOT_CLASS[cat]}`}
+                    className={`size-2.5 rounded-none ${CATEGORY_DOT_CLASS[cat]}`}
                   />
                   {CATEGORY_LABELS[cat]}
                 </span>
@@ -339,10 +339,7 @@ export function ParishCalendar({ today, events }: ParishCalendarProps) {
                               weight="light"
                               className="size-4"
                             />
-                            {formatTimePtBr(ev.startTime)}
-                            {ev.endTime
-                              ? ` às ${formatTimePtBr(ev.endTime)}`
-                              : ""}
+                            {formatTimeRangePtBr(ev.startTime, ev.endTime)}
                           </span>
                         )}
                         {ev.location && (
@@ -359,7 +356,7 @@ export function ParishCalendar({ today, events }: ParishCalendarProps) {
                     </div>
 
                     <Link
-                      href={`/agenda/${ev.seriesSlug}/${ev.year}`}
+                      href={`/calendario/${ev.seriesSlug}/${ev.year}`}
                       className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4 hover:text-[var(--color-azul-profundo)]"
                     >
                       Ver detalhes

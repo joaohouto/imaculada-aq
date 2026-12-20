@@ -75,7 +75,6 @@ export async function updateSiteSettingsAction(
 
   revalidatePath("/");
   revalidatePath("/contato");
-  revalidatePath("/a-paroquia/matriz");
   revalidatePath("/painel/configuracoes");
 
   return {

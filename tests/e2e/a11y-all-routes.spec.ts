@@ -81,8 +81,8 @@ test.describe("E10-1 · Auditoria completa de acessibilidade e teclado", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/sacramentos\/batismo$/);
 
-    // 3. Filtros de camada em /agenda operáveis por teclado
-    await page.goto("/agenda", { waitUntil: "networkidle" });
+    // 3. Filtros de camada em /calendario operáveis por teclado
+    await page.goto("/calendario", { waitUntil: "networkidle" });
     const liturgicalFilter = page
       .getByRole("button", { name: /Litúrgico/i })
       .first();

@@ -1,50 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CalendarStarIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { SCHEDULE_ENTRY_TYPES, type ScheduleEntryType } from "@/domain/enums";
+import { SCHEDULE_ENTRY_TYPES } from "@/domain/enums";
 import { getLiturgicalDay } from "@/domain/liturgy/resolve";
 import {
-  findNextScheduledDay,
-  resolveSchedule,
-} from "@/domain/schedule/resolve-schedule";
+  groupScheduleEntriesForDisplay,
+  shortenCommunityAddress,
+} from "@/domain/schedule/group-schedule-rows";
 import {
   addDaysToCivilDate,
-  formatTimePtBr,
+  formatCivilDateLongPtBr,
   isValidCivilDate,
-  timeOfDayToMinutes,
   toParishCivilDate,
+  weekdayOfCivilDate,
 } from "@/domain/time/civil-date";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
-import { ScheduleToday } from "@/ui/schedule/schedule-today";
+import { LiturgicalColorBadge } from "@/ui/liturgy/liturgical-color-badge";
+import {
+  CommunitySchedulesList,
+  type CommunityScheduleGroupView,
+} from "@/ui/schedule/community-schedules-list";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Horários de Missas, Confissões e Secretaria",
+  title: "Horários",
   description:
-    "Consulte os horários de missas, confissões, atendimento da secretaria paroquial e visitação na Paróquia Nossa Senhora da Imaculada Conceição em Aquidauana-MS.",
+    "Missas, confissões e atendimento da secretaria na Paróquia Nossa Senhora da Imaculada Conceição em Aquidauana-MS.",
 };
-
-const TYPE_TITLES: Record<ScheduleEntryType, string> = {
-  mass: "Missas",
-  confession: "Confissões",
-  office: "Secretaria paroquial",
-  visit: "Visitação",
-  adoration: "Adoração",
-};
-
-const WEEKDAY_LABELS = [
-  "Domingo",
-  "Segunda-feira",
-  "Terça-feira",
-  "Quarta-feira",
-  "Quinta-feira",
-  "Sexta-feira",
-  "Sábado",
-] as const;
 
 function resolveTodayDate(queryDate?: string): string {
   if (
@@ -58,10 +42,41 @@ function resolveTodayDate(queryDate?: string): string {
   return toParishCivilDate(new Date());
 }
 
+function buildCommunityView(
+  id: string,
+  name: string,
+  slug: string,
+  address: string | undefined,
+  entries: Awaited<ReturnType<typeof getPublicScheduleBundle>>["entries"],
+): CommunityScheduleGroupView {
+  const isMatriz = slug === "matriz" || /matriz/i.test(name);
+  const sections = SCHEDULE_ENTRY_TYPES.map((type) => ({
+    type,
+    rows: groupScheduleEntriesForDisplay(
+      entries.filter((e) => e.type === type),
+    ),
+  })).filter((sec) => sec.rows.length > 0);
+
+  const sundayMassRow = sections
+    .find((s) => s.type === "mass")
+    ?.rows.find((r) => r.weekdays.includes(0));
+
+  return {
+    id,
+    name,
+    slug,
+    shortAddress: shortenCommunityAddress(address),
+    isMatriz,
+    hasSundayMass: Boolean(sundayMassRow),
+    ...(sundayMassRow ? { sundaySummary: sundayMassRow.formattedTime } : {}),
+    sections,
+  };
+}
+
 export default async function HorariosPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ comunidade?: string; data?: string }>;
+  readonly searchParams: Promise<{ data?: string }>;
 }) {
   const [bundle, params] = await Promise.all([
     getPublicScheduleBundle(),
@@ -69,42 +84,55 @@ export default async function HorariosPage({
   ]);
 
   const today = resolveTodayDate(params.data);
+  const todayWeekday = weekdayOfCivilDate(today);
   const horizon14Days = addDaysToCivilDate(today, 14);
-
-  const selectedCommunity = params.comunidade
-    ? bundle.communities.find((c) => c.slug === params.comunidade)
-    : undefined;
-
-  const filteredEntries = selectedCommunity
-    ? bundle.entries.filter((e) => e.communityId === selectedCommunity.id)
-    : bundle.entries;
-
-  const filteredExceptions = selectedCommunity
-    ? bundle.exceptions.filter(
-        (ex) =>
-          !ex.scope.communityId ||
-          ex.scope.communityId === selectedCommunity.id,
-      )
-    : bundle.exceptions;
-
-  const communityNames = new Map(
-    bundle.communities.map((c) => [c.id, c.name] as const),
-  );
-
-  const todayItems = resolveSchedule(
-    today,
-    filteredEntries,
-    filteredExceptions,
-  );
   const liturgicalToday = getLiturgicalDay(today);
-  const nextScheduledDay =
-    todayItems.length === 0
-      ? findNextScheduledDay(today, filteredEntries, filteredExceptions)
-      : null;
 
-  const highlightedExceptions = filteredExceptions.filter(
+  const highlightedExceptions = bundle.exceptions.filter(
     (ex) => ex.endDate >= today && ex.startDate <= horizon14Days,
   );
+
+  // Matriz primeiro, demais comunidades em ordem alfabética
+  const sortedCommunities = [...bundle.communities].sort((a, b) => {
+    const aIsMatriz = a.slug === "matriz" || /matriz/i.test(a.name);
+    const bIsMatriz = b.slug === "matriz" || /matriz/i.test(b.name);
+    if (aIsMatriz !== bIsMatriz) return aIsMatriz ? -1 : 1;
+    return a.name.localeCompare(b.name, "pt-BR");
+  });
+
+  const entriesByCommunity = new Map<string, typeof bundle.entries>();
+  for (const entry of bundle.entries) {
+    const existing = entriesByCommunity.get(entry.communityId) ?? [];
+    entriesByCommunity.set(entry.communityId, [...existing, entry]);
+  }
+
+  const communityViews: CommunityScheduleGroupView[] = sortedCommunities
+    .map((community) =>
+      buildCommunityView(
+        community.id,
+        community.name,
+        community.slug,
+        community.address,
+        entriesByCommunity.get(community.id) ?? [],
+      ),
+    )
+    .filter((group) => group.sections.length > 0);
+
+  const knownCommunityIds = new Set(bundle.communities.map((c) => c.id));
+  const orphanEntries = bundle.entries.filter(
+    (e) => !knownCommunityIds.has(e.communityId),
+  );
+  if (orphanEntries.length > 0) {
+    communityViews.unshift(
+      buildCommunityView(
+        "igreja-matriz-fallback",
+        "Igreja Matriz",
+        "",
+        undefined,
+        orphanEntries,
+      ),
+    );
+  }
 
   const formattedUpdatedAt = bundle.lastUpdatedAt
     ? new Intl.DateTimeFormat("pt-BR", {
@@ -116,47 +144,31 @@ export default async function HorariosPage({
   return (
     <MdxPageLayout
       title="Horários"
-      subtitle="Missas, confissões, secretaria paroquial e visitação. Horários especiais de festas e feriados aparecem em destaque automaticamente."
+      subtitle="Missas, confissões e atendimento da secretaria"
       breadcrumbs={[{ label: "Início", href: "/" }, { label: "Horários" }]}
     >
-      <div className="space-y-8">
-        {bundle.communities.length > 1 && (
-          <nav
-            aria-label="Filtrar por comunidade"
-            className="flex flex-wrap gap-2"
-          >
-            <Link
-              href="/horarios"
-              className={`inline-flex min-h-11 items-center rounded-[var(--radius-pill)] border px-4 py-2 text-sm font-semibold ${
-                !selectedCommunity
-                  ? "border-[var(--color-azul-mariano)] bg-[var(--color-azul-mariano)] text-[var(--color-branco)]"
-                  : "border-[var(--color-borda)] bg-[var(--color-branco)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
-              }`}
-            >
-              Todas as comunidades
-            </Link>
-            {bundle.communities.map((community) => (
-              <Link
-                key={community.id}
-                href={`/horarios?comunidade=${community.slug}`}
-                className={`inline-flex min-h-11 items-center rounded-[var(--radius-pill)] border px-4 py-2 text-sm font-semibold ${
-                  selectedCommunity?.id === community.id
-                    ? "border-[var(--color-azul-mariano)] bg-[var(--color-azul-mariano)] text-[var(--color-branco)]"
-                    : "border-[var(--color-borda)] bg-[var(--color-branco)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
-                }`}
-              >
-                {community.name}
-              </Link>
-            ))}
-          </nav>
-        )}
+      <div className="space-y-6">
+        {/* Linha única de contexto do dia (sem duplicar os horários em outro card) */}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--color-tinta-suave)]">
+          <span className="font-medium text-[var(--color-tinta)]">
+            Hoje, {formatCivilDateLongPtBr(today)}
+          </span>
+          {liturgicalToday && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{liturgicalToday.summaryLabel}</span>
+              <LiturgicalColorBadge color={liturgicalToday.color} size="xs" />
+            </>
+          )}
+        </p>
 
+        {/* Exceções ativas ou próximas em destaque (Natal, Novena, etc.) */}
         {highlightedExceptions.length > 0 && (
           <aside
-            aria-label="Horários especiais ativos ou próximos"
-            className="space-y-3 rounded-[var(--radius-card)] border-2 border-[var(--color-dourado)] bg-[var(--color-pedra)] p-5"
+            aria-label="Horários especiais no período"
+            className="space-y-3 border-l-4 border-[var(--color-dourado)] bg-[var(--color-pedra)] px-4 py-4 sm:px-5"
           >
-            <h2 className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl font-semibold text-[var(--color-azul-profundo)]">
+            <h2 className="flex items-center gap-2 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
               <CalendarStarIcon
                 aria-hidden="true"
                 weight="light"
@@ -164,22 +176,21 @@ export default async function HorariosPage({
               />
               Horários especiais no período
             </h2>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {highlightedExceptions.map((ex) => (
-                <li
-                  key={ex.id}
-                  className="rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-3"
-                >
+                <li key={ex.id} className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-[var(--color-azul-profundo)]">
                       {ex.title}
                     </span>
                     <Badge variant="secondary">
-                      {ex.startDate} a {ex.endDate}
+                      {ex.startDate === ex.endDate
+                        ? formatCivilDateLongPtBr(ex.startDate)
+                        : `${ex.startDate} a ${ex.endDate}`}
                     </Badge>
                   </div>
                   {ex.note && (
-                    <p className="mt-1 text-sm text-[var(--color-tinta-suave)]">
+                    <p className="text-sm text-[var(--color-tinta-suave)]">
                       {ex.note}
                     </p>
                   )}
@@ -189,116 +200,13 @@ export default async function HorariosPage({
           </aside>
         )}
 
-        <ScheduleToday
-          date={today}
-          items={todayItems}
-          communityNames={communityNames}
-          nextDay={nextScheduledDay}
-          liturgicalDay={liturgicalToday}
+        <CommunitySchedulesList
+          communities={communityViews}
+          todayWeekday={todayWeekday}
         />
 
-        <div className="space-y-6">
-          <h2 className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]">
-            Programação regular da semana
-          </h2>
-
-          {SCHEDULE_ENTRY_TYPES.map((type) => {
-            const entriesOfType = filteredEntries
-              .filter((e) => e.type === type)
-              .map((e) => ({
-                ...e,
-                slots: [...e.slots].sort(
-                  (a, b) =>
-                    timeOfDayToMinutes(a.start) - timeOfDayToMinutes(b.start),
-                ),
-              }))
-              .sort((a, b) => {
-                if (a.weekday !== b.weekday) return a.weekday - b.weekday;
-                const aMin = a.slots[0]
-                  ? timeOfDayToMinutes(a.slots[0].start)
-                  : Number.MAX_SAFE_INTEGER;
-                const bMin = b.slots[0]
-                  ? timeOfDayToMinutes(b.slots[0].start)
-                  : Number.MAX_SAFE_INTEGER;
-                return aMin - bMin;
-              });
-            const showWhenEmpty =
-              !selectedCommunity &&
-              (type === "mass" ||
-                type === "confession" ||
-                type === "office" ||
-                type === "visit");
-            if (entriesOfType.length === 0 && !showWhenEmpty) {
-              return null;
-            }
-
-            return (
-              <Card key={type}>
-                <CardHeader>
-                  <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                    {TYPE_TITLES[type]}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {entriesOfType.length === 0 ? (
-                    <p className="text-sm text-[var(--color-tinta-suave)]">
-                      Horários de {TYPE_TITLES[type].toLowerCase()} em
-                      confirmação junto à secretaria paroquial.
-                    </p>
-                  ) : (
-                    <ul className="divide-y divide-[var(--color-borda)]">
-                      {entriesOfType.map((entry) => {
-                        const hasAdorationTag = entry.tags.includes(
-                          "adoration_after_communion",
-                        );
-                        return (
-                          <li
-                            key={entry.id}
-                            className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
-                          >
-                            <div>
-                              <span className="font-semibold text-[var(--color-azul-profundo)]">
-                                {WEEKDAY_LABELS[entry.weekday]}
-                              </span>
-                              <span className="ml-2 text-sm text-[var(--color-tinta-suave)]">
-                                ·{" "}
-                                {communityNames.get(entry.communityId) ??
-                                  "Igreja Matriz"}
-                              </span>
-                              {hasAdorationTag && (
-                                <p className="text-sm text-[var(--color-tinta-suave)]">
-                                  Missa do Santíssimo, com adoração após a
-                                  comunhão
-                                </p>
-                              )}
-                              {entry.note && (
-                                <p className="text-sm text-[var(--color-tinta-suave)]">
-                                  {entry.note}
-                                </p>
-                              )}
-                            </div>
-                            <span className="font-bold tabular-nums text-[var(--color-tinta)]">
-                              {entry.slots
-                                .map((s) =>
-                                  s.end
-                                    ? `${formatTimePtBr(s.start)} às ${formatTimePtBr(s.end)}`
-                                    : formatTimePtBr(s.start),
-                                )
-                                .join(" · ")}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
         {formattedUpdatedAt && (
-          <p className="text-sm text-[var(--color-tinta-suave)]">
+          <p className="pt-2 text-xs text-[var(--color-tinta-suave)]">
             Atualizado em {formattedUpdatedAt}.
           </p>
         )}

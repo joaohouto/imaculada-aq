@@ -40,51 +40,21 @@ export function SiteHeader() {
         Pular para o conteúdo
       </a>
 
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] py-1 pr-2 text-left no-underline"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-field)] pr-2 text-left no-underline"
         >
           <Image
-            src="/icon-mark.png"
-            alt=""
-            aria-hidden="true"
-            width={48}
-            height={48}
-            sizes="48px"
-            className={`h-11 w-auto shrink-0 object-contain transition-[filter,opacity] duration-200 ease-[var(--ease-out)] sm:h-12 ${
+            src="/imaculada-logo.svg"
+            alt="Paróquia Nossa Senhora da Imaculada Conceição — Aquidauana, MS"
+            width={959}
+            height={437}
+            priority
+            className={`h-12 w-auto shrink-0 object-contain transition-[filter,opacity] duration-200 ease-[var(--ease-out)] sm:h-14 ${
               isTransparentHero ? "brightness-0 invert" : ""
             }`}
           />
-          <span className="flex flex-col">
-            <span
-              className={`text-[11px] leading-tight font-medium tracking-[0.06em] uppercase transition-colors ${
-                isTransparentHero
-                  ? "text-[var(--color-branco)]/90"
-                  : "text-[var(--color-tinta-suave)]"
-              }`}
-            >
-              Paróquia Nossa Senhora da
-            </span>
-            <span
-              className={`font-heading text-base leading-tight font-semibold tracking-tight transition-colors sm:text-lg ${
-                isTransparentHero
-                  ? "text-[var(--color-branco)]"
-                  : "text-[var(--color-azul-profundo)]"
-              }`}
-            >
-              Imaculada Conceição
-            </span>
-            <span
-              className={`text-xs leading-tight transition-colors ${
-                isTransparentHero
-                  ? "text-[var(--color-ouro-claro)]"
-                  : "text-[var(--color-tinta-suave)]"
-              }`}
-            >
-              Aquidauana · MS
-            </span>
-          </span>
         </Link>
 
         <SiteNav inverted={isTransparentHero} />

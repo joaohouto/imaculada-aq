@@ -9,20 +9,24 @@ const ADMIN_PROFILE = {
   name: "Admin E2E",
 };
 
-test.describe("Agenda paroquial (UC04 e UC16)", () => {
-  test("UC04: /agenda exibe 'Data a confirmar' para séries anuais sem edição futura e passa no axe", async ({
+test.describe("Calendário paroquial (UC04 e UC16)", () => {
+  test("UC04: /calendario exibe visualização mensal, redireciona de /agenda e passa no axe", async ({
     page,
     request,
   }) => {
     await request.post("/api/e2e/seed");
 
     await page.goto("/agenda");
+    await expect(page).toHaveURL(/\/calendario$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Agenda Paroquial" }),
+      page.getByRole("heading", { level: 1, name: "Calendário" }),
     ).toBeVisible();
-    await expect(page.getByText("Acontece todo ano")).toBeVisible();
-    await expect(page.getByText("Novena e Festa da Padroeira")).toBeVisible();
-    await expect(page.getByText("Data a confirmar").first()).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Mês anterior" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Próximo mês" }),
+    ).toBeVisible();
 
     const axe = await new AxeBuilder({ page }).analyze();
     expect(

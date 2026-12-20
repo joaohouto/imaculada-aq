@@ -29,10 +29,10 @@
   --lit-rose: #a83c63;
   --lit-gold: #8a6a16;
 
-  /* Raios por função (docs/01) */
-  --radius-card: 16px;
-  --radius-field: 8px;
-  --radius-pill: 999px;
+  /* Raios (tudo quadrado) */
+  --radius-card: 0px;
+  --radius-field: 0px;
+  --radius-pill: 0px;
 
   /* Curvas de animação (Emil Kowalski — ease-out forte para UI) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

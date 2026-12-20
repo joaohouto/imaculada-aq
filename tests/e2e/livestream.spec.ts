@@ -40,6 +40,9 @@ test.describe("Transmissão ao vivo (UC02)", () => {
     await expect(
       page.getByRole("link", { name: "Assistir no YouTube" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Assistir no Facebook" }),
+    ).toBeVisible();
 
     const axe = await new AxeBuilder({ page }).analyze();
     expect(

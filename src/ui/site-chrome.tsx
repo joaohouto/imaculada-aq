@@ -9,7 +9,7 @@ export interface SiteChromeProps {
   readonly children: ReactNode;
 }
 
-const STANDALONE_ROUTES = new Set(["/links"]);
+const STANDALONE_ROUTES = new Set(["/links", "/tour-360"]);
 
 export function SiteChrome({ header, footer, children }: SiteChromeProps) {
   const pathname = usePathname();

@@ -7,7 +7,7 @@ import { CaretDownIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 
 const PARISH_SUBITEMS = [
   { href: "/a-paroquia/historia", label: "Nossa História" },
-  { href: "/a-paroquia/matriz", label: "A Matriz e Visitação" },
+  { href: "/tour-360", label: "Tour Virtual 360°" },
   { href: "/a-paroquia/paroco", label: "Párocos e Clero" },
   { href: "/comunidades", label: "Comunidades" },
   { href: "/pastorais", label: "Pastorais e Movimentos" },
@@ -75,8 +75,12 @@ export function SiteNav({ inverted = false }: SiteNavProps) {
           Horários
         </Link>
 
-        <Link href="/agenda" className={linkClass("/agenda")}>
-          Agenda
+        <Link href="/transmissao" className={linkClass("/transmissao")}>
+          Transmissão
+        </Link>
+
+        <Link href="/calendario" className={linkClass("/calendario")}>
+          Calendário
         </Link>
 
         <Link href="/fotos" className={linkClass("/fotos")}>
@@ -174,11 +178,11 @@ export function SiteNav({ inverted = false }: SiteNavProps) {
             </li>
             <li>
               <Link
-                href="/agenda"
+                href="/calendario"
                 onClick={() => setMobileOpen(false)}
                 className="flex min-h-11 items-center rounded-[var(--radius-field)] px-3 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
               >
-                Agenda
+                Calendário
               </Link>
             </li>
             <li>

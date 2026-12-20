@@ -1,26 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  BellIcon,
-  CalendarBlankIcon,
-  CameraIcon,
-  ChurchIcon,
-  ClockCounterClockwiseIcon,
-  ClockIcon,
-  CrossIcon,
-  GearIcon,
-  HouseIcon,
-  ImagesIcon,
-  LinkSimpleIcon,
-  NewspaperIcon,
-  SignOutIcon,
-  UsersIcon,
-  UsersThreeIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { SignOutIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { UserRole } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
+import { PanelNav, type PanelNavIcon, type PanelNavItem } from "@/ui/panel-nav";
 import { UserAvatar } from "@/ui/user-avatar";
 
 export interface PanelShellUser {
@@ -41,24 +25,10 @@ const ROLE_LABELS: Record<UserRole, string> = {
   coordinator: "Coordenador",
 };
 
-interface NavItem {
+interface NavItemConfig {
   readonly href: string;
   readonly label: string;
-  readonly icon:
-    | "home"
-    | "schedules"
-    | "agenda"
-    | "posts"
-    | "photos"
-    | "media"
-    | "banners"
-    | "links"
-    | "communities"
-    | "pastorals"
-    | "clergy"
-    | "users"
-    | "settings"
-    | "audit";
+  readonly icon: PanelNavIcon;
   readonly visible: boolean;
 }
 
@@ -69,7 +39,7 @@ export function PanelShell({
   readonly user: PanelShellUser;
   readonly children: ReactNode;
 }) {
-  const allNavItems: readonly NavItem[] = [
+  const allNavItems: readonly NavItemConfig[] = [
     {
       href: "/painel",
       label: "Início",
@@ -164,18 +134,16 @@ export function PanelShell({
       visible: can(user, "read", { type: "audit_log" }),
     },
   ];
-  const navItems = allNavItems.filter((item) => item.visible);
+
+  const navItems: readonly PanelNavItem[] = allNavItems
+    .filter((item) => item.visible)
+    .map(({ href, label, icon }) => ({ href, label, icon }));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] px-5 py-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-[var(--color-borda)] bg-[var(--color-pedra)] px-5 py-4 md:mb-8">
         <div className="flex items-center gap-3.5">
-          <UserAvatar
-            name={user.name}
-            avatarUrl={user.avatarUrl}
-            size="lg"
-            className="ring-2 ring-[var(--color-dourado)]"
-          />
+          <UserAvatar name={user.name} avatarUrl={user.avatarUrl} size="lg" />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
@@ -197,120 +165,9 @@ export function PanelShell({
         </form>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-12">
+      <div className="grid gap-6 md:grid-cols-12 md:gap-8">
         <aside className="md:col-span-3">
-          <nav
-            aria-label="Menu do painel"
-            className="flex flex-row flex-wrap gap-2 md:flex-col"
-          >
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-[var(--radius-field)] border border-transparent px-3.5 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:border-[var(--color-borda)] hover:bg-[var(--color-pedra)]"
-              >
-                {item.icon === "home" && (
-                  <HouseIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "schedules" && (
-                  <ClockIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "agenda" && (
-                  <CalendarBlankIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "posts" && (
-                  <NewspaperIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "photos" && (
-                  <CameraIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "media" && (
-                  <ImagesIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "banners" && (
-                  <BellIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "links" && (
-                  <LinkSimpleIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "communities" && (
-                  <ChurchIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "pastorals" && (
-                  <UsersThreeIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "clergy" && (
-                  <CrossIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "users" && (
-                  <UsersIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "settings" && (
-                  <GearIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.icon === "audit" && (
-                  <ClockCounterClockwiseIcon
-                    aria-hidden="true"
-                    weight="light"
-                    className="size-5"
-                  />
-                )}
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <PanelNav items={navItems} />
         </aside>
 
         <div className="md:col-span-9">{children}</div>

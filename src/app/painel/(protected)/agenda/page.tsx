@@ -313,7 +313,7 @@ export default async function PanelAgendaPage() {
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <Link
-                                href={`/agenda/${series.slug}/${ed.year}`}
+                                href={`/calendario/${series.slug}/${ed.year}`}
                                 className="font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
                               >
                                 Edição {ed.year}

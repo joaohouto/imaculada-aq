@@ -9,8 +9,8 @@ const ADMIN_PROFILE = {
   name: "Admin E2E",
 };
 
-test.describe("Horários: público e painel com prévia (UC01, UC06, UC13)", () => {
-  test("UC01 e UC06: home mostra horários de domingo e quinta; /horarios e /a-paroquia/matriz passam no axe", async ({
+test.describe("Horários: público e painel com prévia (UC01, UC13)", () => {
+  test("UC01: home mostra horários de domingo e quinta; /horarios passa no axe", async ({
     page,
     request,
   }) => {
@@ -22,10 +22,10 @@ test.describe("Horários: público e painel com prévia (UC01, UC06, UC13)", () 
     await expect(page.getByText("8h30")).toBeVisible();
     await expect(page.getByText("19h30", { exact: true })).toBeVisible();
 
-    // Quinta (2026-11-26): Missa do Santíssimo 19h30 e Confissão 8h às 11h
+    // Quinta (2026-11-26): Missa do Santíssimo 19h30 e Confissão 8h–11h
     await page.goto("/?data=2026-11-26");
     await expect(page.getByText(/Missa do Santíssimo/i).first()).toBeVisible();
-    await expect(page.getByText("8h às 11h").first()).toBeVisible();
+    await expect(page.getByText("8h–11h").first()).toBeVisible();
 
     // Página pública /horarios + axe
     await page.goto("/horarios?data=2026-11-22");
@@ -38,12 +38,6 @@ test.describe("Horários: público e painel com prévia (UC01, UC06, UC13)", () 
         (v) => v.impact === "serious" || v.impact === "critical",
       ),
     ).toEqual([]);
-
-    // UC06: Bloco de visitação em /a-paroquia/matriz
-    await page.goto("/a-paroquia/matriz");
-    await expect(
-      page.getByText("Horários de visitação cadastrados"),
-    ).toBeVisible();
   });
 
   test("UC13: cria exceção de horário vendo a prévia dia a dia e confirma no site público", async ({

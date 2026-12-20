@@ -96,10 +96,10 @@ export default async function NoticiasPage({
               Ainda não há notícias publicadas nesta categoria. Volte em breve
               ou acompanhe a{" "}
               <Link
-                href="/agenda"
+                href="/calendario"
                 className="font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
               >
-                Agenda Paroquial
+                Calendário
               </Link>
               .
             </CardContent>
@@ -109,7 +109,7 @@ export default async function NoticiasPage({
             {posts.map((post) => (
               <Card
                 key={post.id}
-                className="flex flex-col justify-between transition-shadow duration-200 hover:shadow-md"
+                className="flex flex-col justify-between transition-colors duration-200 hover:border-[var(--color-azul-mariano)]/60"
               >
                 <div>
                   <Link

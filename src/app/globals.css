@@ -50,6 +50,18 @@
   --radius-md: var(--radius);
   --radius-lg: var(--radius-card);
   --radius-xl: calc(var(--radius-card) * 1.25);
+
+  /* Animação Luxe Spinner */
+  --animate-spinner: spinner 1.2s linear infinite;
+
+  @keyframes spinner {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.15;
+    }
+  }
 }
 
 :root {

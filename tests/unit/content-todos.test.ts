@@ -5,7 +5,6 @@ describe("Conteúdo MDX e verificação de TODO(conteudo)", () => {
   it("lista os arquivos MDX institucionais e os 8 sacramentos", () => {
     const files = listMdxFiles();
     expect(files).toContain("historia.mdx");
-    expect(files).toContain("matriz.mdx");
     expect(files).toContain("abimc.mdx");
     expect(files).toContain("privacidade.mdx");
 

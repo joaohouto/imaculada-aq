@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Cinzel, Nunito } from "next/font/google";
 import localFont from "next/font/local";
+import { groupScheduleEntriesForDisplay } from "@/domain/schedule/group-schedule-rows";
 import { getCanonicalSiteUrl } from "@/lib/seo";
+import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { SiteChrome } from "@/ui/site-chrome";
 import { SiteFooter } from "@/ui/site-footer";
@@ -49,7 +51,22 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getPublicSiteSettings();
+  const [settings, scheduleBundle] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicScheduleBundle(),
+  ]);
+
+  const officeRows = groupScheduleEntriesForDisplay(
+    scheduleBundle.entries.filter((e) => e.type === "office"),
+  );
+  const officeHoursSummary =
+    officeRows.length > 0
+      ? officeRows
+          .map(
+            (row) => `${row.weekdayLabel.toLowerCase()}, ${row.formattedTime}`,
+          )
+          .join("; ")
+      : undefined;
 
   return (
     <html
@@ -63,8 +80,8 @@ export default async function RootLayout({
           footer={
             <SiteFooter
               officialName={settings.officialName}
-              cnpj={settings.cnpj}
               phone={settings.phone}
+              officeHoursSummary={officeHoursSummary}
               instagramUrl={settings.socials.instagram}
               facebookUrl={settings.socials.facebook}
               youtubeUrl={settings.socials.youtube}

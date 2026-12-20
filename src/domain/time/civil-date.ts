@@ -232,6 +232,33 @@ export function formatTimePtBr(time: string): string {
   return minute === "00" ? `${hour}h` : `${hour}h${minute}`;
 }
 
+/**
+ * Formata uma faixa de horário no padrão único do site: "8h–11h" ou "19h30".
+ */
+export function formatTimeRangePtBr(start: string, end?: string): string {
+  const formattedStart = formatTimePtBr(start);
+  if (!end) {
+    return formattedStart;
+  }
+  return `${formattedStart}–${formatTimePtBr(end)}`;
+}
+
+/**
+ * Formata uma lista de faixas sem pontos separadores: "8h–11h e 14h–17h", "8h30 e 19h30".
+ */
+export function formatTimeSlotsPtBr(
+  slots: readonly { readonly start: string; readonly end?: string }[],
+): string {
+  const parts = slots.map((s) => formatTimeRangePtBr(s.start, s.end));
+  if (parts.length <= 1) {
+    return parts[0] ?? "";
+  }
+  if (parts.length === 2) {
+    return `${parts[0]} e ${parts[1]}`;
+  }
+  return `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}`;
+}
+
 export function formatCivilDateLongPtBr(date: string): string {
   const parts = parseCivilDateParts(date);
   if (!parts) {

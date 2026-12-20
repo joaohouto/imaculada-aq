@@ -39,7 +39,7 @@ export function UserAvatar({
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setFailedUrl(avatarUrl ?? null)}
-          className="aspect-square size-full rounded-full object-cover"
+          className="aspect-square size-full rounded-none object-cover"
         />
       ) : (
         <AvatarFallback className="bg-[var(--color-azul-mariano)] text-xs font-bold text-[var(--color-branco)]">

@@ -61,8 +61,10 @@ export default async function TransmissaoPage({
       <div className="space-y-10">
         <LivestreamSection
           summary={context.summary}
+          activeLive={context.activeLive}
           youtubeChannelId={context.youtubeChannelId}
           youtubeChannelUrl={context.youtubeChannelUrl}
+          facebookLiveUrl={context.facebookLiveUrl}
         />
 
         <section aria-labelledby="sec-gravacoes" className="space-y-4">
@@ -104,7 +106,7 @@ export default async function TransmissaoPage({
                 return (
                   <Card
                     key={video.videoId}
-                    className="transition-shadow duration-200 hover:shadow-md"
+                    className="transition-colors duration-200 hover:border-[var(--color-azul-mariano)]/60"
                   >
                     <a
                       href={video.url}
@@ -126,7 +128,7 @@ export default async function TransmissaoPage({
                           aria-hidden="true"
                           className="absolute inset-0 flex items-center justify-center bg-[var(--color-azul-profundo)]/20 transition-colors group-hover:bg-[var(--color-azul-profundo)]/35"
                         >
-                          <span className="flex size-12 items-center justify-center rounded-full bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105">
+                          <span className="flex size-12 items-center justify-center rounded-none bg-[var(--color-azul-profundo)]/85 text-[var(--color-branco)] shadow-md transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105">
                             <PlayIcon
                               aria-hidden="true"
                               weight="fill"

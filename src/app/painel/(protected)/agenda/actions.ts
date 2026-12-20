@@ -17,6 +17,7 @@ import type { FormActionState } from "@/ui/forms/form-feedback";
 
 function revalidateAgendaPages(): void {
   revalidatePath("/");
+  revalidatePath("/calendario");
   revalidatePath("/agenda");
   revalidatePath("/painel/agenda");
 }

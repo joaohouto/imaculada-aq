@@ -20,7 +20,7 @@ import {
 } from "@/domain/sacraments/schema";
 import {
   formatCivilDateLongPtBr,
-  formatTimePtBr,
+  formatTimeSlotsPtBr,
   toParishCivilDate,
 } from "@/domain/time/civil-date";
 import { buildSacramentFaqJsonLd, loadSacramentPage } from "@/lib/sacraments";
@@ -186,7 +186,7 @@ export default async function SacramentDetailPage({
                 key={step.title}
                 className="flex gap-4 rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-4"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-azul-mariano)] text-sm font-bold text-[var(--color-branco)]">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-none bg-[var(--color-azul-mariano)] text-sm font-bold text-[var(--color-branco)]">
                   {index + 1}
                 </span>
                 <div className="space-y-1">
@@ -275,13 +275,7 @@ export default async function SacramentDetailPage({
                           {WEEKDAY_LABELS[entry.weekday]}
                         </span>
                         <span className="font-bold tabular-nums">
-                          {entry.slots
-                            .map((s) =>
-                              s.end
-                                ? `${formatTimePtBr(s.start)} às ${formatTimePtBr(s.end)}`
-                                : formatTimePtBr(s.start),
-                            )
-                            .join(" · ")}
+                          {formatTimeSlotsPtBr(entry.slots)}
                         </span>
                       </li>
                     ))}

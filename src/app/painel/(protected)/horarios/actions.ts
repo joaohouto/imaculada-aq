@@ -16,7 +16,7 @@ import type { FormActionState } from "@/ui/forms/form-feedback";
 function revalidateSchedulePages(): void {
   revalidatePath("/");
   revalidatePath("/horarios");
-  revalidatePath("/a-paroquia/matriz");
+  revalidatePath("/transmissao");
   revalidatePath("/painel/horarios");
 }
 

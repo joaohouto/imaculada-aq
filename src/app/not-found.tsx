@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-24">
       <ArchFrame className="mx-auto max-w-2xl bg-[var(--color-branco)] px-6 py-12 sm:px-10 sm:py-16">
-        <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full border-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-ouro-claro)]">
+        <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-none border-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-ouro-claro)]">
           <ChurchIcon aria-hidden="true" weight="light" className="size-8" />
         </div>
 

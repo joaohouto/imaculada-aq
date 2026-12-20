@@ -1,0 +1,60 @@
+{
+  "isPlaceholder": true,
+  "initialSceneId": "fachada",
+  "scenes": [
+    {
+      "id": "fachada",
+      "name": "Fachada e Praça",
+      "description": "Vista externa da frente da Igreja Matriz. Clique na seta à frente para entrar na nave central.",
+      "panorama": "/tour-360/fachada.jpg",
+      "defaultYaw": 0,
+      "defaultPitch": 2,
+      "links": [
+        {
+          "nodeId": "nave-central",
+          "yaw": 0,
+          "pitch": -6,
+          "label": "Entrar na Nave Central"
+        }
+      ]
+    },
+    {
+      "id": "nave-central",
+      "name": "Nave Central",
+      "description": "Corredor central da igreja com os bancos e vitrais laterais. Avance em direção ao presbitério ou retorne à fachada.",
+      "panorama": "/tour-360/nave-central.jpg",
+      "defaultYaw": 0,
+      "defaultPitch": 0,
+      "links": [
+        {
+          "nodeId": "presbiterio",
+          "yaw": 0,
+          "pitch": -6,
+          "label": "Ir para o Presbitério e Altar"
+        },
+        {
+          "nodeId": "fachada",
+          "yaw": 180,
+          "pitch": -6,
+          "label": "Voltar para a Fachada"
+        }
+      ]
+    },
+    {
+      "id": "presbiterio",
+      "name": "Presbitério e Altar",
+      "description": "Vista próxima ao altar principal e ao presbitério. Gire 180° para ver toda a nave e retornar pelo corredor central.",
+      "panorama": "/tour-360/presbiterio.jpg",
+      "defaultYaw": 0,
+      "defaultPitch": 0,
+      "links": [
+        {
+          "nodeId": "nave-central",
+          "yaw": 180,
+          "pitch": -8,
+          "label": "Voltar para a Nave Central"
+        }
+      ]
+    }
+  ]
+}

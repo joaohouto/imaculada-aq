@@ -74,7 +74,7 @@ export function buildEventJsonLd(
         }
       : {}),
     eventStatus: "https://schema.org/EventScheduled",
-    url: `${siteUrl}/agenda/${series.slug}/${occurrence.year}`,
+    url: `${siteUrl}/calendario/${series.slug}/${occurrence.year}`,
     location: {
       "@type": "Place",
       name:

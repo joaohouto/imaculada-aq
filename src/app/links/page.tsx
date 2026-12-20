@@ -44,8 +44,8 @@ const DEFAULT_FALLBACK_LINKS: readonly DisplayLinkItem[] = [
   },
   {
     id: "def-agenda",
-    label: "Agenda Paroquial",
-    url: "/agenda",
+    label: "Calendário",
+    url: "/calendario",
     icon: "calendar",
   },
   {
@@ -118,7 +118,7 @@ export default async function LinksPage({
               item.imageUrl && item.imageLayout === "banner",
             );
             const classes =
-              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] shadow-xs transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] hover:border-[var(--color-azul-mariano)]/60 hover:bg-[var(--color-marfim)] hover:shadow-md";
+              "group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] text-left text-base font-semibold text-[var(--color-azul-profundo)] transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] hover:border-[var(--color-azul-mariano)]/60 hover:bg-[var(--color-marfim)]";
 
             const cardContent = (
               <>

@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 
 const PUBLIC_INSTITUTIONAL_ROUTES = [
   "/a-paroquia/historia",
-  "/a-paroquia/matriz",
   "/abimc",
   "/sacramentos",
   "/sacramentos/batismo",

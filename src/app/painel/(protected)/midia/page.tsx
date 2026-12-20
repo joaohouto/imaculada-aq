@@ -66,7 +66,7 @@ export default async function PanelMediaPage() {
             </span>
           </div>
           <div
-            className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-pedra)]"
+            className="h-2 w-full overflow-hidden rounded-none bg-[var(--color-pedra)]"
             role="progressbar"
             aria-label="Uso de armazenamento no Cloudinary"
             aria-valuenow={Number(usagePercent.toFixed(2))}
@@ -74,7 +74,7 @@ export default async function PanelMediaPage() {
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-[var(--color-azul-mariano)]"
+              className="h-full rounded-none bg-[var(--color-azul-mariano)]"
               style={{
                 width: `${Math.max(usagePercent, totalBytes > 0 ? 1 : 0)}%`,
               }}

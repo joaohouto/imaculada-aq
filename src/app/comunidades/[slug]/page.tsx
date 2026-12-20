@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon, MapPinIcon } from "@phosphor-icons/react/dist/ssr";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { resolveSchedule } from "@/domain/schedule/resolve-schedule";
-import { formatTimePtBr, toParishCivilDate } from "@/domain/time/civil-date";
+import {
+  formatTimeSlotsPtBr,
+  toParishCivilDate,
+} from "@/domain/time/civil-date";
 import { getPublicCommunityBySlug } from "@/server/services/community-service";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
@@ -137,14 +140,8 @@ export default async function ComunidadeDetailPage({
                     <span className="font-semibold text-[var(--color-azul-profundo)]">
                       {WEEKDAY_LABELS[entry.weekday]}
                     </span>
-                    <span className="font-bold">
-                      {entry.slots
-                        .map((s) =>
-                          s.end
-                            ? `${formatTimePtBr(s.start)} às ${formatTimePtBr(s.end)}`
-                            : formatTimePtBr(s.start),
-                        )
-                        .join(" · ")}
+                    <span className="font-bold tabular-nums">
+                      {formatTimeSlotsPtBr(entry.slots)}
                     </span>
                   </li>
                 ))}

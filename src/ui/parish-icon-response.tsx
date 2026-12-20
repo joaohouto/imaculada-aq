@@ -20,7 +20,6 @@ export function createParishIconResponse(
   options?: { rounded?: boolean },
 ) {
   const rounded = options?.rounded ?? true;
-  const radius = rounded ? Math.max(3, Math.round(size * 0.1)) : 0;
   const imageHeight = Math.round(size / ICON_ASPECT_RATIO);
   const src = getParishIconDataUri();
 
@@ -35,7 +34,6 @@ export function createParishIconResponse(
         padding: 0,
         margin: 0,
         overflow: "hidden",
-        borderRadius: radius,
         background: "#e3c16f",
       }}
     >
