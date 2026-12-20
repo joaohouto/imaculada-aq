@@ -1,20 +1,14 @@
 import Link from "next/link";
 import {
-  ChurchIcon,
   ClockIcon,
   HouseIcon,
   PhoneIcon,
 } from "@phosphor-icons/react/dist/ssr";
-import { ArchFrame } from "@/ui/arch-frame";
 
 export default function NotFound() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-24">
-      <ArchFrame className="mx-auto max-w-2xl bg-[var(--color-branco)] px-6 py-12 sm:px-10 sm:py-16">
-        <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-none border-2 border-[var(--color-dourado)] bg-[var(--color-azul-profundo)] text-[var(--color-ouro-claro)]">
-          <ChurchIcon aria-hidden="true" weight="light" className="size-8" />
-        </div>
-
+      <div className="mx-auto max-w-2xl px-6 py-12 sm:px-10 sm:py-16">
         <p className="text-sm font-bold uppercase tracking-widest text-[var(--color-ouro-texto)]">
           Erro 404
         </p>
@@ -49,7 +43,7 @@ export default function NotFound() {
             Contato
           </Link>
         </div>
-      </ArchFrame>
+      </div>
     </section>
   );
 }

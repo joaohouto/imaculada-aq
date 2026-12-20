@@ -116,7 +116,7 @@ export default async function HomePage({
           fill
           priority
           sizes="100vw"
-          quality={80}
+          quality={75}
           className="object-cover object-center"
         />
         <div

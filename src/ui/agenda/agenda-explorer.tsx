@@ -301,11 +301,6 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                           key={cell.date}
                           type="button"
                           aria-pressed={isSelected}
-                          aria-label={`${formatCivilDateLongPtBr(cell.date)}${
-                            cellEvents.length > 0
-                              ? `, ${cellEvents.length} ${cellEvents.length === 1 ? "evento" : "eventos"}`
-                              : ""
-                          }`}
                           onClick={() => {
                             if (!cell.inCurrentMonth) {
                               const target = parseCivilYearMonth(cell.date);
@@ -319,11 +314,22 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                               ? "border-[var(--color-azul-mariano)] bg-[var(--color-pedra)] ring-2 ring-[var(--color-azul-mariano)]/30"
                               : isToday
                                 ? "border-[var(--color-dourado)] bg-[var(--color-marfim)]"
-                                : "border-[var(--color-borda)] bg-[var(--color-branco)] hover:bg-[var(--color-pedra)]/60"
-                          } ${!cell.inCurrentMonth ? "opacity-45" : ""}`}
+                                : !cell.inCurrentMonth
+                                  ? "border-[var(--color-borda)] bg-[var(--color-pedra)]/60 hover:bg-[var(--color-pedra)]"
+                                  : "border-[var(--color-borda)] bg-[var(--color-branco)] hover:bg-[var(--color-pedra)]/60"
+                          }`}
                         >
+                          <span className="sr-only">
+                            {formatCivilDateLongPtBr(cell.date)}
+                          </span>
                           <div className="flex w-full items-center justify-center gap-1 sm:justify-between">
-                            <span className="text-xs font-bold tabular-nums text-[var(--color-azul-profundo)] sm:text-sm">
+                            <span
+                              className={`text-xs font-bold tabular-nums sm:text-sm ${
+                                cell.inCurrentMonth
+                                  ? "text-[var(--color-azul-profundo)]"
+                                  : "text-[var(--color-tinta-suave)]"
+                              }`}
+                            >
                               {cell.day}
                             </span>
                             {showLit && lit && (
@@ -349,7 +355,10 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
 
                           {/* Desktop/tablet: celebração litúrgica e etiquetas de eventos */}
                           {showLit && lit && (
-                            <span className="hidden line-clamp-2 text-[11px] leading-tight text-[var(--color-tinta-suave)] sm:block">
+                            <span
+                              aria-hidden="true"
+                              className="hidden line-clamp-2 text-[11px] leading-tight text-[var(--color-tinta-suave)] sm:block"
+                            >
                               {lit.summaryLabel}
                             </span>
                           )}
@@ -357,6 +366,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                           {singleDayEvents.slice(0, 2).map((ev) => (
                             <span
                               key={ev.id}
+                              aria-hidden="true"
                               className="hidden w-full truncate rounded-none bg-[var(--color-azul-mariano)]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-azul-profundo)] sm:block"
                             >
                               {ev.seriesName}

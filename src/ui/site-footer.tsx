@@ -91,14 +91,12 @@ export function SiteFooter({
                 className="mt-0.5 h-11 w-auto shrink-0 object-contain brightness-0 invert opacity-80"
               />
               <div className="space-y-1">
-                <p className="font-[family-name:var(--font-title)] text-base leading-snug font-semibold text-[var(--color-branco)]">
-                  {officialName}
+                <p className="font-[family-name:var(--font-title)] text-lg leading-snug font-semibold text-[var(--color-branco)] flex flex-col">
+                  <span className="text-sm">Paróquia Nossa Senhora da</span>
+                  <span>Imaculada Conceição</span>
                 </p>
-                <p className="text-sm text-[var(--color-branco)]/80">
-                  Aquidauana/MS · Diocese de Jardim
-                </p>
-                <p className="text-sm text-[var(--color-branco)]/75">
-                  Missionários Redentoristas
+                <p className="text-xs text-[var(--color-branco)]/80">
+                  Aquidauana/MS - Diocese de Jardim
                 </p>
               </div>
             </div>
@@ -125,7 +123,7 @@ export function SiteFooter({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-flex min-h-11 items-center text-base font-medium text-[var(--color-branco)]/90 underline decoration-[var(--color-branco)]/35 underline-offset-4 transition-colors hover:text-[var(--color-branco)] hover:decoration-[var(--color-branco)] sm:min-h-0 sm:py-0.5 ${FOCUS_CLASS}`}
+                    className={`inline-flex min-h-11 items-center text-base font-medium text-[var(--color-branco)]/90 underline decoration-[var(--color-branco)]/35 underline-offset-4 transition-colors hover:text-[var(--color-branco)] sm:min-h-0 sm:py-0.5 ${FOCUS_CLASS}`}
                   >
                     Falar pelo WhatsApp
                   </a>
@@ -140,7 +138,7 @@ export function SiteFooter({
               aria-label="Vida paroquial"
               className="py-7 sm:py-8 sm:pr-6 lg:py-9"
             >
-              <p className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-branco)]/40">
+              <p className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-branco)]/70">
                 Vida paroquial
               </p>
               <ul className="space-y-0.5">
@@ -148,7 +146,7 @@ export function SiteFooter({
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className={`inline-flex min-h-11 items-center text-base text-[var(--color-branco)]/85 underline-offset-4 transition-colors hover:text-[var(--color-branco)] hover:underline sm:min-h-0 sm:py-0.5 ${FOCUS_CLASS}`}
+                      className={`inline-flex min-h-11 items-center text-base text-[var(--color-branco)]/85 underline-offset-4 transition-colors hover:text-[var(--color-branco)] sm:min-h-0 sm:py-0.5 ${FOCUS_CLASS}`}
                     >
                       {link.label}
                     </Link>
@@ -161,7 +159,7 @@ export function SiteFooter({
               aria-label="A paróquia"
               className="py-7 sm:py-8 sm:pl-6 lg:py-9"
             >
-              <p className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-branco)]/40">
+              <p className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-branco)]/70">
                 A paróquia
               </p>
               <ul className="space-y-0.5">
