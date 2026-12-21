@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRightIcon, PushPinIcon } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -134,6 +134,16 @@ export default async function NoticiasPage({
                   </Link>
                   <CardHeader>
                     <div className="flex flex-wrap items-center gap-2">
+                      {post.pinned && (
+                        <Badge variant="default" className="gap-1">
+                          <PushPinIcon
+                            aria-hidden="true"
+                            weight="fill"
+                            className="size-3"
+                          />
+                          Fixado
+                        </Badge>
+                      )}
                       <Badge variant="secondary">
                         {CATEGORY_LABELS[post.category]}
                       </Badge>

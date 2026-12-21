@@ -12,7 +12,6 @@ import {
   formatCivilDateLongPtBr,
   isValidCivilDate,
   toParishCivilDate,
-  weekdayOfCivilDate,
 } from "@/domain/time/civil-date";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
@@ -84,7 +83,6 @@ export default async function HorariosPage({
   ]);
 
   const today = resolveTodayDate(params.data);
-  const todayWeekday = weekdayOfCivilDate(today);
   const horizon14Days = addDaysToCivilDate(today, 14);
   const liturgicalToday = getLiturgicalDay(today);
 
@@ -200,10 +198,7 @@ export default async function HorariosPage({
           </aside>
         )}
 
-        <CommunitySchedulesList
-          communities={communityViews}
-          todayWeekday={todayWeekday}
-        />
+        <CommunitySchedulesList communities={communityViews} />
 
         {formattedUpdatedAt && (
           <p className="pt-2 text-xs text-[var(--color-tinta-suave)]">

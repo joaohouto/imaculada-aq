@@ -3,12 +3,23 @@ import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { withAudit } from "@/server/audit/audit-service";
 import { connectDb, isDbConnected } from "@/server/db/connect";
 import { clergyRepository } from "@/server/repositories/clergy.repository";
+import { sanitizePostHtml } from "@/server/sanitization/sanitize-html";
 import {
   createClergyAssignmentSchema,
   createClergySchema,
   type ClergyAssignmentDto,
   type ClergyDto,
 } from "@/server/schemas/clergy.schema";
+
+function normalizeRichBio(rawBio: string | undefined): string | undefined {
+  if (!rawBio) return undefined;
+  const sanitized = sanitizePostHtml(rawBio);
+  const plainText = sanitized
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .trim();
+  return plainText.length > 0 ? sanitized : undefined;
+}
 
 export interface EnrichedClergyAssignment {
   readonly assignment: ClergyAssignmentDto;
@@ -94,6 +105,18 @@ export async function createClergyMember(
     );
   }
 
+  const sanitizedBio = normalizeRichBio(parsed.data.bio);
+  const inputToSave = {
+    name: parsed.data.name,
+    ...(parsed.data.congregation !== undefined
+      ? { congregation: parsed.data.congregation }
+      : {}),
+    ...(parsed.data.photoPublicId !== undefined
+      ? { photoPublicId: parsed.data.photoPublicId }
+      : {}),
+    ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
+  };
+
   return withAudit(
     {
       actorId: actor.id,
@@ -102,7 +125,7 @@ export async function createClergyMember(
       getEntityId: (saved) => saved.id,
       getSummary: (saved) => `Membro do clero cadastrado: ${saved.name}.`,
     },
-    () => clergyRepository.createClergy(parsed.data),
+    () => clergyRepository.createClergy(inputToSave),
   );
 }
 
@@ -124,6 +147,18 @@ export async function updateClergyMember(
     );
   }
 
+  const sanitizedBio = normalizeRichBio(parsed.data.bio);
+  const inputToSave = {
+    name: parsed.data.name,
+    ...(parsed.data.congregation !== undefined
+      ? { congregation: parsed.data.congregation }
+      : {}),
+    ...(parsed.data.photoPublicId !== undefined
+      ? { photoPublicId: parsed.data.photoPublicId }
+      : {}),
+    ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
+  };
+
   return withAudit(
     {
       actorId: actor.id,
@@ -133,7 +168,7 @@ export async function updateClergyMember(
       getSummary: (saved) => `Membro do clero atualizado: ${saved.name}.`,
     },
     async () => {
-      const updated = await clergyRepository.updateClergy(id, parsed.data);
+      const updated = await clergyRepository.updateClergy(id, inputToSave);
       if (!updated) throw new NotFoundError("Membro do clero não encontrado.");
       return updated;
     },

@@ -9,6 +9,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { listPublicCommunities } from "@/server/services/community-service";
+import {
+  CommunitiesMap,
+  type CommunityMapMarker,
+} from "@/ui/communities/communities-map";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
 import { OptimizedImage } from "@/ui/optimized-image";
 
@@ -22,6 +26,21 @@ export const metadata: Metadata = {
 
 export default async function ComunidadesPage() {
   const communities = await listPublicCommunities();
+  const mapMarkers: CommunityMapMarker[] = communities
+    .filter(
+      (c): c is typeof c & { geo: { lat: number; lng: number } } =>
+        Boolean(c.geo) &&
+        Number.isFinite(c.geo?.lat) &&
+        Number.isFinite(c.geo?.lng),
+    )
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      ...(c.address ? { address: c.address } : {}),
+      lat: c.geo.lat,
+      lng: c.geo.lng,
+    }));
 
   return (
     <MdxPageLayout
@@ -89,6 +108,27 @@ export default async function ComunidadesPage() {
             </Card>
           ))}
         </div>
+      )}
+
+      {mapMarkers.length > 0 && (
+        <section
+          aria-labelledby="mapa-comunidades-titulo"
+          className="mt-10 space-y-4 border-t border-[var(--color-borda)] pt-8"
+        >
+          <div className="space-y-1">
+            <h2
+              id="mapa-comunidades-titulo"
+              className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+            >
+              Mapa das comunidades
+            </h2>
+            <p className="text-base text-[var(--color-tinta-suave)]">
+              Clique em um marcador para ver o endereço e os horários da
+              comunidade.
+            </p>
+          </div>
+          <CommunitiesMap communities={mapMarkers} />
+        </section>
       )}
     </MdxPageLayout>
   );

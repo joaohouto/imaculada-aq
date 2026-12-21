@@ -14,7 +14,7 @@ const publicCsp = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com https://img.youtube.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com https://img.youtube.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
   "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
 ].join("; ");
 

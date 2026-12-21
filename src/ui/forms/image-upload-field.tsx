@@ -12,6 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { optimizeImageToWebp } from "@/lib/optimize-image";
+import { ImageCropDialog } from "@/ui/forms/image-crop-dialog";
+
+export interface ImageCropConfig {
+  readonly aspectRatio: number;
+  readonly outputWidth: number;
+  readonly outputHeight: number;
+}
 
 export interface ImageUploadFieldProps {
   readonly id: string;
@@ -23,10 +30,12 @@ export interface ImageUploadFieldProps {
   readonly onValueChange?: (url: string) => void;
   readonly helperText?: string;
   readonly allowManualUrl?: boolean;
+  readonly crop?: ImageCropConfig;
 }
 
 const ACCEPTED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_RAW_CROP_BYTES = 12 * 1024 * 1024;
 
 interface SignResponse {
   uploadUrl: string;
@@ -45,14 +54,32 @@ export function ImageUploadField({
   defaultValue = "",
   value: controlledValue,
   onValueChange,
-  helperText = "JPEG, PNG ou WebP (máx. 5 MB). Convertida automaticamente para WebP otimizado antes do envio.",
+  helperText,
   allowManualUrl = true,
+  crop,
 }: ImageUploadFieldProps) {
+  const resolvedHelperText =
+    helperText ??
+    (crop
+      ? `JPEG, PNG ou WebP (máx. 12 MB). Você poderá recortar em ${crop.outputWidth}×${crop.outputHeight} px antes do envio.`
+      : "JPEG, PNG ou WebP (máx. 5 MB). Convertida automaticamente para WebP otimizado antes do envio.");
+
   const isControlled = controlledValue !== undefined;
   const [internalValue, setInternalValue] = React.useState(defaultValue);
   const [uploading, setUploading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [pendingCrop, setPendingCrop] = React.useState<{
+    readonly file: File;
+    readonly previewUrl: string;
+  } | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  function closePendingCrop() {
+    setPendingCrop((prev) => {
+      if (prev) URL.revokeObjectURL(prev.previewUrl);
+      return null;
+    });
+  }
 
   const currentUrl = isControlled ? controlledValue : internalValue;
 
@@ -63,29 +90,18 @@ export function ImageUploadField({
     onValueChange?.(next);
   }
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setError(null);
-
-    if (!ACCEPTED_MIME_TYPES.has(file.type)) {
-      setError("Formato não suportado. Use JPEG, PNG ou WebP.");
-      return;
-    }
-
-    if (file.size > MAX_SIZE_BYTES) {
-      setError("A imagem deve ter no máximo 5 MB.");
-      return;
-    }
-
+  async function uploadPreparedFile(file: File, skipOptimize = false) {
     setUploading(true);
+    setError(null);
     try {
-      const optimized = await optimizeImageToWebp(file, {
-        maxDimension: 1600,
-        quality: 0.85,
-      });
-      const fileToSend = optimized.file;
+      const fileToSend = skipOptimize
+        ? file
+        : (
+            await optimizeImageToWebp(file, {
+              maxDimension: 1600,
+              quality: 0.85,
+            })
+          ).file;
 
       const signRes = await fetch("/api/painel/uploads/sign", {
         method: "POST",
@@ -158,7 +174,11 @@ export function ImageUploadField({
       }
 
       setUrl(finalUrl);
-      toast.success("Imagem otimizada em WebP e enviada com sucesso.");
+      toast.success(
+        skipOptimize
+          ? "Imagem recortada e enviada com sucesso."
+          : "Imagem otimizada em WebP e enviada com sucesso.",
+      );
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -171,6 +191,41 @@ export function ImageUploadField({
         fileInputRef.current.value = "";
       }
     }
+  }
+
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+
+    if (!ACCEPTED_MIME_TYPES.has(file.type)) {
+      setError("Formato não suportado. Use JPEG, PNG ou WebP.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const maxBytes = crop ? MAX_RAW_CROP_BYTES : MAX_SIZE_BYTES;
+    if (file.size > maxBytes) {
+      setError(
+        crop
+          ? "A imagem deve ter no máximo 12 MB."
+          : "A imagem deve ter no máximo 5 MB.",
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (crop) {
+      const previewUrl = URL.createObjectURL(file);
+      setPendingCrop((prev) => {
+        if (prev) URL.revokeObjectURL(prev.previewUrl);
+        return { file, previewUrl };
+      });
+      return;
+    }
+
+    await uploadPreparedFile(file, false);
   }
 
   return (
@@ -241,7 +296,9 @@ export function ImageUploadField({
         )}
       </div>
 
-      <p className="text-xs text-[var(--color-tinta-suave)]">{helperText}</p>
+      <p className="text-xs text-[var(--color-tinta-suave)]">
+        {resolvedHelperText}
+      </p>
 
       {error && (
         <p
@@ -258,13 +315,37 @@ export function ImageUploadField({
           <img
             src={currentUrl}
             alt="Pré-visualização da imagem"
-            className="size-16 rounded object-cover"
+            className={
+              crop
+                ? "aspect-[16/9] h-16 w-auto rounded-none object-cover"
+                : "size-16 rounded-none object-cover"
+            }
           />
           <div className="flex items-center gap-1.5 text-xs text-[var(--color-tinta-suave)]">
             <ImageIcon aria-hidden="true" weight="light" className="size-4" />
             <span>Imagem vinculada</span>
           </div>
         </div>
+      )}
+
+      {crop && (
+        <ImageCropDialog
+          file={pendingCrop?.file ?? null}
+          previewUrl={pendingCrop?.previewUrl ?? null}
+          aspectRatio={crop.aspectRatio}
+          outputWidth={crop.outputWidth}
+          outputHeight={crop.outputHeight}
+          onCancel={() => {
+            closePendingCrop();
+            if (fileInputRef.current) {
+              fileInputRef.current.value = "";
+            }
+          }}
+          onConfirm={(croppedFile) => {
+            closePendingCrop();
+            void uploadPreparedFile(croppedFile, true);
+          }}
+        />
       )}
     </div>
   );

@@ -38,9 +38,9 @@ export function LivestreamSection({
               weight="light"
               className="size-5 shrink-0 text-[var(--color-azul-mariano)]"
             />
-            <span>Transmissão ao vivo</span>
+            <span>Transmissão</span>
             <Badge className="bg-[var(--color-alerta)] text-[var(--color-branco)]">
-              Ao vivo agora
+              Ao vivo
             </Badge>
           </CardTitle>
         </CardHeader>
@@ -104,7 +104,6 @@ export function LivestreamSection({
               className="size-5 shrink-0 text-[var(--color-azul-mariano)]"
             />
             Transmissão prevista para as {formattedTime}
-            <Badge variant="default">Transmissão prevista</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 pt-5">
@@ -171,38 +170,6 @@ export function LivestreamSection({
             {summary.next.slot.label ? ` (${summary.next.slot.label})` : ""}.
           </p>
         )}
-
-        <div className="flex flex-wrap gap-2.5">
-          <a
-            href={youtubeChannelUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-4 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
-          >
-            <YoutubeLogoIcon
-              aria-hidden="true"
-              weight="light"
-              className="size-5 shrink-0"
-            />
-            Assistir no YouTube
-          </a>
-
-          {facebookLiveUrl && (
-            <a
-              href={facebookLiveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-4 py-2 text-base font-semibold text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
-            >
-              <FacebookLogoIcon
-                aria-hidden="true"
-                weight="light"
-                className="size-5 shrink-0"
-              />
-              Assistir no Facebook
-            </a>
-          )}
-        </div>
       </CardContent>
     </Card>
   );

@@ -111,7 +111,7 @@ export default async function AbimcPage() {
         >
           <FacebookLogoIcon
             aria-hidden="true"
-            weight="light"
+            weight="fill"
             className="size-5"
           />
           Facebook da ABIMC

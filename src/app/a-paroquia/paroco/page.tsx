@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ClergyRole } from "@/domain/enums";
+import { sanitizePostHtml } from "@/server/sanitization/sanitize-html";
 import { getPublicClergyDirectory } from "@/server/services/clergy-service";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
 
@@ -64,7 +65,7 @@ export default async function ParocoPage() {
                           <img
                             src={clergy.photoPublicId}
                             alt={`Foto de ${clergy.name}`}
-                            className="size-16 shrink-0 rounded-none border-2 border-[var(--color-dourado)] object-cover"
+                            className="size-28 shrink-0 rounded-none object-cover sm:size-32"
                           />
                         )}
                       <div className="space-y-2">
@@ -84,8 +85,15 @@ export default async function ParocoPage() {
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-2 text-base">
-                    {clergy.bio && <p>{clergy.bio}</p>}
+                  <CardContent className="space-y-3 text-base">
+                    {clergy.bio && (
+                      <div
+                        className="space-y-2.5 text-base leading-relaxed text-[var(--color-tinta)] [&_a]:font-semibold [&_a]:text-[var(--color-azul-mariano)] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--color-dourado)] [&_blockquote]:pl-3 [&_h2]:font-[family-name:var(--font-title)] [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-[var(--color-azul-profundo)] [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizePostHtml(clergy.bio),
+                        }}
+                      />
+                    )}
                     {assignment.startDate && (
                       <p className="text-sm text-[var(--color-tinta-suave)]">
                         Desde {assignment.startDate.slice(0, 4)}

@@ -17,7 +17,7 @@ import { formatTimePtBr } from "@/domain/time/civil-date";
 const TYPE_TITLES: Record<ScheduleEntryType, string> = {
   mass: "Missas",
   confession: "Confissões",
-  office: "Secretaria paroquial",
+  office: "Secretaria",
   visit: "Visitação",
   adoration: "Adoração",
 };
@@ -40,7 +40,6 @@ export interface CommunityScheduleGroupView {
 
 export interface CommunitySchedulesListProps {
   readonly communities: readonly CommunityScheduleGroupView[];
-  readonly todayWeekday: number;
 }
 
 function normalizeSearch(value: string): string {
@@ -64,10 +63,8 @@ function formatBroadcastNote(row: GroupedScheduleRow): string {
 
 function CommunitySections({
   sections,
-  todayWeekday,
 }: {
   readonly sections: readonly CommunityScheduleSection[];
-  readonly todayWeekday: number;
 }) {
   return (
     <div className="space-y-6">
@@ -78,7 +75,6 @@ function CommunitySections({
           </h3>
           <ul className="divide-y divide-[var(--color-borda)]">
             {rows.map((row) => {
-              const isToday = row.weekdays.includes(todayWeekday);
               const hasAdorationTag = row.tags.includes(
                 "adoration_after_communion",
               );
@@ -90,16 +86,9 @@ function CommunitySections({
                   className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[var(--color-azul-profundo)]">
-                        {row.weekdayLabel}
-                      </span>
-                      {isToday && (
-                        <span className="inline-flex items-center bg-[var(--color-azul-mariano)] px-2 py-0.5 text-xs font-semibold text-[var(--color-branco)]">
-                          Hoje
-                        </span>
-                      )}
-                    </div>
+                    <span className="font-semibold text-[var(--color-azul-profundo)]">
+                      {row.weekdayLabel}
+                    </span>
                     {hasAdorationTag && (
                       <p className="text-sm text-[var(--color-tinta-suave)]">
                         Missa do Santíssimo, com adoração após a comunhão
@@ -139,11 +128,9 @@ function CommunitySections({
 
 export function CommunitySchedulesList({
   communities,
-  todayWeekday,
 }: CommunitySchedulesListProps) {
   const enableCompactMode = communities.length > 5;
   const [query, setQuery] = React.useState("");
-  const [onlySunday, setOnlySunday] = React.useState(false);
   const [openIds, setOpenIds] = React.useState<ReadonlySet<string>>(() => {
     const initial = new Set<string>();
     for (const c of communities) {
@@ -155,15 +142,12 @@ export function CommunitySchedulesList({
   });
 
   const normalizedQuery = normalizeSearch(query);
-  const isFiltering = normalizedQuery.length > 0 || onlySunday;
+  const isFiltering = normalizedQuery.length > 0;
 
   const visibleCommunities = React.useMemo(() => {
     if (!enableCompactMode) return communities;
 
     return communities.filter((community) => {
-      if (onlySunday && !community.hasSundayMass) {
-        return false;
-      }
       if (normalizedQuery) {
         const haystack = normalizeSearch(
           `${community.name} ${community.shortAddress}`,
@@ -172,7 +156,7 @@ export function CommunitySchedulesList({
       }
       return true;
     });
-  }, [communities, enableCompactMode, normalizedQuery, onlySunday]);
+  }, [communities, enableCompactMode, normalizedQuery]);
 
   function toggleCommunity(id: string) {
     setOpenIds((prev) => {
@@ -199,35 +183,20 @@ export function CommunitySchedulesList({
   return (
     <div className="space-y-6">
       {enableCompactMode && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <MagnifyingGlassIcon
-              aria-hidden="true"
-              weight="regular"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--color-tinta-suave)]"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar comunidade por nome..."
-              aria-label="Buscar comunidade por nome"
-              className="min-h-11 bg-[var(--color-branco)] pl-9"
-            />
-          </div>
-
-          <button
-            type="button"
-            aria-pressed={onlySunday}
-            onClick={() => setOnlySunday((prev) => !prev)}
-            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center border px-4 text-sm font-semibold transition-colors ${
-              onlySunday
-                ? "border-[var(--color-azul-mariano)] bg-[var(--color-azul-mariano)] text-[var(--color-branco)]"
-                : "border-[var(--color-borda)] bg-[var(--color-branco)] text-[var(--color-azul-profundo)] hover:bg-[var(--color-pedra)]"
-            }`}
-          >
-            Só domingo
-          </button>
+        <div className="relative">
+          <MagnifyingGlassIcon
+            aria-hidden="true"
+            weight="regular"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--color-tinta-suave)]"
+          />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar comunidade por nome..."
+            aria-label="Buscar comunidade por nome"
+            className="min-h-11 bg-[var(--color-branco)] pl-9"
+          />
         </div>
       )}
 
@@ -243,15 +212,6 @@ export function CommunitySchedulesList({
             const isExpanded =
               !enableCompactMode || isFiltering || openIds.has(community.id);
             const panelId = `horarios-comunidade-${community.id}`;
-
-            const filteredSections = onlySunday
-              ? community.sections
-                  .map((sec) => ({
-                    ...sec,
-                    rows: sec.rows.filter((r) => r.weekdays.includes(0)),
-                  }))
-                  .filter((sec) => sec.rows.length > 0)
-              : community.sections;
 
             return (
               <Card key={community.id}>
@@ -325,24 +285,32 @@ export function CommunitySchedulesList({
                   )}
                 </CardHeader>
 
-                {isExpanded && (
-                  <CardContent id={panelId} className="space-y-4 pt-5">
-                    <CommunitySections
-                      sections={filteredSections}
-                      todayWeekday={todayWeekday}
-                    />
-                    {enableCompactMode && community.slug && (
-                      <div className="pt-1">
-                        <Link
-                          href={`/comunidades/${community.slug}`}
-                          className="text-sm font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
-                        >
-                          Ver comunidade
-                        </Link>
-                      </div>
-                    )}
-                  </CardContent>
-                )}
+                <div
+                  id={panelId}
+                  aria-hidden={!isExpanded}
+                  inert={!isExpanded || undefined}
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[var(--ease-out)] ${
+                    isExpanded
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <CardContent className="space-y-4 pt-5">
+                      <CommunitySections sections={community.sections} />
+                      {enableCompactMode && community.slug && (
+                        <div className="pt-1">
+                          <Link
+                            href={`/comunidades/${community.slug}`}
+                            className="text-sm font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                          >
+                            Ver comunidade
+                          </Link>
+                        </div>
+                      )}
+                    </CardContent>
+                  </div>
+                </div>
               </Card>
             );
           })}

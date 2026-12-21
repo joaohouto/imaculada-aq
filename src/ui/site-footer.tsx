@@ -3,12 +3,12 @@ import Link from "next/link";
 import {
   FacebookLogoIcon,
   InstagramLogoIcon,
+  WhatsappLogoIcon,
   YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 export interface SiteFooterProps {
   readonly officialName?: string;
-  readonly phone?: string;
   readonly officeHoursSummary?: string;
   readonly instagramUrl?: string;
   readonly facebookUrl?: string;
@@ -39,7 +39,6 @@ const FOCUS_CLASS =
 
 export function SiteFooter({
   officialName = "Paróquia Nossa Senhora da Imaculada Conceição",
-  phone = "",
   officeHoursSummary,
   instagramUrl = "https://www.instagram.com/imaculadaconceicao_aq/",
   facebookUrl = "https://www.facebook.com/imaculadaconceicaoms",
@@ -85,13 +84,13 @@ export function SiteFooter({
                 src="/icon-mark.png"
                 alt=""
                 aria-hidden="true"
-                width={48}
-                height={48}
-                sizes="48px"
-                className="mt-0.5 h-11 w-auto shrink-0 object-contain brightness-0 invert opacity-80"
+                width={64}
+                height={64}
+                sizes="64px"
+                className="mt-0.5 h-13 w-auto shrink-0 object-contain brightness-0 invert opacity-80"
               />
               <div className="space-y-1">
-                <p className="font-[family-name:var(--font-title)] text-lg leading-snug font-semibold text-[var(--color-branco)] flex flex-col">
+                <p className="font-[family-name:var(--font-title)] text-lg leading-3 font-semibold text-[var(--color-branco)] flex flex-col">
                   <span className="text-sm">Paróquia Nossa Senhora da</span>
                   <span>Imaculada Conceição</span>
                 </p>
@@ -101,33 +100,29 @@ export function SiteFooter({
               </div>
             </div>
 
-            <div className="space-y-1 border-t border-[var(--color-branco)]/[0.14] pt-5 text-sm lg:border-t-0 lg:pt-0">
+            <div className="space-y-6 border-t border-[var(--color-branco)]/[0.14] pt-5 text-sm lg:border-t-0 lg:pt-0">
               {officeHoursSummary && (
-                <p className="text-sm text-[var(--color-branco)]/85">
-                  Secretaria: {officeHoursSummary}
+                <p className="text-sm text-[var(--color-branco)]/85 text-balance">
+                  Atendimento da Secretaria Paroquial: {officeHoursSummary}
                 </p>
               )}
-              {phone && (
-                <p>
-                  <a
-                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                    className={`inline-flex min-h-11 items-center text-sm text-[var(--color-branco)]/85 underline-offset-4 transition-colors hover:text-[var(--color-branco)] hover:underline sm:min-h-0 sm:py-0.5 ${FOCUS_CLASS}`}
-                  >
-                    {phone}
-                  </a>
-                </p>
-              )}
+
               {whatsappUrl && (
-                <p>
+                <div>
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-flex min-h-11 items-center text-base font-medium text-[var(--color-branco)]/90 underline decoration-[var(--color-branco)]/35 underline-offset-4 transition-colors hover:text-[var(--color-branco)] sm:min-h-0 sm:py-0.5 ${FOCUS_CLASS}`}
+                    className={`inline-flex min-h-11 items-center gap-2 border border-[var(--color-branco)]/30 bg-[var(--color-branco)]/10 px-4 py-2 text-sm font-semibold text-[var(--color-branco)] transition-colors hover:border-[var(--color-branco)]/60 hover:bg-[var(--color-branco)]/20 ${FOCUS_CLASS}`}
                   >
+                    <WhatsappLogoIcon
+                      aria-hidden="true"
+                      weight="fill"
+                      className="size-4 shrink-0"
+                    />
                     Falar pelo WhatsApp
                   </a>
-                </p>
+                </div>
               )}
             </div>
           </div>

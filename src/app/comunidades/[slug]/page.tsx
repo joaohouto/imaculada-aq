@@ -10,6 +10,7 @@ import {
 } from "@/domain/time/civil-date";
 import { getPublicCommunityBySlug } from "@/server/services/community-service";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
+import { CommunitiesMap } from "@/ui/communities/communities-map";
 import { MdxPageLayout } from "@/ui/content/mdx-page-layout";
 import { OptimizedImage } from "@/ui/optimized-image";
 import { ScheduleToday } from "@/ui/schedule/schedule-today";
@@ -66,9 +67,14 @@ export default async function ComunidadeDetailPage({
     communityExceptions,
   );
   const communityNames = new Map([[community.id, community.name]]);
-  const mapUrl = community.geo
-    ? `https://www.google.com/maps/search/?api=1&query=${community.geo.lat},${community.geo.lng}`
-    : undefined;
+  const hasValidGeo =
+    Boolean(community.geo) &&
+    Number.isFinite(community.geo?.lat) &&
+    Number.isFinite(community.geo?.lng);
+  const mapUrl =
+    hasValidGeo && community.geo
+      ? `https://www.google.com/maps/search/?api=1&query=${community.geo.lat},${community.geo.lng}`
+      : undefined;
 
   return (
     <MdxPageLayout
@@ -102,8 +108,26 @@ export default async function ComunidadeDetailPage({
               Endereço e localização
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 text-base">
+          <CardContent className="space-y-4 text-base">
             <p>{community.address || "Endereço a confirmar."}</p>
+            {hasValidGeo && community.geo && (
+              <CommunitiesMap
+                communities={[
+                  {
+                    id: community.id,
+                    name: community.name,
+                    slug: community.slug,
+                    ...(community.address
+                      ? { address: community.address }
+                      : {}),
+                    lat: community.geo.lat,
+                    lng: community.geo.lng,
+                  },
+                ]}
+                hideDetailLink
+                mapHeightClassName="h-[280px] w-full sm:h-[340px]"
+              />
+            )}
             {mapUrl && (
               <a
                 href={mapUrl}
@@ -111,7 +135,7 @@ export default async function ComunidadeDetailPage({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
               >
-                Abrir no mapa
+                Abrir no Google Maps
               </a>
             )}
           </CardContent>

@@ -141,6 +141,11 @@ export default async function PanelPostsPage() {
                       })),
                     ]}
                   />
+                  <p className="text-xs text-[var(--color-tinta-suave)]">
+                    Quando vinculada, a notícia ganha destaque na página de
+                    informações do sacramento — útil para divulgar cursos de
+                    formação de batizado, padrinhos, noivos, etc.
+                  </p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -157,6 +162,11 @@ export default async function PanelPostsPage() {
                     label="Foto de capa (opcional — somente por envio)"
                     folder="posts"
                     allowManualUrl={false}
+                    crop={{
+                      aspectRatio: 16 / 9,
+                      outputWidth: 1280,
+                      outputHeight: 720,
+                    }}
                   />
                   <div className="space-y-1.5">
                     <Label htmlFor="post-cover-alt">

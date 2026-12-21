@@ -48,11 +48,6 @@ export default async function PanelMediaPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">
-            Uso do plano Cloudinary (referência gratuita: 25 GB / 25 créditos)
-          </CardTitle>
-        </CardHeader>
         <CardContent className="space-y-2 text-sm text-[var(--color-tinta-suave)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
@@ -62,7 +57,7 @@ export default async function PanelMediaPage() {
               armazenados em {assets.length} arquivo(s)
             </span>
             <span className="tabular-nums">
-              {usagePercent.toFixed(3)}% da cota de 25 GB
+              {usagePercent.toFixed(3)}% de 25 GB
             </span>
           </div>
           <div
@@ -81,8 +76,7 @@ export default async function PanelMediaPage() {
             />
           </div>
           <p className="text-xs">
-            Fotos de eventos permanecem no Google Drive da Pascom; o Cloudinary
-            armazena apenas capas, fotos institucionais e imagens de notícias.
+            Cota de 25 GB do Cloudinary, para armazenamento de imagens do site.
           </p>
         </CardContent>
       </Card>

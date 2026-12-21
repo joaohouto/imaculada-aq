@@ -8,6 +8,7 @@ import { CLERGY_ROLES, type ClergyRole } from "@/domain/enums";
 import { can } from "@/domain/permissions/can";
 import { getSessionUser } from "@/server/auth/session";
 import { listPanelClergy } from "@/server/services/clergy-service";
+import { RichTextEditor } from "@/ui/editor/rich-text-editor";
 import { ConfirmDeleteDialog } from "@/ui/forms/confirm-delete-dialog";
 import { CreateDialog } from "@/ui/forms/create-dialog";
 import { DatePicker } from "@/ui/forms/date-picker";
@@ -80,12 +81,8 @@ export default async function PanelClergyPage() {
                 />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="clergy-bio">Biografia breve (opcional)</Label>
-                <Input
-                  id="clergy-bio"
-                  name="bio"
-                  className="min-h-11 bg-[var(--color-branco)]"
-                />
+                <Label id="clergy-bio-label">Biografia (opcional)</Label>
+                <RichTextEditor name="bio" labelId="clergy-bio-label" />
               </div>
               <div className="sm:col-span-2">
                 <ImageUploadField
@@ -222,15 +219,14 @@ export default async function PanelClergyPage() {
                       className="min-h-11 bg-[var(--color-branco)]"
                     />
                   </div>
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor={`clergy-bio-${member.id}`}>
-                      Biografia breve
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label id={`clergy-bio-label-${member.id}`}>
+                      Biografia (opcional)
                     </Label>
-                    <Input
-                      id={`clergy-bio-${member.id}`}
+                    <RichTextEditor
                       name="bio"
-                      defaultValue={member.bio ?? ""}
-                      className="min-h-11 bg-[var(--color-branco)]"
+                      initialHtml={member.bio ?? "<p></p>"}
+                      labelId={`clergy-bio-label-${member.id}`}
                     />
                   </div>
                   <div className="sm:col-span-2">

@@ -80,7 +80,6 @@ export default async function RootLayout({
           footer={
             <SiteFooter
               officialName={settings.officialName}
-              phone={settings.phone}
               officeHoursSummary={officeHoursSummary}
               instagramUrl={settings.socials.instagram}
               facebookUrl={settings.socials.facebook}

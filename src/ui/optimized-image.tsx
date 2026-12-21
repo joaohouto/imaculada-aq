@@ -43,7 +43,7 @@ export function OptimizedImage({
           alt=""
           aria-hidden="true"
           decoding="async"
-          className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-md transition-opacity duration-200 ease-[var(--ease-out)] ${
+          className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-lg transition-opacity duration-500 delay-150 ease-[var(--ease-out)] ${
             loaded ? "opacity-0" : "opacity-100"
           }`}
         />
@@ -57,8 +57,10 @@ export function OptimizedImage({
         decoding="async"
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
-        className={`h-full w-full object-cover transition-opacity duration-200 ease-[var(--ease-out)] ${
-          loaded ? "opacity-100" : "opacity-0"
+        className={`relative z-10 h-full w-full object-cover transition-[opacity,filter,scale] duration-500 ease-[var(--ease-out)] ${
+          loaded
+            ? "scale-100 opacity-100 blur-0"
+            : "scale-[1.03] opacity-0 blur-sm"
         } ${imgClassName}`}
       />
     </div>

@@ -126,10 +126,10 @@ export default async function HomePage({
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl items-end justify-start px-4 pt-24 pb-8 sm:px-6 sm:pb-10">
           <div className="max-w-md text-left">
-            <h1 className="font-[family-name:var(--font-title)] text-lg leading-snug font-semibold uppercase tracking-[0.04em] text-[var(--color-branco)] drop-shadow-[0_2px_10px_rgba(10,42,102,0.75)] sm:text-2xl">
+            <h1 className="hero-title-enter font-[family-name:var(--font-title)] text-lg leading-snug font-semibold uppercase tracking-[0.04em] text-[var(--color-branco)] drop-shadow-[0_2px_10px_rgba(10,42,102,0.75)] sm:text-2xl">
               {settings.officialName}
             </h1>
-            <p className="mt-1 text-xs font-medium tracking-wide text-[var(--color-ouro-claro)] drop-shadow-[0_1px_6px_rgba(10,42,102,0.85)] sm:text-sm">
+            <p className="hero-subtitle-enter mt-1 text-xs font-medium tracking-wide text-[var(--color-ouro-claro)] drop-shadow-[0_1px_6px_rgba(10,42,102,0.85)] sm:text-sm">
               Aquidauana-MS · Diocese de Jardim
             </p>
           </div>
@@ -148,7 +148,7 @@ export default async function HomePage({
           aria-label="Horários de hoje e transmissão"
           className="grid gap-8 lg:grid-cols-12"
         >
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-5">
             <ScheduleToday
               date={today}
               items={todayItems}
@@ -157,7 +157,7 @@ export default async function HomePage({
               liturgicalDay={liturgicalToday}
             />
           </div>
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-7">
             <LivestreamSection
               summary={livestreamContext.summary}
               activeLive={livestreamContext.activeLive}
@@ -173,12 +173,12 @@ export default async function HomePage({
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             <Link
               href="/horarios"
-              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
             >
               <ClockIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
                 Horários de missas
@@ -187,12 +187,12 @@ export default async function HomePage({
 
             <Link
               href="/transmissao"
-              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
             >
               <BroadcastIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
                 Transmissão ao vivo
@@ -201,12 +201,12 @@ export default async function HomePage({
 
             <Link
               href="/tour-360"
-              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
             >
               <CompassIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
                 Tour 360°
@@ -215,12 +215,12 @@ export default async function HomePage({
 
             <Link
               href="/sacramentos"
-              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
             >
               <BookOpenIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
                 Sacramentos
@@ -229,12 +229,12 @@ export default async function HomePage({
 
             <Link
               href="/abimc"
-              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
             >
               <HandHeartIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
                 ABIMC · Doações
@@ -243,12 +243,12 @@ export default async function HomePage({
 
             <Link
               href="/fotos"
-              className="flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-colors hover:bg-[var(--color-branco)]"
+              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
             >
               <CameraIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
               />
               <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
                 Galeria de fotos
@@ -268,13 +268,13 @@ export default async function HomePage({
             </h2>
             <Link
               href="/noticias"
-              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+              className="group inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
             >
               Ver todas as notícias
               <ArrowRightIcon
                 aria-hidden="true"
                 weight="light"
-                className="size-4"
+                className="arrow-nudge size-4"
               />
             </Link>
           </div>
@@ -323,13 +323,13 @@ export default async function HomePage({
                   <CardContent>
                     <Link
                       href={`/noticias/${post.slug}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
+                      className="group inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-azul-mariano)] underline underline-offset-4"
                     >
                       Ler notícia
                       <ArrowRightIcon
                         aria-hidden="true"
                         weight="light"
-                        className="size-4"
+                        className="arrow-nudge size-4"
                       />
                     </Link>
                   </CardContent>

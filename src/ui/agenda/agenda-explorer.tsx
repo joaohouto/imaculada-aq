@@ -83,24 +83,15 @@ function buildWeekSpanBars(
   return bars;
 }
 
-function isVisibleLiturgicalDay(
-  day: LiturgicalDay,
-  showMemorials: boolean,
-): boolean {
+function isVisibleLiturgicalDay(day: LiturgicalDay): boolean {
   const primary = day.celebrations[0];
   if (!primary) return false;
-  if (
+  return (
     primary.rank === "solemnity" ||
     primary.rank === "feast" ||
     primary.rank === "triduum" ||
     primary.rank === "holy_week"
-  ) {
-    return true;
-  }
-  if (showMemorials && primary.rank === "memorial") {
-    return true;
-  }
-  return false;
+  );
 }
 
 export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
@@ -110,7 +101,6 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
     diocesan: true,
     liturgical: true,
   });
-  const [showMemorials, setShowMemorials] = React.useState(false);
 
   const { year: todayYear, monthIndex: todayMonthIndex } =
     parseCivilYearMonth(today);
@@ -194,18 +184,6 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
               {label}
             </button>
           ))}
-
-          {layers.liturgical && (
-            <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-borda)] bg-[var(--color-branco)] px-3 text-xs font-semibold text-[var(--color-azul-profundo)]">
-              <input
-                type="checkbox"
-                checked={showMemorials}
-                onChange={(e) => setShowMemorials(e.target.checked)}
-                className="size-4 accent-[var(--color-azul-mariano)]"
-              />
-              Mostrar memórias
-            </label>
-          )}
         </div>
       </div>
 
@@ -226,7 +204,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                 className="size-4"
               />
             </Button>
-            <h2 className="min-w-36 text-center font-[family-name:var(--font-title)] text-base font-semibold first-letter:uppercase text-[var(--color-azul-profundo)] sm:min-w-44 sm:text-xl">
+            <h2 className="w-48 shrink-0 text-center font-[family-name:var(--font-title)] text-base font-semibold first-letter:uppercase text-[var(--color-azul-profundo)] sm:w-60 sm:text-xl">
               {formatMonthYearPtBr(viewYear, viewMonthIndex)}
             </h2>
             <Button
@@ -283,9 +261,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                     {week.map((cell) => {
                       const lit = liturgicalMonthMap.get(cell.date);
                       const showLit =
-                        layers.liturgical &&
-                        lit &&
-                        isVisibleLiturgicalDay(lit, showMemorials);
+                        layers.liturgical && lit && isVisibleLiturgicalDay(lit);
                       const cellEvents = getEventsOnDate(
                         cell.date,
                         filteredCalendarEvents,
@@ -492,10 +468,6 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
             ))}
           </div>
           <p className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-full bg-[var(--color-azul-mariano)]"
-            />
             <span>
               Toque em qualquer dia no calendário para ver as celebrações e
               eventos cadastrados.

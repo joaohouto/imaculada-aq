@@ -95,13 +95,22 @@ export const postRepository = {
       ];
     }
 
-    let cursor = PostModel.find(query).sort({ pinned: -1, publishedAt: -1 });
+    let cursor = PostModel.find(query).sort({
+      pinned: -1,
+      publishedAt: -1,
+      createdAt: -1,
+    });
     if (filter?.limit) {
       cursor = cursor.limit(filter.limit);
     }
 
     const docs = await cursor.lean<PostDocument[]>().exec();
-    return docs.map(toPostDto);
+    return docs.map(toPostDto).sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      const timeA = (a.publishedAt ?? a.createdAt).getTime();
+      const timeB = (b.publishedAt ?? b.createdAt).getTime();
+      return timeB - timeA;
+    });
   },
 
   async listForPanel(pastoralIds?: readonly string[]): Promise<PostDto[]> {

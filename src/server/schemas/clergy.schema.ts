@@ -13,7 +13,7 @@ export const createClergySchema = z.object({
   name: z.string().trim().min(2, "Informe o nome do membro do clero.").max(140),
   congregation: optionalTrimmed(40),
   photoPublicId: optionalTrimmed(500),
-  bio: optionalTrimmed(2000),
+  bio: optionalTrimmed(20000),
 });
 
 export type CreateClergyInput = z.infer<typeof createClergySchema>;
