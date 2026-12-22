@@ -36,11 +36,18 @@ export function Tour360Viewer({
   calibrateMode = false,
 }: Tour360ViewerProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const gyroPluginRef = React.useRef<{
+    isEnabled: () => boolean;
+    start: (moveMode?: "smooth" | "fast") => Promise<void>;
+    stop: () => void;
+  } | null>(null);
 
   const [currentSceneId, setCurrentSceneId] = React.useState<string>(
     config.initialSceneId,
   );
   const [viewerError, setViewerError] = React.useState<string | null>(null);
+  const [gyroSupported, setGyroSupported] = React.useState(false);
+  const [gyroEnabled, setGyroEnabled] = React.useState(false);
   const [calibratedPoint, setCalibratedPoint] =
     React.useState<CalibratedPoint | null>(null);
 
@@ -57,12 +64,17 @@ export function Tour360Viewer({
 
     async function mountViewer() {
       try {
-        const [{ Viewer }, { MarkersPlugin }, { VirtualTourPlugin }] =
-          await Promise.all([
-            import("@photo-sphere-viewer/core"),
-            import("@photo-sphere-viewer/markers-plugin"),
-            import("@photo-sphere-viewer/virtual-tour-plugin"),
-          ]);
+        const [
+          { Viewer },
+          { MarkersPlugin },
+          { VirtualTourPlugin },
+          { GyroscopePlugin },
+        ] = await Promise.all([
+          import("@photo-sphere-viewer/core"),
+          import("@photo-sphere-viewer/markers-plugin"),
+          import("@photo-sphere-viewer/virtual-tour-plugin"),
+          import("@photo-sphere-viewer/gyroscope-plugin"),
+        ]);
 
         if (cancelled || !containerRef.current) return;
 
@@ -96,7 +108,7 @@ export function Tour360Viewer({
           defaultZoomLvl: 0,
           mousewheelCtrlKey: false,
           touchmoveTwoFingers: false,
-          navbar: ["zoom", "caption", "fullscreen"],
+          navbar: ["zoom", "caption", "gyroscope", "fullscreen"],
           lang: {
             zoom: "Zoom",
             zoomOut: "Diminuir zoom",
@@ -105,12 +117,21 @@ export function Tour360Viewer({
             moveDown: "Olhar para baixo",
             moveLeft: "Girar à esquerda",
             moveRight: "Girar à direita",
+            gyroscope: "Giroscópio",
             fullscreen: "Tela cheia",
             loadError: "Não foi possível carregar este panorama 360°.",
             loading: "Carregando panorama 360°...",
           },
           plugins: [
             MarkersPlugin,
+            [
+              GyroscopePlugin,
+              {
+                touchmove: true,
+                roll: true,
+                moveMode: "smooth",
+              },
+            ],
             [
               VirtualTourPlugin,
               {
@@ -139,6 +160,31 @@ export function Tour360Viewer({
         });
 
         viewerInstance = viewer;
+
+        const gyroPlugin = viewer.getPlugin(GyroscopePlugin) as unknown as {
+          isSupported: () => Promise<boolean>;
+          isEnabled: () => boolean;
+          start: (moveMode?: "smooth" | "fast") => Promise<void>;
+          stop: () => void;
+          addEventListener: (
+            type: string,
+            listener: (event: { gyroscopeEnabled: boolean }) => void,
+          ) => void;
+        } | null;
+
+        if (gyroPlugin) {
+          gyroPluginRef.current = gyroPlugin;
+          gyroPlugin.addEventListener("gyroscope-updated", (event) => {
+            if (!cancelled) {
+              setGyroEnabled(Boolean(event.gyroscopeEnabled));
+            }
+          });
+          void gyroPlugin.isSupported().then((supported) => {
+            if (!cancelled) {
+              setGyroSupported(supported);
+            }
+          });
+        }
 
         const virtualTour = viewer.getPlugin(VirtualTourPlugin) as unknown as {
           addEventListener: (
@@ -180,6 +226,7 @@ export function Tour360Viewer({
 
     return () => {
       cancelled = true;
+      gyroPluginRef.current = null;
       if (viewerInstance) {
         try {
           viewerInstance.destroy();
@@ -189,6 +236,27 @@ export function Tour360Viewer({
       }
     };
   }, [config, calibrateMode]);
+
+  async function handleToggleGyroscope() {
+    const plugin = gyroPluginRef.current;
+    if (!plugin) return;
+
+    if (plugin.isEnabled()) {
+      plugin.stop();
+      setGyroEnabled(false);
+      return;
+    }
+
+    try {
+      await plugin.start("smooth");
+      setGyroEnabled(true);
+    } catch {
+      setGyroEnabled(false);
+      toast.error(
+        "Não foi possível ativar o giroscópio. Verifique a permissão de sensores de movimento.",
+      );
+    }
+  }
 
   async function handleCopyCoordinates() {
     if (!calibratedPoint) return;
@@ -208,38 +276,61 @@ export function Tour360Viewer({
     >
       <h1 className="sr-only">Tour Virtual 360° · {currentScene.name}</h1>
 
-      {/* Botão flutuante de voltar no topo */}
+      {/* Botões flutuantes no topo */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4">
         <Link
           href="/"
-          className="pointer-events-auto size-12 rounded-none flex items-center justify-center border border-[var(--color-branco)]/25 bg-[var(--color-branco)]/10 text-[var(--color-branco)] backdrop-blur-md"
+          aria-label="Voltar para o início"
+          className="pointer-events-auto flex size-12 items-center justify-center rounded-none border border-[var(--color-branco)]/25 bg-[var(--color-branco)]/10 text-[var(--color-branco)] backdrop-blur-md transition-colors hover:bg-[var(--color-branco)]/20"
         >
           <ArrowLeftIcon aria-hidden="true" weight="bold" className="size-4" />
         </Link>
 
-        {calibrateMode && (
-          <div className="pointer-events-auto flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-branco)]/25 bg-[var(--color-azul-profundo)]/85 px-3.5 py-2 font-mono text-xs text-[var(--color-branco)] shadow-md backdrop-blur-md">
-            <span>
-              {calibratedPoint
-                ? `${currentScene.id} · yaw: ${calibratedPoint.yawDeg}, pitch: ${calibratedPoint.pitchDeg}`
-                : "Clique na imagem para ler yaw/pitch"}
-            </span>
-            {calibratedPoint && (
-              <button
-                type="button"
-                onClick={handleCopyCoordinates}
-                aria-label="Copiar coordenadas"
-                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-none bg-[var(--color-branco)]/15 hover:bg-[var(--color-branco)]/25"
-              >
-                <CopyIcon
-                  aria-hidden="true"
-                  weight="regular"
-                  className="size-4"
-                />
-              </button>
-            )}
-          </div>
-        )}
+        <div className="pointer-events-auto flex items-center gap-2">
+          {gyroSupported && (
+            <button
+              type="button"
+              aria-pressed={gyroEnabled}
+              onClick={handleToggleGyroscope}
+              className={`inline-flex h-12 cursor-pointer items-center gap-2 rounded-none border px-3.5 text-sm font-semibold backdrop-blur-md transition-colors ${
+                gyroEnabled
+                  ? "border-[var(--color-ouro-claro)] bg-[var(--color-azul-mariano)]/90 text-[var(--color-branco)]"
+                  : "border-[var(--color-branco)]/25 bg-[var(--color-branco)]/10 text-[var(--color-branco)] hover:bg-[var(--color-branco)]/20"
+              }`}
+            >
+              <CompassIcon
+                aria-hidden="true"
+                weight={gyroEnabled ? "fill" : "regular"}
+                className="size-4"
+              />
+              <span>{gyroEnabled ? "Giroscópio ativo" : "Giroscópio"}</span>
+            </button>
+          )}
+
+          {calibrateMode && (
+            <div className="flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-branco)]/25 bg-[var(--color-azul-profundo)]/85 px-3.5 py-2 font-mono text-xs text-[var(--color-branco)] shadow-md backdrop-blur-md">
+              <span>
+                {calibratedPoint
+                  ? `${currentScene.id} · yaw: ${calibratedPoint.yawDeg}, pitch: ${calibratedPoint.pitchDeg}`
+                  : "Clique na imagem para ler yaw/pitch"}
+              </span>
+              {calibratedPoint && (
+                <button
+                  type="button"
+                  onClick={handleCopyCoordinates}
+                  aria-label="Copiar coordenadas"
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-none bg-[var(--color-branco)]/15 hover:bg-[var(--color-branco)]/25"
+                >
+                  <CopyIcon
+                    aria-hidden="true"
+                    weight="regular"
+                    className="size-4"
+                  />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Visualizador 360° ocupando 100% da tela */}

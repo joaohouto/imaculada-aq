@@ -19,7 +19,7 @@ function revalidatePostPages(slug?: string): void {
   revalidatePath("/");
   revalidatePath("/noticias");
   revalidatePath("/abimc");
-  revalidatePath("/sacramentos");
+  revalidatePath("/sacramentos", "layout");
   revalidatePath("/painel/noticias");
   if (slug) {
     revalidatePath(`/noticias/${slug}`);

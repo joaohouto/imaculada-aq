@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Cinzel, Nunito } from "next/font/google";
-import localFont from "next/font/local";
+import { Alex_Brush, Cinzel, Nunito } from "next/font/google";
 import { groupScheduleEntriesForDisplay } from "@/domain/schedule/group-schedule-rows";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
@@ -24,11 +23,12 @@ const nunito = Nunito({
   variable: "--font-nunito",
 });
 
-const theSignature = localFont({
-  src: "../../public/Thesignature.ttf",
+const alexBrush = Alex_Brush({
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
   preload: false,
-  variable: "--font-kaushan",
+  variable: "--font-alex-brush",
 });
 
 export const metadata: Metadata = {
@@ -72,7 +72,7 @@ export default async function RootLayout({
     <html
       lang="pt-BR"
       data-scroll-behavior="smooth"
-      className={`${cinzel.variable} ${nunito.variable} ${theSignature.variable}`}
+      className={`${cinzel.variable} ${nunito.variable} ${alexBrush.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <SiteChrome

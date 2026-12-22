@@ -79,25 +79,14 @@ export function SiteFooter({
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Coluna esquerda: identidade + secretaria */}
           <div className="flex flex-col justify-between gap-5 border-b border-[var(--color-branco)]/[0.14] py-8 lg:col-span-5 lg:border-r lg:border-b-0 lg:py-9 lg:pr-10">
-            <div className="flex items-start gap-3.5">
+            <div>
               <Image
-                src="/icon-mark.png"
-                alt=""
-                aria-hidden="true"
-                width={64}
+                src="/logo-footer.svg"
+                alt={officialName}
+                width={364}
                 height={64}
-                sizes="64px"
-                className="mt-0.5 h-13 w-auto shrink-0 object-contain brightness-0 invert opacity-80"
+                className="h-14 w-auto max-w-full object-contain object-left brightness-0 invert opacity-90 sm:h-16"
               />
-              <div className="space-y-1">
-                <p className="font-[family-name:var(--font-title)] text-lg leading-3 font-semibold text-[var(--color-branco)] flex flex-col">
-                  <span className="text-sm">Paróquia Nossa Senhora da</span>
-                  <span>Imaculada Conceição</span>
-                </p>
-                <p className="text-xs text-[var(--color-branco)]/80">
-                  Aquidauana/MS - Diocese de Jardim
-                </p>
-              </div>
             </div>
 
             <div className="space-y-6 border-t border-[var(--color-branco)]/[0.14] pt-5 text-sm lg:border-t-0 lg:pt-0">

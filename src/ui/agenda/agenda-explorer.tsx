@@ -95,27 +95,11 @@ function isVisibleLiturgicalDay(day: LiturgicalDay): boolean {
 }
 
 export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
-  const [layers, setLayers] = React.useState({
-    parish: true,
-    pastoral: true,
-    diocesan: true,
-    liturgical: true,
-  });
-
   const { year: todayYear, monthIndex: todayMonthIndex } =
     parseCivilYearMonth(today);
   const [viewYear, setViewYear] = React.useState(todayYear);
   const [viewMonthIndex, setViewMonthIndex] = React.useState(todayMonthIndex);
   const [selectedDate, setSelectedDate] = React.useState(today);
-
-  function toggleLayer(key: keyof typeof layers) {
-    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
-  }
-
-  const filteredCalendarEvents = React.useMemo(
-    () => calendarEvents.filter((item) => layers[item.category]),
-    [calendarEvents, layers],
-  );
 
   const cells = React.useMemo(
     () => buildMonthCalendarGrid(viewYear, viewMonthIndex),
@@ -136,8 +120,8 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
   }, [cells]);
 
   const selectedDayEvents = React.useMemo(
-    () => getEventsOnDate(selectedDate, filteredCalendarEvents),
-    [filteredCalendarEvents, selectedDate],
+    () => getEventsOnDate(selectedDate, calendarEvents),
+    [calendarEvents, selectedDate],
   );
   const selectedLiturgicalDay = liturgicalMonthMap.get(selectedDate);
 
@@ -155,42 +139,10 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
 
   return (
     <div className="space-y-6">
-      {/* Filtros de camadas */}
-      <div className="rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-4">
-        <div
-          role="group"
-          aria-label="Camadas do calendário"
-          className="flex flex-wrap items-center gap-2"
-        >
-          {(
-            [
-              ["parish", "Paroquial"],
-              ["pastoral", "Pastoral"],
-              ["diocesan", "Diocesano"],
-              ["liturgical", "Litúrgico"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={layers[key]}
-              onClick={() => toggleLayer(key)}
-              className={`inline-flex min-h-9 cursor-pointer items-center rounded-[var(--radius-pill)] border px-3.5 text-sm font-semibold transition-colors ${
-                layers[key]
-                  ? "border-[var(--color-azul-mariano)] bg-[var(--color-azul-mariano)] text-[var(--color-branco)]"
-                  : "border-[var(--color-borda)] bg-[var(--color-branco)] text-[var(--color-tinta-suave)] hover:bg-[var(--color-marfim)]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Grade mensal do calendário (mobile e desktop) */}
       <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-[var(--color-borda)] bg-[var(--color-pedra)] px-3 py-3 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-1.5 sm:gap-2">
+        <CardHeader className="flex flex-row items-center justify-center border-b border-[var(--color-borda)] bg-[var(--color-pedra)] px-3 py-3 sm:px-6 sm:py-4">
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-center">
             <Button
               type="button"
               variant="outline"
@@ -204,7 +156,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                 className="size-4"
               />
             </Button>
-            <h2 className="w-48 shrink-0 text-center font-[family-name:var(--font-title)] text-base font-semibold first-letter:uppercase text-[var(--color-azul-profundo)] sm:w-60 sm:text-xl">
+            <h2 className="min-w-0 flex-1 text-center font-[family-name:var(--font-title)] text-sm font-semibold first-letter:uppercase text-[var(--color-azul-profundo)] sm:w-60 sm:flex-none sm:text-xl">
               {formatMonthYearPtBr(viewYear, viewMonthIndex)}
             </h2>
             <Button
@@ -221,19 +173,6 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
               />
             </Button>
           </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setViewYear(todayYear);
-              setViewMonthIndex(todayMonthIndex);
-              setSelectedDate(today);
-            }}
-          >
-            Hoje
-          </Button>
         </CardHeader>
 
         <CardContent className="space-y-2.5 px-2 pt-3 pb-4 sm:space-y-3 sm:px-6 sm:pt-4">
@@ -250,7 +189,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
               const weekDates = week.map((c) => c.date);
               const multiDayBars = buildWeekSpanBars(
                 weekDates,
-                filteredCalendarEvents.filter(
+                calendarEvents.filter(
                   (ev) => ev.endDate && ev.endDate !== ev.startDate,
                 ),
               );
@@ -260,11 +199,12 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                   <div className="grid grid-cols-7 gap-1">
                     {week.map((cell) => {
                       const lit = liturgicalMonthMap.get(cell.date);
-                      const showLit =
-                        layers.liturgical && lit && isVisibleLiturgicalDay(lit);
+                      const showLit = Boolean(
+                        lit && isVisibleLiturgicalDay(lit),
+                      );
                       const cellEvents = getEventsOnDate(
                         cell.date,
-                        filteredCalendarEvents,
+                        calendarEvents,
                       );
                       const singleDayEvents = cellEvents.filter(
                         (ev) => !ev.endDate || ev.endDate === ev.startDate,
@@ -298,9 +238,9 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                           <span className="sr-only">
                             {formatCivilDateLongPtBr(cell.date)}
                           </span>
-                          <div className="flex w-full items-center justify-center gap-1 sm:justify-between">
+                          <div className="flex w-full items-center justify-center gap-0.5 sm:justify-between sm:gap-1">
                             <span
-                              className={`text-xs font-bold tabular-nums sm:text-sm ${
+                              className={`text-[11px] font-bold tabular-nums sm:text-sm ${
                                 cell.inCurrentMonth
                                   ? "text-[var(--color-azul-profundo)]"
                                   : "text-[var(--color-tinta-suave)]"
@@ -311,7 +251,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
                             {showLit && lit && (
                               <span
                                 title={lit.summaryLabel}
-                                className={`size-2 shrink-0 rounded-full border sm:size-2.5 ${LITURGICAL_DOT_CLASS[lit.color]}`}
+                                className={`size-1.5 shrink-0 rounded-full border sm:size-2.5 ${LITURGICAL_DOT_CLASS[lit.color]}`}
                               />
                             )}
                           </div>
@@ -385,7 +325,7 @@ export function AgendaExplorer({ today, calendarEvents }: AgendaExplorerProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {selectedLiturgicalDay && layers.liturgical && (
+          {selectedLiturgicalDay && (
             <div className="space-y-2 rounded-[var(--radius-field)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 <LiturgicalColorBadge color={selectedLiturgicalDay.color} />

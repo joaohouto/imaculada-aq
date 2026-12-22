@@ -108,26 +108,8 @@ export default async function ComunidadeDetailPage({
               Endereço e localização
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-base">
+          <CardContent className="space-y-3 text-base">
             <p>{community.address || "Endereço a confirmar."}</p>
-            {hasValidGeo && community.geo && (
-              <CommunitiesMap
-                communities={[
-                  {
-                    id: community.id,
-                    name: community.name,
-                    slug: community.slug,
-                    ...(community.address
-                      ? { address: community.address }
-                      : {}),
-                    lat: community.geo.lat,
-                    lng: community.geo.lng,
-                  },
-                ]}
-                hideDetailLink
-                mapHeightClassName="h-[280px] w-full sm:h-[340px]"
-              />
-            )}
             {mapUrl && (
               <a
                 href={mapUrl}
@@ -172,6 +154,34 @@ export default async function ComunidadeDetailPage({
               </ul>
             </CardContent>
           </Card>
+        )}
+
+        {hasValidGeo && community.geo && (
+          <section
+            aria-labelledby="mapa-comunidade-titulo"
+            className="space-y-4"
+          >
+            <h2
+              id="mapa-comunidade-titulo"
+              className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+            >
+              Localização no mapa
+            </h2>
+            <CommunitiesMap
+              communities={[
+                {
+                  id: community.id,
+                  name: community.name,
+                  slug: community.slug,
+                  ...(community.address ? { address: community.address } : {}),
+                  lat: community.geo.lat,
+                  lng: community.geo.lng,
+                },
+              ]}
+              hideDetailLink
+              mapHeightClassName="h-[320px] w-full sm:h-[380px]"
+            />
+          </section>
         )}
 
         <div className="border-t border-[var(--color-borda)] pt-6">

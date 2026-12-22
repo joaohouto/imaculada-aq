@@ -68,10 +68,13 @@ export function ScheduleToday({
     <Card className="border-[var(--color-borda)] bg-[var(--color-branco)]">
       <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
-          <Heading className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl font-semibold text-[var(--color-azul-profundo)]">
-            <ClockIcon aria-hidden="true" weight="regular" className="size-5" />
-
-            {formatCivilDateLongPtBr(date)}
+          <Heading className="flex items-start gap-2 font-[family-name:var(--font-title)] text-lg leading-snug font-semibold text-[var(--color-azul-profundo)] sm:items-center sm:text-xl">
+            <ClockIcon
+              aria-hidden="true"
+              weight="regular"
+              className="mt-0.5 size-5 shrink-0 sm:mt-0"
+            />
+            <span>{formatCivilDateLongPtBr(date)}</span>
           </Heading>
         </CardTitle>
         {liturgicalDay && (
@@ -147,7 +150,7 @@ export function ScheduleToday({
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium text-[var(--color-azul-profundo)]">
+                            <span className="text-sm font-medium text-[var(--color-azul-profundo)] sm:text-base">
                               {communityLabel}
                             </span>
                             {item.isException && (
@@ -176,7 +179,7 @@ export function ScheduleToday({
                           )}
                         </div>
 
-                        <div className="flex items-center justify-end gap-1.5 text-right text-base font-bold tabular-nums text-[var(--color-azul-profundo)]">
+                        <div className="flex items-center justify-end gap-1.5 text-right text-sm font-bold tabular-nums text-[var(--color-azul-profundo)] sm:text-base">
                           {hasBroadcast && (
                             <BroadcastIcon
                               aria-label="Transmissão ao vivo prevista"

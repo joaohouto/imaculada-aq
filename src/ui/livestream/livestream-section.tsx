@@ -32,7 +32,7 @@ export function LivestreamSection({
     return (
       <Card className="border-2 border-[var(--color-azul-mariano)] bg-[var(--color-branco)]">
         <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
-          <CardTitle className="flex flex-wrap items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+          <CardTitle className="flex flex-wrap items-center gap-2 font-[family-name:var(--font-title)] text-lg leading-snug text-[var(--color-azul-profundo)] sm:text-xl">
             <BroadcastIcon
               aria-hidden="true"
               weight="light"
@@ -97,13 +97,13 @@ export function LivestreamSection({
     return (
       <Card className="border-2 border-[var(--color-azul-mariano)] bg-[var(--color-branco)]">
         <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
-          <CardTitle className="flex flex-wrap items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
+          <CardTitle className="flex items-start gap-2 font-[family-name:var(--font-title)] text-lg leading-snug text-[var(--color-azul-profundo)] sm:items-center sm:text-xl">
             <BroadcastIcon
               aria-hidden="true"
               weight="light"
-              className="size-5 shrink-0 text-[var(--color-azul-mariano)]"
+              className="mt-0.5 size-5 shrink-0 text-[var(--color-azul-mariano)] sm:mt-0"
             />
-            Transmissão prevista para as {formattedTime}
+            <span>Transmissão prevista para as {formattedTime}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 pt-5">
@@ -149,19 +149,23 @@ export function LivestreamSection({
   return (
     <Card className="border-[var(--color-borda)] bg-[var(--color-branco)]">
       <CardHeader className="border-b border-[var(--color-borda)] bg-[var(--color-pedra)]">
-        <CardTitle className="flex items-center gap-2 font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-          <BroadcastIcon aria-hidden="true" weight="light" className="size-5" />
-          Transmissão das missas
+        <CardTitle className="flex items-start gap-2 font-[family-name:var(--font-title)] text-lg leading-snug text-[var(--color-azul-profundo)] sm:items-center sm:text-xl">
+          <BroadcastIcon
+            aria-hidden="true"
+            weight="light"
+            className="mt-0.5 size-5 shrink-0 sm:mt-0"
+          />
+          <span>Transmissão das missas</span>
         </CardTitle>
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
-        <p className="text-base text-[var(--color-tinta)]">
+        <p className="text-sm text-[var(--color-tinta)] sm:text-base">
           No momento não há transmissão ao vivo em andamento.
         </p>
 
         {summary.next && (
-          <p className="text-base text-[var(--color-azul-profundo)]">
+          <p className="text-sm text-[var(--color-azul-profundo)] sm:text-base">
             <strong>Próxima transmissão prevista:</strong>{" "}
             <span className="inline-block first-letter:uppercase">
               {formatCivilDateLongPtBr(summary.next.date)}

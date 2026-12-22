@@ -253,11 +253,11 @@ export async function updatePost(
     slug?: string;
     summary?: string;
     bodyHtml?: string;
-    coverPublicId?: string;
-    coverAlt?: string;
+    coverPublicId?: string | null;
+    coverAlt?: string | null;
     category?: PostCategory;
-    sacramentSlug?: SacramentSlug;
-    expiresAt?: string;
+    sacramentSlug?: SacramentSlug | null;
+    expiresAt?: string | null;
     pinned?: boolean;
   } = {};
   if (parsed.data.title !== undefined) {
@@ -306,9 +306,17 @@ export async function updatePost(
   }
 
   if (existing.status === "published") {
+    const nextCoverPublicId =
+      updatePayload.coverPublicId === null
+        ? undefined
+        : (updatePayload.coverPublicId ?? existing.coverPublicId);
+    const nextCoverAlt =
+      updatePayload.coverAlt === null
+        ? undefined
+        : (updatePayload.coverAlt ?? existing.coverAlt);
     assertPublishableAccessibility({
-      coverPublicId: updatePayload.coverPublicId ?? existing.coverPublicId,
-      coverAlt: updatePayload.coverAlt ?? existing.coverAlt,
+      coverPublicId: nextCoverPublicId,
+      coverAlt: nextCoverAlt,
       bodyHtml: updatePayload.bodyHtml ?? existing.bodyHtml,
     });
   }

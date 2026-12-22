@@ -190,22 +190,38 @@ export const postRepository = {
       readonly slug: string;
       readonly summary: string;
       readonly bodyHtml: string;
-      readonly coverPublicId?: string;
-      readonly coverAlt?: string;
+      readonly coverPublicId?: string | null;
+      readonly coverAlt?: string | null;
       readonly category: PostCategory;
-      readonly sacramentSlug?: SacramentSlug;
-      readonly expiresAt?: string;
+      readonly sacramentSlug?: SacramentSlug | null;
+      readonly expiresAt?: string | null;
       readonly status: ContentStatus;
       readonly publishedAt?: Date;
       readonly pinned: boolean;
     }>,
   ): Promise<PostDto | null> {
     if (!Types.ObjectId.isValid(id)) return null;
-    const updated = await PostModel.findByIdAndUpdate(
-      id,
-      { $set: payload },
-      { returnDocument: "after", runValidators: true },
-    )
+
+    const $set: Record<string, unknown> = {};
+    const $unset: Record<string, 1> = {};
+
+    for (const [key, value] of Object.entries(payload)) {
+      if (value === undefined) continue;
+      if (value === null) {
+        $unset[key] = 1;
+      } else {
+        $set[key] = value;
+      }
+    }
+
+    const updateDoc: Record<string, unknown> = {};
+    if (Object.keys($set).length > 0) updateDoc.$set = $set;
+    if (Object.keys($unset).length > 0) updateDoc.$unset = $unset;
+
+    const updated = await PostModel.findByIdAndUpdate(id, updateDoc, {
+      returnDocument: "after",
+      runValidators: true,
+    })
       .lean<PostDocument>()
       .exec();
     return updated ? toPostDto(updated) : null;

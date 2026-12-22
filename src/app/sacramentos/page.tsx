@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRightIcon,
+  CrossIcon,
+  DropIcon,
+  FlameIcon,
+  FlowerIcon,
+  HandHeartIcon,
+  HandsPrayingIcon,
+  HeartIcon,
   InfoIcon,
   MegaphoneIcon,
+  SunIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,7 +25,19 @@ import {
   SACRAMENT_GROUPS,
   SACRAMENT_GROUP_LABELS,
   SACRAMENT_LABELS,
+  type SacramentSlug,
 } from "@/domain/sacraments/schema";
+
+const SACRAMENT_ICONS: Record<SacramentSlug, typeof DropIcon> = {
+  batismo: DropIcon,
+  eucaristia: SunIcon,
+  crisma: FlameIcon,
+  confissao: HandsPrayingIcon,
+  "uncao-dos-enfermos": HandHeartIcon,
+  matrimonio: HeartIcon,
+  ordem: CrossIcon,
+  exequias: FlowerIcon,
+};
 import { toParishCivilDate } from "@/domain/time/civil-date";
 import { listAllSacramentPages } from "@/lib/sacraments";
 import { listAllActiveSacramentNotices } from "@/server/services/post-service";
@@ -114,30 +134,40 @@ export default async function SacramentosIndexPage() {
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {pages.map(({ data }) => (
-              <Link
-                key={data.slug}
-                href={`/sacramentos/${data.slug}`}
-                className="group flex min-h-28 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-5 transition-colors duration-150 hover:border-[var(--color-azul-mariano)] hover:bg-[var(--color-marfim)]"
-              >
-                <div className="space-y-1.5">
-                  <p className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)] group-hover:text-[var(--color-azul-mariano)]">
-                    {data.need}
-                  </p>
-                  <p className="text-sm text-[var(--color-tinta-suave)]">
-                    {data.title}
-                  </p>
-                </div>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-azul-mariano)]">
-                  Ver orientações
-                  <ArrowRightIcon
-                    aria-hidden="true"
-                    weight="regular"
-                    className="size-4 transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
-                  />
-                </span>
-              </Link>
-            ))}
+            {pages.map(({ data }) => {
+              const Icon = SACRAMENT_ICONS[data.slug];
+              return (
+                <Link
+                  key={data.slug}
+                  href={`/sacramentos/${data.slug}`}
+                  className="group flex min-h-28 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-branco)] p-5 transition-colors duration-150 hover:border-[var(--color-azul-mariano)] hover:bg-[var(--color-marfim)]"
+                >
+                  <div className="space-y-2">
+                    <Icon
+                      aria-hidden="true"
+                      weight="light"
+                      className="size-6 text-[var(--color-azul-mariano)]"
+                    />
+                    <div className="space-y-1">
+                      <p className="font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)] group-hover:text-[var(--color-azul-mariano)]">
+                        {data.need}
+                      </p>
+                      <p className="text-sm text-[var(--color-tinta-suave)]">
+                        {data.title}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-azul-mariano)]">
+                    Ver orientações
+                    <ArrowRightIcon
+                      aria-hidden="true"
+                      weight="regular"
+                      className="size-4 transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

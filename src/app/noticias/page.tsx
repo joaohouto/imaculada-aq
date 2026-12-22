@@ -122,7 +122,7 @@ export default async function NoticiasPage({
                         post.coverPublicId &&
                         post.coverPublicId.startsWith("https://")
                           ? post.coverPublicId
-                          : "/foto-area.webp"
+                          : "/matriz.jpg"
                       }
                       alt={
                         post.coverAlt ??
@@ -154,7 +154,12 @@ export default async function NoticiasPage({
                       )}
                     </div>
                     <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                      {post.title}
+                      <Link
+                        href={`/noticias/${post.slug}`}
+                        className="transition-colors hover:text-[var(--color-azul-mariano)]"
+                      >
+                        {post.title}
+                      </Link>
                     </CardTitle>
                     <CardDescription className="text-base text-[var(--color-tinta)]">
                       {post.summary}

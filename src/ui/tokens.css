@@ -42,5 +42,5 @@
   /* Tipografia (preenchida via next/font em src/app/layout.tsx) */
   --font-title: var(--font-cinzel), Georgia, serif;
   --font-body: var(--font-nunito), system-ui, sans-serif;
-  --font-accent: var(--font-kaushan), cursive;
+  --font-accent: var(--font-alex-brush), cursive;
 }

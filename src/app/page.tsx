@@ -107,10 +107,10 @@ export default async function HomePage({
       {/* Hero focado na imagem/vídeo com texto discreto no canto inferior direito */}
       <section
         data-surface="dark"
-        className="relative flex min-h-[65svh] w-full items-end overflow-hidden bg-[var(--color-azul-profundo)] text-[var(--color-branco)] sm:min-h-[82svh] lg:min-h-[92svh]"
+        className="relative flex min-h-[65svh] w-full items-end overflow-hidden bg-black text-[var(--color-branco)] sm:min-h-[82svh] lg:min-h-[92svh]"
       >
         <Image
-          src="/foto-area.webp"
+          src="/matriz.jpg"
           alt=""
           aria-hidden="true"
           fill
@@ -126,7 +126,7 @@ export default async function HomePage({
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl items-end justify-start px-4 pt-24 pb-8 sm:px-6 sm:pb-10">
           <div className="max-w-md text-left">
-            <h1 className="hero-title-enter font-[family-name:var(--font-title)] text-lg leading-snug font-semibold uppercase tracking-[0.04em] text-[var(--color-branco)] drop-shadow-[0_2px_10px_rgba(10,42,102,0.75)] sm:text-2xl">
+            <h1 className="hero-title-enter font-[family-name:var(--font-title)] text-base leading-snug font-semibold uppercase tracking-[0.04em] text-[var(--color-branco)] drop-shadow-[0_2px_10px_rgba(10,42,102,0.75)] sm:text-2xl">
               {settings.officialName}
             </h1>
             <p className="hero-subtitle-enter mt-1 text-xs font-medium tracking-wide text-[var(--color-ouro-claro)] drop-shadow-[0_1px_6px_rgba(10,42,102,0.85)] sm:text-sm">
@@ -170,87 +170,87 @@ export default async function HomePage({
 
         {/* 3. Atalhos */}
         <section aria-label="Acesso rápido" className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             <Link
               href="/horarios"
-              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
+              className="quick-link-card flex min-h-24 min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98] sm:p-5"
             >
               <ClockIcon
                 aria-hidden="true"
                 weight="light"
-                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-5 text-[var(--color-azul-mariano)] sm:size-6"
               />
-              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              <span className="mt-3 break-words font-[family-name:var(--font-title)] text-sm leading-snug font-semibold text-[var(--color-azul-profundo)] sm:text-lg">
                 Horários de missas
               </span>
             </Link>
 
             <Link
               href="/transmissao"
-              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
+              className="quick-link-card flex min-h-24 min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98] sm:p-5"
             >
               <BroadcastIcon
                 aria-hidden="true"
                 weight="light"
-                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-5 text-[var(--color-azul-mariano)] sm:size-6"
               />
-              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              <span className="mt-3 break-words font-[family-name:var(--font-title)] text-sm leading-snug font-semibold text-[var(--color-azul-profundo)] sm:text-lg">
                 Transmissão ao vivo
               </span>
             </Link>
 
             <Link
               href="/tour-360"
-              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
+              className="quick-link-card flex min-h-24 min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98] sm:p-5"
             >
               <CompassIcon
                 aria-hidden="true"
                 weight="light"
-                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-5 text-[var(--color-azul-mariano)] sm:size-6"
               />
-              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              <span className="mt-3 break-words font-[family-name:var(--font-title)] text-sm leading-snug font-semibold text-[var(--color-azul-profundo)] sm:text-lg">
                 Tour 360°
               </span>
             </Link>
 
             <Link
               href="/sacramentos"
-              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
+              className="quick-link-card flex min-h-24 min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98] sm:p-5"
             >
               <BookOpenIcon
                 aria-hidden="true"
                 weight="light"
-                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-5 text-[var(--color-azul-mariano)] sm:size-6"
               />
-              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              <span className="mt-3 break-words font-[family-name:var(--font-title)] text-sm leading-snug font-semibold text-[var(--color-azul-profundo)] sm:text-lg">
                 Sacramentos
               </span>
             </Link>
 
             <Link
               href="/abimc"
-              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
+              className="quick-link-card flex min-h-24 min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98] sm:p-5"
             >
               <HandHeartIcon
                 aria-hidden="true"
                 weight="light"
-                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-5 text-[var(--color-azul-mariano)] sm:size-6"
               />
-              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              <span className="mt-3 break-words font-[family-name:var(--font-title)] text-sm leading-snug font-semibold text-[var(--color-azul-profundo)] sm:text-lg">
                 ABIMC · Doações
               </span>
             </Link>
 
             <Link
               href="/fotos"
-              className="quick-link-card flex min-h-24 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98]"
+              className="quick-link-card flex min-h-24 min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-borda)] bg-[var(--color-pedra)] p-3.5 transition-[background-color,border-color,scale] duration-[140ms] ease-[var(--ease-out)] hover:bg-[var(--color-branco)] active:scale-[0.98] sm:p-5"
             >
               <CameraIcon
                 aria-hidden="true"
                 weight="light"
-                className="quick-link-icon size-6 text-[var(--color-azul-mariano)]"
+                className="quick-link-icon size-5 text-[var(--color-azul-mariano)] sm:size-6"
               />
-              <span className="mt-3 font-[family-name:var(--font-title)] text-lg font-semibold text-[var(--color-azul-profundo)]">
+              <span className="mt-3 break-words font-[family-name:var(--font-title)] text-sm leading-snug font-semibold text-[var(--color-azul-profundo)] sm:text-lg">
                 Galeria de fotos
               </span>
             </Link>
@@ -262,7 +262,7 @@ export default async function HomePage({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="home-noticias"
-              className="font-[family-name:var(--font-title)] text-2xl font-semibold text-[var(--color-azul-profundo)]"
+              className="font-[family-name:var(--font-title)] text-xl font-semibold text-[var(--color-azul-profundo)] sm:text-2xl"
             >
               Últimas notícias
             </h2>
@@ -301,7 +301,7 @@ export default async function HomePage({
                           post.coverPublicId &&
                           post.coverPublicId.startsWith("https://")
                             ? post.coverPublicId
-                            : "/foto-area.webp"
+                            : "/matriz.jpg"
                         }
                         alt={
                           post.coverAlt ??
@@ -312,10 +312,15 @@ export default async function HomePage({
                       />
                     </Link>
                     <CardHeader>
-                      <CardTitle className="font-[family-name:var(--font-title)] text-xl text-[var(--color-azul-profundo)]">
-                        {post.title}
+                      <CardTitle className="font-[family-name:var(--font-title)] text-lg leading-snug text-[var(--color-azul-profundo)] sm:text-xl">
+                        <Link
+                          href={`/noticias/${post.slug}`}
+                          className="transition-colors hover:text-[var(--color-azul-mariano)]"
+                        >
+                          {post.title}
+                        </Link>
                       </CardTitle>
-                      <CardDescription className="text-base text-[var(--color-tinta)]">
+                      <CardDescription className="text-sm text-[var(--color-tinta)] sm:text-base">
                         {post.summary}
                       </CardDescription>
                     </CardHeader>

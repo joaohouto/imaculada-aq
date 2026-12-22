@@ -52,7 +52,29 @@ export const createPostSchema = z.object({
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
 
-export const updatePostSchema = createPostSchema.partial();
+const nullableOptionalTrimmed = (max: number) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z.string().trim().max(max).nullable().optional(),
+  );
+
+export const updatePostSchema = createPostSchema.partial().extend({
+  coverPublicId: nullableOptionalTrimmed(500),
+  coverAlt: nullableOptionalTrimmed(240),
+  sacramentSlug: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z.enum(SACRAMENT_SLUGS).nullable().optional(),
+  ),
+  expiresAt: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Data de expiração inválida (YYYY-MM-DD).")
+      .nullable()
+      .optional(),
+  ),
+});
 export type UpdatePostInput = z.infer<typeof updatePostSchema>;
 
 export interface PostDto {

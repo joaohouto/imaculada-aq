@@ -101,10 +101,10 @@ export default async function LinksPage({
             />
           </div>
           <div className="space-y-1">
-            <h1 className="font-[family-name:var(--font-title)] text-2xl font-semibold uppercase tracking-wide text-[var(--color-azul-profundo)] sm:text-3xl">
+            <h1 className="font-[family-name:var(--font-title)] text-lg text-balance leading-snug font-semibold uppercase tracking-wide text-[var(--color-azul-profundo)] sm:text-3xl">
               {settings.officialName}
             </h1>
-            <p className="text-base text-[var(--color-tinta-suave)]">
+            <p className="text-sm text-[var(--color-tinta-suave)]">
               Aquidauana-MS · Diocese de Jardim
             </p>
           </div>

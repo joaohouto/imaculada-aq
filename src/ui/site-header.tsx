@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "./site-nav";
 
-type DesktopHeaderMode =
+type HeaderScrollMode =
   "static" | "docked-hidden-instant" | "docked-hidden" | "docked-visible";
 
 export function SiteHeader() {
@@ -15,7 +15,7 @@ export function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
   const headerHeightRef = useRef(80);
   const [headerHeight, setHeaderHeight] = useState(80);
-  const [desktopMode, setDesktopMode] = useState<DesktopHeaderMode>("static");
+  const [scrollMode, setScrollMode] = useState<HeaderScrollMode>("static");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lastScrollYRef = useRef(0);
 
@@ -41,7 +41,7 @@ export function SiteHeader() {
       const delta = currentY - lastScrollYRef.current;
       const threshold = Math.max(headerHeightRef.current, 72) + 24;
 
-      setDesktopMode((prev) => {
+      setScrollMode((prev) => {
         if (currentY <= 8) {
           return "static";
         }
@@ -67,38 +67,32 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  const isDocked = desktopMode !== "static";
+  const isDocked = scrollMode !== "static";
   const isTransparentHero = isHome && !isDocked && !mobileMenuOpen;
-  const desktopMotionClass =
-    mobileMenuOpen || desktopMode === "docked-visible"
-      ? "md:fixed md:inset-x-0 md:top-0 md:pointer-events-auto md:translate-y-0 md:opacity-100 md:transition-[translate,opacity,background-color,border-color,box-shadow] md:duration-[300ms] md:ease-[var(--ease-drawer)]"
-      : desktopMode === "docked-hidden"
-        ? "md:fixed md:inset-x-0 md:top-0 md:pointer-events-none md:-translate-y-full md:opacity-0 md:transition-[translate,opacity] md:duration-[220ms] md:ease-[var(--ease-out)]"
-        : desktopMode === "docked-hidden-instant"
-          ? "md:fixed md:inset-x-0 md:top-0 md:pointer-events-none md:-translate-y-full md:opacity-0 md:transition-none"
+  const headerMotionClass =
+    mobileMenuOpen || scrollMode === "docked-visible"
+      ? "fixed inset-x-0 top-0 pointer-events-auto translate-y-0 opacity-100 transition-[translate,opacity,background-color,border-color,box-shadow] duration-[300ms] ease-[var(--ease-drawer)]"
+      : scrollMode === "docked-hidden"
+        ? "fixed inset-x-0 top-0 pointer-events-none -translate-y-full opacity-0 transition-[translate,opacity] duration-[220ms] ease-[var(--ease-out)]"
+        : scrollMode === "docked-hidden-instant"
+          ? "fixed inset-x-0 top-0 pointer-events-none -translate-y-full opacity-0 transition-none"
           : isHome
-            ? "md:absolute md:inset-x-0 md:top-0 md:translate-y-0 md:opacity-100 md:transition-[background-color,border-color] md:duration-200 md:ease-[var(--ease-out)]"
-            : "md:relative md:top-auto md:translate-y-0 md:opacity-100";
+            ? "absolute inset-x-0 top-0 translate-y-0 opacity-100 transition-[background-color,border-color] duration-200 ease-[var(--ease-out)]"
+            : "relative top-auto translate-y-0 opacity-100";
 
   return (
     <>
       {!isHome && isDocked && (
-        <div
-          aria-hidden="true"
-          className="hidden md:block"
-          style={{ height: headerHeight }}
-        />
+        <div aria-hidden="true" style={{ height: headerHeight }} />
       )}
       <header
         ref={headerRef}
         data-surface={isTransparentHero ? "dark" : undefined}
-        className={`z-40 w-full transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--ease-out)] ${
-          isHome
-            ? isTransparentHero
-              ? "fixed inset-x-0 top-0 border-b-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/70 via-[var(--color-azul-profundo)]/30 to-transparent"
-              : "fixed inset-x-0 top-0 border-b border-[var(--color-borda)] bg-[var(--color-marfim)]/95 shadow-xs backdrop-blur-md"
-            : "sticky top-0 border-b border-[var(--color-borda)] bg-[var(--color-marfim)]/95 backdrop-blur-md"
-        } ${desktopMotionClass}`}
+        className={`z-40 w-full ${
+          isTransparentHero
+            ? "border-b-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/70 via-[var(--color-azul-profundo)]/30 to-transparent"
+            : "border-b border-[var(--color-borda)] bg-[var(--color-marfim)]/95 shadow-xs backdrop-blur-md"
+        } ${headerMotionClass}`}
       >
         <a
           href="#conteudo-principal"
@@ -110,33 +104,18 @@ export function SiteHeader() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-3 pr-2 text-left no-underline"
+            className="inline-flex min-h-11 items-center pr-2 text-left no-underline"
           >
             <Image
-              src="/icon-mark.png"
-              alt=""
-              aria-hidden="true"
-              width={64}
-              height={64}
-              sizes="64px"
+              src="/logo-header.svg"
+              alt="Paróquia Nossa Senhora da Imaculada Conceição — Início"
+              width={273}
+              height={48}
               priority
-              className={`mt-0.5 h-12 w-auto shrink-0 object-contain transition-[filter,opacity] duration-200 ease-[var(--ease-out)] sm:h-13 ${
-                isTransparentHero ? "brightness-0 invert opacity-90" : ""
+              className={`h-10 w-auto max-w-[230px] shrink-0 object-contain object-left transition-[filter,opacity] duration-200 ease-[var(--ease-out)] sm:h-12 sm:max-w-[280px] ${
+                isTransparentHero ? "brightness-0 invert opacity-95" : ""
               }`}
             />
-            <span className="flex flex-col space-y-1">
-              <span
-                className={`flex flex-col font-[family-name:var(--font-title)] text-lg leading-2 font-semibold transition-colors ${
-                  isTransparentHero
-                    ? "text-[var(--color-branco)]"
-                    : "text-[var(--color-azul-profundo)]"
-                }`}
-              >
-                <span className="text-sm">Paróquia Nossa Senhora da </span>
-                <span>Imaculada Conceição</span>
-              </span>
-            </span>
-            <span className="sr-only"> — Início</span>
           </Link>
 
           <SiteNav
