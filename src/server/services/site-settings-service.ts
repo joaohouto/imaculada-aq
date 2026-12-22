@@ -34,6 +34,9 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: SiteSettingsUpdateInput = {
     minutesAfter: 90,
   },
   imagePolicyVersion: "1.0",
+  footerTheme: {
+    mode: "default",
+  },
 };
 
 export type PublicSiteSettings = SiteSettingsUpdateInput & {

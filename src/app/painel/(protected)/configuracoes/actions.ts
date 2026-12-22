@@ -62,6 +62,11 @@ export async function updateSiteSettingsAction(
       defaultOgImagePublicId:
         String(formData.get("defaultOgImagePublicId") ?? "").trim() ||
         undefined,
+      footerTheme: {
+        mode: String(formData.get("footerThemeMode") ?? "default"),
+        fixedColor:
+          String(formData.get("footerThemeColor") ?? "").trim() || undefined,
+      },
     });
   } catch (error: unknown) {
     return {
@@ -73,7 +78,7 @@ export async function updateSiteSettingsAction(
     };
   }
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/contato");
   revalidatePath("/painel/configuracoes");
 

@@ -5,11 +5,11 @@ import {
   BookOpenIcon,
   BroadcastIcon,
   CameraIcon,
-  CaretDownIcon,
   ClockIcon,
   CompassIcon,
   HandHeartIcon,
 } from "@phosphor-icons/react/dist/ssr";
+import matrizHeroImage from "../../public/matriz.jpg";
 import {
   Card,
   CardContent,
@@ -104,36 +104,33 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero focado na imagem/vídeo com texto discreto no canto inferior direito */}
+      {/* Hero: foto da Matriz com gradiente neutro no topo para leitura do menu */}
       <section
         data-surface="dark"
-        className="relative flex min-h-[65svh] w-full items-end overflow-hidden bg-black text-[var(--color-branco)] sm:min-h-[82svh] lg:min-h-[92svh]"
+        className="relative flex h-[min(88svh,880px)] w-full items-start overflow-hidden bg-black text-[var(--color-branco)]"
       >
+        <h1 className="sr-only">{settings.officialName}</h1>
         <Image
-          src="/matriz.jpg"
+          src={matrizHeroImage}
           alt=""
           aria-hidden="true"
           fill
           priority
+          placeholder="blur"
           sizes="100vw"
           quality={75}
-          className="object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/55 via-transparent to-[var(--color-azul-profundo)]/75"
+          className="object-cover object-[55%_25%] md:object-[60%_30%]"
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl items-end justify-start px-4 pt-24 pb-8 sm:px-6 sm:pb-10">
-          <div className="max-w-md text-left">
-            <h1 className="hero-title-enter font-[family-name:var(--font-title)] text-base leading-snug font-semibold uppercase tracking-[0.04em] text-[var(--color-branco)] drop-shadow-[0_2px_10px_rgba(10,42,102,0.75)] sm:text-2xl">
-              {settings.officialName}
-            </h1>
-            <p className="hero-subtitle-enter mt-1 text-xs font-medium tracking-wide text-[var(--color-ouro-claro)] drop-shadow-[0_1px_6px_rgba(10,42,102,0.85)] sm:text-sm">
-              Aquidauana-MS · Diocese de Jardim
-            </p>
-          </div>
-        </div>
+        {/* Topo (~180px): garante leitura do menu sobre o céu */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[180px]"
+          style={{
+            background:
+              "linear-gradient(to bottom, color-mix(in srgb, #000000 65%, transparent) 0%, transparent 100%)",
+          }}
+        />
       </section>
 
       {/* 1. Aviso ativo no período */}

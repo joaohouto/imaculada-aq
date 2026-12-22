@@ -44,3 +44,30 @@
   --font-body: var(--font-nunito), system-ui, sans-serif;
   --font-accent: var(--font-alex-brush), cursive;
 }
+
+/* Tema litúrgico global (sobrescreve o azul institucional em todo o site; contraste >= 5.9:1) */
+html[data-liturgical-theme="green"] {
+  --color-azul-profundo: #124024;
+  --color-azul-mariano: #1e6b3a;
+}
+
+html[data-liturgical-theme="violet"] {
+  --color-azul-profundo: #3b1a57;
+  --color-azul-mariano: #5e2c82;
+}
+
+html[data-liturgical-theme="red"] {
+  --color-azul-profundo: #6b1212;
+  --color-azul-mariano: #9b1c1c;
+}
+
+html[data-liturgical-theme="rose"] {
+  --color-azul-profundo: #6e1f3d;
+  --color-azul-mariano: #9e2d57;
+}
+
+html[data-liturgical-theme="gold"],
+html[data-liturgical-theme="white"] {
+  --color-azul-profundo: #543d0a;
+  --color-azul-mariano: #7d5d10;
+}

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { FOOTER_THEME_MODES } from "@/domain/liturgy/footer-theme";
+import { LITURGICAL_COLORS } from "@/domain/liturgy/types";
 import { isValidWhatsAppUrl } from "@/domain/validation/whatsapp";
 
 const optionalUrlSchema = z.preprocess(
@@ -56,6 +58,16 @@ export const siteSettingsUpdateSchema = z.object({
     .default({ minutesBefore: 15, minutesAfter: 90 }),
   imagePolicyVersion: z.string().trim().max(40).default("1.0"),
   defaultOgImagePublicId: z.string().trim().max(200).optional(),
+  footerTheme: z
+    .object({
+      mode: z.enum(FOOTER_THEME_MODES).default("default"),
+      fixedColor: z.preprocess(
+        (value) =>
+          typeof value === "string" && value.trim() === "" ? undefined : value,
+        z.enum(LITURGICAL_COLORS).optional(),
+      ),
+    })
+    .default({ mode: "default" }),
 });
 
 export type SiteSettingsUpdateInput = z.infer<typeof siteSettingsUpdateSchema>;

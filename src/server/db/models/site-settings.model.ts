@@ -1,4 +1,12 @@
 import mongoose, { Schema, type Model, type Types } from "mongoose";
+import {
+  FOOTER_THEME_MODES,
+  type FooterThemeMode,
+} from "@/domain/liturgy/footer-theme";
+import {
+  LITURGICAL_COLORS,
+  type LiturgicalColor,
+} from "@/domain/liturgy/types";
 
 export interface SiteSettingsDocument {
   _id: Types.ObjectId;
@@ -26,6 +34,10 @@ export interface SiteSettingsDocument {
   };
   imagePolicyVersion: string;
   defaultOgImagePublicId?: string;
+  footerTheme?: {
+    mode: FooterThemeMode;
+    fixedColor?: LiturgicalColor;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -97,6 +109,17 @@ const siteSettingsSchema = new Schema<SiteSettingsDocument>(
       type: String,
       trim: true,
     },
+    footerTheme: {
+      mode: {
+        type: String,
+        enum: FOOTER_THEME_MODES,
+        default: "default",
+      },
+      fixedColor: {
+        type: String,
+        enum: LITURGICAL_COLORS,
+      },
+    },
   },
   {
     timestamps: true,
@@ -105,7 +128,8 @@ const siteSettingsSchema = new Schema<SiteSettingsDocument>(
 
 if (
   mongoose.models.SiteSettings &&
-  !mongoose.models.SiteSettings.schema.path("cnpj")
+  (!mongoose.models.SiteSettings.schema.path("cnpj") ||
+    !mongoose.models.SiteSettings.schema.path("footerTheme.mode"))
 ) {
   mongoose.deleteModel("SiteSettings");
 }

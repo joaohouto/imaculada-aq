@@ -10,11 +10,14 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getLiturgicalDay } from "@/domain/liturgy/resolve";
 import { LITURGICAL_CALENDAR_VERSION } from "@/domain/liturgy/types";
 import { can } from "@/domain/permissions/can";
+import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getSessionUser } from "@/server/auth/session";
 import { getSiteSettingsForAdmin } from "@/server/services/site-settings-service";
 import { ToastActionForm } from "@/ui/forms/toast-action-form";
+import { FooterThemeField } from "@/ui/settings/footer-theme-field";
 import { updateSiteSettingsAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +32,7 @@ export default async function PanelSettingsPage() {
   }
 
   const settings = await getSiteSettingsForAdmin(actor);
+  const liturgicalToday = getLiturgicalDay(toParishCivilDate(new Date()));
 
   return (
     <section className="space-y-8">
@@ -248,6 +252,13 @@ export default async function PanelSettingsPage() {
                 className="min-h-11 bg-[var(--color-branco)]"
               />
             </div>
+
+            <FooterThemeField
+              defaultMode={settings.footerTheme?.mode ?? "default"}
+              defaultFixedColor={settings.footerTheme?.fixedColor}
+              todayLiturgicalColor={liturgicalToday?.color}
+              todayLiturgicalLabel={liturgicalToday?.summaryLabel}
+            />
 
             <div className="sm:col-span-2 pt-2">
               <Button type="submit">Salvar configurações</Button>

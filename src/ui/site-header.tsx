@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -90,7 +89,7 @@ export function SiteHeader() {
         data-surface={isTransparentHero ? "dark" : undefined}
         className={`z-40 w-full ${
           isTransparentHero
-            ? "border-b-0 bg-gradient-to-b from-[var(--color-azul-profundo)]/70 via-[var(--color-azul-profundo)]/30 to-transparent"
+            ? "border-b-0 bg-gradient-to-b from-black/60 via-black/25 to-transparent"
             : "border-b border-[var(--color-borda)] bg-[var(--color-marfim)]/95 shadow-xs backdrop-blur-md"
         } ${headerMotionClass}`}
       >
@@ -106,16 +105,27 @@ export function SiteHeader() {
             href="/"
             className="inline-flex min-h-11 items-center pr-2 text-left no-underline"
           >
-            <Image
-              src="/logo-header.svg"
-              alt="Paróquia Nossa Senhora da Imaculada Conceição — Início"
-              width={273}
-              height={48}
-              priority
-              className={`h-10 w-auto max-w-[230px] shrink-0 object-contain object-left transition-[filter,opacity] duration-200 ease-[var(--ease-out)] sm:h-12 sm:max-w-[280px] ${
-                isTransparentHero ? "brightness-0 invert opacity-95" : ""
+            <span
+              aria-hidden="true"
+              className={`block aspect-[2310/406] h-10 max-w-[230px] shrink-0 transition-[background-color,opacity] duration-200 ease-[var(--ease-out)] sm:h-12 sm:max-w-[280px] ${
+                isTransparentHero
+                  ? "bg-[var(--color-branco)] opacity-95"
+                  : "bg-[var(--color-azul-profundo)]"
               }`}
+              style={{
+                maskImage: "url(/logo-header.svg)",
+                maskRepeat: "no-repeat",
+                maskPosition: "left center",
+                maskSize: "contain",
+                WebkitMaskImage: "url(/logo-header.svg)",
+                WebkitMaskRepeat: "no-repeat",
+                WebkitMaskPosition: "left center",
+                WebkitMaskSize: "contain",
+              }}
             />
+            <span className="sr-only">
+              Paróquia Nossa Senhora da Imaculada Conceição — Início
+            </span>
           </Link>
 
           <SiteNav

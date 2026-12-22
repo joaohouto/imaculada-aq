@@ -29,6 +29,21 @@ export async function generateMetadata({
   if (!post) {
     return { title: "Notícia não encontrada" };
   }
+  const ogImage =
+    post.coverPublicId && post.coverPublicId.startsWith("https://")
+      ? {
+          url: post.coverPublicId,
+          width: 1280,
+          height: 720,
+          alt: post.coverAlt ?? post.title,
+        }
+      : {
+          url: "/og.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Paróquia Nossa Senhora da Imaculada Conceição — Aquidauana-MS",
+        };
+
   return {
     title: post.title,
     description: post.summary,
@@ -37,6 +52,11 @@ export async function generateMetadata({
       title: post.title,
       description: post.summary,
       publishedTime: post.publishedAt?.toISOString(),
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [ogImage.url],
     },
   };
 }

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Alex_Brush, Cinzel, Nunito } from "next/font/google";
+import { resolveFooterTone } from "@/domain/liturgy/footer-theme";
+import { getLiturgicalDay } from "@/domain/liturgy/resolve";
 import { groupScheduleEntriesForDisplay } from "@/domain/schedule/group-schedule-rows";
+import { toParishCivilDate } from "@/domain/time/civil-date";
 import { getCanonicalSiteUrl } from "@/lib/seo";
 import { getPublicScheduleBundle } from "@/server/services/schedule-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
@@ -43,6 +46,18 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     siteName: "Paróquia Nossa Senhora da Imaculada Conceição",
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Paróquia Nossa Senhora da Imaculada Conceição — Aquidauana-MS",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og.jpg"],
   },
 };
 
@@ -68,10 +83,17 @@ export default async function RootLayout({
           .join("; ")
       : undefined;
 
+  const liturgicalToday = getLiturgicalDay(toParishCivilDate(new Date()));
+  const footerTone = resolveFooterTone(
+    settings.footerTheme,
+    liturgicalToday?.color,
+  );
+
   return (
     <html
       lang="pt-BR"
       data-scroll-behavior="smooth"
+      data-liturgical-theme={footerTone !== "default" ? footerTone : undefined}
       className={`${cinzel.variable} ${nunito.variable} ${alexBrush.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
@@ -85,6 +107,7 @@ export default async function RootLayout({
               facebookUrl={settings.socials.facebook}
               youtubeUrl={settings.socials.youtube}
               whatsappUrl={settings.whatsappUrl}
+              tone={footerTone}
             />
           }
         >

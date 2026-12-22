@@ -40,6 +40,12 @@ function toSiteSettingsDto(doc: SiteSettingsDocument): SiteSettingsDto {
     ...(doc.defaultOgImagePublicId !== undefined
       ? { defaultOgImagePublicId: doc.defaultOgImagePublicId }
       : {}),
+    footerTheme: {
+      mode: doc.footerTheme?.mode ?? "default",
+      ...(doc.footerTheme?.fixedColor !== undefined
+        ? { fixedColor: doc.footerTheme.fixedColor }
+        : {}),
+    },
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
@@ -53,7 +59,11 @@ export const siteSettingsRepository = {
     return doc ? toSiteSettingsDto(doc) : null;
   },
 
-  async upsert(input: SiteSettingsUpdateInput): Promise<SiteSettingsDto> {
+  async upsert(
+    input: Omit<SiteSettingsUpdateInput, "footerTheme"> & {
+      readonly footerTheme?: SiteSettingsUpdateInput["footerTheme"];
+    },
+  ): Promise<SiteSettingsDto> {
     const doc = await SiteSettingsModel.findOneAndUpdate(
       { singletonKey: "default" },
       {
@@ -72,6 +82,7 @@ export const siteSettingsRepository = {
           livestream: input.livestream,
           imagePolicyVersion: input.imagePolicyVersion,
           defaultOgImagePublicId: input.defaultOgImagePublicId,
+          footerTheme: input.footerTheme ?? { mode: "default" },
         },
       },
       {
