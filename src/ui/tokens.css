@@ -45,29 +45,39 @@
   --font-accent: var(--font-alex-brush), cursive;
 }
 
-/* Tema litúrgico global (sobrescreve o azul institucional em todo o site; contraste >= 5.9:1) */
+/* Tema litúrgico global (sobrescreve o azul institucional e subtons azulados de texto em todo o site; contraste >= 5.9:1) */
 html[data-liturgical-theme="green"] {
   --color-azul-profundo: #124024;
   --color-azul-mariano: #1e6b3a;
+  --color-tinta: #242e27;
+  --color-tinta-suave: #3d5244;
 }
 
 html[data-liturgical-theme="violet"] {
   --color-azul-profundo: #3b1a57;
   --color-azul-mariano: #5e2c82;
+  --color-tinta: #2b2433;
+  --color-tinta-suave: #52465e;
 }
 
 html[data-liturgical-theme="red"] {
   --color-azul-profundo: #6b1212;
   --color-azul-mariano: #9b1c1c;
+  --color-tinta: #332424;
+  --color-tinta-suave: #634444;
 }
 
 html[data-liturgical-theme="rose"] {
   --color-azul-profundo: #6e1f3d;
   --color-azul-mariano: #9e2d57;
+  --color-tinta: #33242b;
+  --color-tinta-suave: #634552;
 }
 
 html[data-liturgical-theme="gold"],
 html[data-liturgical-theme="white"] {
   --color-azul-profundo: #543d0a;
   --color-azul-mariano: #7d5d10;
+  --color-tinta: #302a1f;
+  --color-tinta-suave: #5e533d;
 }

@@ -128,7 +128,7 @@ export default async function HomePage({
           className="pointer-events-none absolute inset-x-0 top-0 h-[180px]"
           style={{
             background:
-              "linear-gradient(to bottom, color-mix(in srgb, #000000 65%, transparent) 0%, transparent 100%)",
+              "linear-gradient(to bottom, color-mix(in srgb, #000000 25%, transparent) 0%, transparent 100%)",
           }}
         />
       </section>

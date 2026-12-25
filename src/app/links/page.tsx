@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -11,6 +10,7 @@ import { listPublicLinkItems } from "@/server/services/banner-link-service";
 import { getPublicSiteSettings } from "@/server/services/site-settings-service";
 import { LinkIcon } from "@/ui/links/link-icon";
 import { OptimizedImage } from "@/ui/optimized-image";
+import { ParishIcon } from "@/ui/parish-icon";
 
 export const dynamic = "force-dynamic";
 
@@ -89,16 +89,7 @@ export default async function LinksPage({
       <div className="space-y-8">
         <header className="space-y-3">
           <div className="mx-auto flex size-24 items-end justify-center overflow-hidden">
-            <Image
-              src="/icon-mark.png"
-              alt=""
-              aria-hidden="true"
-              width={96}
-              height={96}
-              sizes="96px"
-              priority
-              className="h-auto w-full object-contain"
-            />
+            <ParishIcon className="w-full bg-[var(--color-azul-profundo)]" />
           </div>
           <div className="space-y-1">
             <h1 className="font-[family-name:var(--font-title)] text-lg text-balance leading-snug font-semibold uppercase tracking-wide text-[var(--color-azul-profundo)] sm:text-3xl">

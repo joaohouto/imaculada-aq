@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   FacebookLogoIcon,
@@ -7,6 +6,7 @@ import {
   YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ResolvedFooterTone } from "@/domain/liturgy/footer-theme";
+import { ParishIcon } from "@/ui/parish-icon";
 
 export interface SiteFooterProps {
   readonly officialName?: string;
@@ -76,9 +76,9 @@ export function SiteFooter({
   const logoBgClass = isLight
     ? "bg-[var(--color-azul-profundo)] opacity-95"
     : "bg-[var(--color-branco)] opacity-90";
-  const smallMarkFilterClass = isLight
-    ? "opacity-75"
-    : "brightness-0 invert opacity-70";
+  const smallMarkBgClass = isLight
+    ? "bg-[var(--color-azul-profundo)] opacity-75"
+    : "bg-[var(--color-branco)] opacity-70";
   const creditLogoFilterClass = isLight
     ? "opacity-80"
     : "brightness-0 invert opacity-80";
@@ -228,15 +228,7 @@ export function SiteFooter({
           <p className={`text-xs ${mutedTextClass}`}>© 2026 {officialName}</p>
 
           <div className="flex items-center lg:justify-center">
-            <Image
-              src="/icon-mark.png"
-              alt=""
-              aria-hidden="true"
-              width={40}
-              height={40}
-              sizes="32px"
-              className={`h-7 w-auto object-contain ${smallMarkFilterClass}`}
-            />
+            <ParishIcon className={`h-7 ${smallMarkBgClass}`} />
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 lg:justify-end">

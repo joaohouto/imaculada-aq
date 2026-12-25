@@ -89,7 +89,7 @@ export function SiteHeader() {
         data-surface={isTransparentHero ? "dark" : undefined}
         className={`z-40 w-full ${
           isTransparentHero
-            ? "border-b-0 bg-gradient-to-b from-black/60 via-black/25 to-transparent"
+            ? "border-b-0 bg-transparent"
             : "border-b border-[var(--color-borda)] bg-[var(--color-marfim)]/95 shadow-xs backdrop-blur-md"
         } ${headerMotionClass}`}
       >

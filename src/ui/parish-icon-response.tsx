@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { COLORS } from "@/ui/tokens";
 
 const ICON_ASPECT_RATIO = 587 / 524;
 
@@ -8,10 +9,15 @@ let cachedDataUri: string | null = null;
 
 function getParishIconDataUri(): string {
   if (cachedDataUri) return cachedDataUri;
-  const svgBuffer = readFileSync(
+  const svgSource = readFileSync(
     path.join(process.cwd(), "public", "icon.svg"),
+    "utf8",
   );
-  cachedDataUri = `data:image/svg+xml;base64,${svgBuffer.toString("base64")}`;
+  const whiteSvg = svgSource.replace(
+    /fill="[^"]*"/g,
+    `fill="${COLORS.branco}"`,
+  );
+  cachedDataUri = `data:image/svg+xml;base64,${Buffer.from(whiteSvg, "utf8").toString("base64")}`;
   return cachedDataUri;
 }
 
@@ -19,7 +25,7 @@ export function createParishIconResponse(
   size: number,
   options?: { rounded?: boolean },
 ) {
-  const rounded = options?.rounded ?? true;
+  void options;
   const imageHeight = Math.round(size / ICON_ASPECT_RATIO);
   const src = getParishIconDataUri();
 
@@ -34,7 +40,7 @@ export function createParishIconResponse(
         padding: 0,
         margin: 0,
         overflow: "hidden",
-        background: "#e3c16f",
+        background: COLORS.azulProfundo,
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
